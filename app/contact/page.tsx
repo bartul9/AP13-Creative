@@ -132,7 +132,7 @@ export default function ContactPage() {
                 </div>
 
                 <Button type="submit" size="lg" className="w-full">
-                  Send message
+                  Open email draft
                   <Send className="h-4 w-4" />
                 </Button>
               </form>
