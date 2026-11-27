@@ -162,7 +162,7 @@ export default function HomePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/projects">Explore our work</Link>
+                <Link href="/webshop-demo">Try the webshop assistant demo</Link>
               </Button>
             </div>
 
