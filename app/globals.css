@@ -583,3 +583,443 @@
     transform: none !important;
   }
 }
+
+/* ============================================================
+   Cinematic motion system (2.5D depth + scroll scenes)
+   ------------------------------------------------------------
+   Depth model (data-depth / .depth-N):
+     0 far background · 1 glow/atmosphere · 2 mid decorations
+     3 main objects   · 4 UI & text      · 5 foreground FX
+   Scroll progress arrives as CSS vars from components/motion/scene.tsx
+   (--p, --enter, --exit, --pin; hero also gets --mx/--my from the cursor).
+   Only transform, opacity, filter and clip-path are animated.
+   ============================================================ */
+
+.scene {
+  --p: 0;
+  --enter: 0;
+  --exit: 0;
+  --pin: 0;
+  --mx: 0;
+  --my: 0;
+}
+
+/* ---------- Hero scene ---------- */
+.hero-scene .depth-0 {
+  transform: translate3d(calc(var(--mx) * -8px), calc(var(--exit) * 18vh), 0) scale(1.04);
+  filter: blur(calc(var(--exit) * 8px));
+}
+.hero-scene .depth-1 {
+  transform: translate3d(calc(var(--mx) * -16px), calc(var(--exit) * 10vh + var(--my) * -10px), 0);
+  opacity: calc(1 - var(--exit) * 0.6);
+}
+.hero-scene .depth-4 {
+  transform: translate3d(0, calc(var(--exit) * -12vh), 0);
+  opacity: calc(1 - var(--exit) * 1.5);
+}
+.hero-scene .hero-stats {
+  transform: translate3d(0, calc(var(--exit) * -6vh), 0);
+}
+.hero-scene .depth-5 {
+  transform: translate3d(calc(var(--mx) * 30px), calc(var(--exit) * -35vh + var(--my) * 18px), 0);
+}
+.hero-stage {
+  perspective: 1400px;
+}
+.hero-object {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: translate3d(calc(var(--mx) * 10px), calc(var(--exit) * -8vh), 0)
+    rotateY(calc(var(--mx) * 6deg)) rotateX(calc(var(--my) * -5deg + var(--exit) * 16deg))
+    scale(calc(1 + var(--exit) * 0.1));
+  opacity: calc(1 - var(--exit) * 0.9);
+}
+.satellite {
+  will-change: transform;
+  transform: translate3d(
+      calc(var(--dx) * var(--exit) * 34vw + var(--mx) * 22px),
+      calc(var(--dy) * var(--exit) * 30vh + var(--my) * 14px),
+      0
+    )
+    rotate(calc(var(--dx) * var(--exit) * 24deg));
+  opacity: calc(1 - var(--exit) * 1.6);
+}
+.satellite-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(234, 247, 250, 0.8);
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 224, 242, 0.25);
+  background: rgba(6, 12, 17, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px -18px rgba(34, 224, 242, 0.6);
+}
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--cyan-soft);
+  box-shadow: 0 0 12px 2px rgba(34, 224, 242, 0.55);
+  animation: twinkle 7s ease-in-out infinite;
+}
+
+.float-loop {
+  animation: floaty 10s ease-in-out infinite;
+}
+.anim-drop {
+  animation: elasticDrop 1.4s cubic-bezier(0.34, 1.4, 0.64, 1) 0.25s both;
+}
+
+/* ---------- Masked word reveal ---------- */
+.split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.split-word {
+  display: inline-block;
+  transform: translate3d(0, 112%, 0) rotate(5deg);
+  transform-origin: 0 100%;
+  opacity: 0;
+  transition:
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.8s ease;
+}
+.split-text.is-shown .split-word {
+  transform: none;
+  opacity: 1;
+}
+
+/* ---------- Word-by-word scroll lighting ---------- */
+.word-light-scene {
+  height: 230vh;
+}
+.word-light-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+}
+.lit-word {
+  color: var(--foreground);
+  opacity: clamp(0.13, calc(var(--pin) * var(--n) * 1.3 - var(--i)), 1);
+  transition: opacity 0.15s linear;
+}
+.lit-accent {
+  color: var(--primary);
+  text-shadow: 0 0 30px rgba(34, 224, 242, 0.35);
+}
+.manifesto-grid {
+  background-image:
+    linear-gradient(to right, rgba(34, 224, 242, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 224, 242, 0.05) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 0%, transparent 70%);
+  transform: translate3d(0, calc(var(--p) * -12vh), 0) scale(0.9);
+  filter: blur(1px);
+}
+.manifesto-glow {
+  background: radial-gradient(circle, rgba(34, 224, 242, 0.35), transparent 65%);
+  opacity: calc(0.1 + var(--pin) * 0.5);
+  transform: translate(-50%, -50%) scale(calc(0.6 + var(--pin) * 0.6));
+  filter: blur(40px);
+}
+
+/* ---------- Pinned approach steps ---------- */
+.pinned-steps {
+  height: 320vh;
+}
+.pinned-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+}
+.pinned-rail {
+  position: absolute;
+  left: calc(1rem - 0.5px);
+  top: 1rem;
+  bottom: 1rem;
+  width: 1px;
+  background: var(--border);
+}
+.pinned-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--primary), var(--blue));
+  box-shadow: 0 0 12px rgba(34, 224, 242, 0.6);
+  transform-origin: top;
+  transform: scaleY(var(--pin));
+}
+.pinned-item {
+  position: relative;
+  padding: 1rem 0;
+  opacity: 0.32;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pinned-item.is-active {
+  opacity: 1;
+  transform: translate3d(0.5rem, 0, 0);
+}
+.pinned-dot {
+  position: absolute;
+  left: -2.5rem;
+  top: 0.75rem;
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 224, 242, 0.4);
+  background: var(--background);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--primary);
+  transition: background 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+}
+.pinned-item.is-active .pinned-dot,
+.pinned-item.is-past .pinned-dot {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 0 24px rgba(34, 224, 242, 0.55);
+}
+.pinned-visual {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 100% 0 round 1rem);
+  opacity: 0;
+  transform: translate3d(0, 30px, 0) scale(0.97);
+  transition:
+    clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pinned-visual.is-active {
+  clip-path: inset(0 0 0 0 round 1rem);
+  opacity: 1;
+  transform: none;
+}
+.pinned-visual.is-past {
+  clip-path: inset(0 0 0 0 round 1rem);
+  opacity: 0;
+  transform: translate3d(0, -30px, 0) scale(0.96);
+}
+.pinned-row {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pinned-visual.is-active .pinned-row {
+  opacity: 1;
+  transform: none;
+}
+.pinned-bar {
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+.pinned-visual.is-active .pinned-bar {
+  transform: scaleX(var(--w));
+}
+
+/* ---------- Cascading card stack ---------- */
+.card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8vh;
+  padding-bottom: 4vh;
+}
+.stack-card {
+  --recede: clamp(0, calc(var(--pin) * (var(--n) - 1) - var(--i)), 1);
+  position: sticky;
+  top: calc(7rem + var(--i) * 1.1rem);
+  transform-origin: 50% 0%;
+  transform: scale(calc(1 - var(--recede) * 0.06));
+  filter: brightness(calc(1 - var(--recede) * 0.45));
+}
+
+/* ---------- Exploded layer stack ---------- */
+.layer-stack {
+  perspective: 1600px;
+}
+.layer-stack-inner {
+  transform-style: preserve-3d;
+  transform-origin: 50% 0%;
+  transform: rotateX(calc((1 - var(--enter)) * 42deg)) rotateZ(calc((1 - var(--enter)) * -5deg))
+    translate3d(0, calc((1 - var(--enter)) * 60px), 0);
+}
+.layer-plate {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 0.75rem;
+  margin-left: calc(var(--i) * 0.75rem);
+  transform: translate3d(
+    0,
+    calc((1 - var(--enter)) * var(--i) * -58px),
+    calc((1 - var(--enter)) * (var(--n) - var(--i)) * 34px)
+  );
+  opacity: calc(0.35 + var(--enter) * 0.65);
+  box-shadow: 0 30px 60px -40px rgba(34, 224, 242, calc(0.6 - var(--enter) * 0.4));
+}
+
+/* ---------- Iris reveal ---------- */
+.iris > * {
+  clip-path: circle(calc(14% + var(--enter) * 110%) at 50% 55%);
+  transform: scale(calc(0.94 + var(--enter) * 0.06));
+}
+
+/* ---------- Bleed typography ---------- */
+.bleed {
+  overflow: hidden;
+}
+.bleed-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(5rem, 16vw, 15rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(34, 224, 242, 0.13);
+  transform: translate3d(calc(12vw - var(--p) * 45vw), 0, 0);
+}
+
+/* ---------- Section entrance curtain (clip birth from top) ---------- */
+.curtain {
+  clip-path: inset(0 0 calc((1 - var(--enter)) * 35%) 0);
+  transform: translate3d(0, calc((1 - var(--enter)) * 6vh), 0);
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+@keyframes elasticDrop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -70px, 0) scale(0.92) rotateX(18deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* ---------- Small screens: keep reveals, drop pinned/stacked choreography ---------- */
+@media (max-width: 1023px) {
+  .pinned-steps {
+    height: auto;
+  }
+  .pinned-stage {
+    position: static;
+    height: auto;
+  }
+  .pinned-item,
+  .pinned-item.is-active {
+    opacity: 1;
+    transform: none;
+  }
+  .stack-card {
+    position: static;
+    transform: none;
+    filter: none;
+  }
+  .card-stack {
+    gap: 1.25rem;
+  }
+}
+
+/* Touch devices: lighter effects (no blur filters, no cursor tilt). */
+.motion-lite .hero-scene .depth-0,
+.motion-lite .manifesto-grid {
+  filter: none;
+}
+
+/* Reduced motion: settle every scene into its final, readable state. */
+.motion-reduced .scene {
+  --enter: 1 !important;
+  --exit: 0 !important;
+  --mx: 0 !important;
+  --my: 0 !important;
+}
+.motion-reduced .word-light-scene {
+  height: auto;
+  padding: 8rem 0;
+}
+.motion-reduced .word-light-sticky {
+  position: static;
+  height: auto;
+}
+.motion-reduced .lit-word {
+  opacity: 1;
+}
+.motion-reduced .pinned-steps {
+  height: auto;
+}
+.motion-reduced .pinned-stage {
+  position: static;
+  height: auto;
+  padding: 2rem 0;
+}
+.motion-reduced .pinned-item {
+  opacity: 1;
+}
+.motion-reduced .stack-card {
+  position: static;
+  transform: none;
+  filter: none;
+}
+.motion-reduced .split-word {
+  transform: none;
+  opacity: 1;
+}
+.motion-reduced .bleed-text {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .split-word,
+  .lit-word {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .particle,
+  .float-loop {
+    animation: none !important;
+  }
+}

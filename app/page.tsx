@@ -16,13 +16,15 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { AgentConsole } from "@/components/agent-console";
 import { CopyButton } from "@/components/copy-button";
-import { HeroCanvas } from "@/components/hero-canvas";
 import { Reveal } from "@/components/reveal";
 import { Spotlight } from "@/components/spotlight";
-import { TechMarquee } from "@/components/tech-marquee";
 import { UseCases } from "@/components/use-cases";
+import { HeroScene } from "@/components/motion/hero-scene";
+import { WordLight } from "@/components/motion/word-light";
+import { PinnedSteps, type Step } from "@/components/motion/pinned-steps";
+import { SplitText } from "@/components/motion/split-text";
+import { Bleed, CardStack, Iris, LayerStack } from "@/components/motion/stack-scenes";
 import {
   aiServices,
   faqs,
@@ -30,13 +32,6 @@ import {
   trustPoints,
   useCases,
 } from "@/lib/ai-content";
-
-const heroStats = [
-  { value: "6+", label: "Years shipping production software" },
-  { value: "100%", label: "Code, prompts & data you own" },
-  { value: "24h", label: "Average response time" },
-  { value: "EU", label: "Based in Split, Croatia" },
-];
 
 const pillars = [
   {
@@ -65,24 +60,42 @@ const pillars = [
   },
 ];
 
-const approach = [
+const approach: Step[] = [
   {
     step: "Audit",
     time: "Week 1",
     text: "We map your workflows and data, and pick the use cases with the clearest return.",
     result: "A prioritised shortlist with effort and impact.",
+    visual: [
+      { label: "Support inbox triage", value: "High impact", bar: 0.92 },
+      { label: "Invoice data entry", value: "High impact", bar: 0.81 },
+      { label: "Lead research", value: "Medium", bar: 0.64 },
+      { label: "Weekly reporting", value: "Medium", bar: 0.52 },
+    ],
   },
   {
     step: "Prototype",
     time: "Week 2",
     text: "A working prototype on your real data, so you can judge quality before you commit.",
     result: "Proof that it works, measured on real examples.",
+    visual: [
+      { label: "Test set", value: "200 real emails" },
+      { label: "Correct category", value: "Measured", bar: 0.9 },
+      { label: "Draft accepted as-is", value: "Measured", bar: 0.74 },
+      { label: "Needs human", value: "Flagged", bar: 0.2 },
+    ],
   },
   {
     step: "Production",
     time: "Weeks 3–8",
     text: "We harden, integrate and launch, with evaluations, guardrails and monitoring built in.",
     result: "A reliable system your team actually uses.",
+    visual: [
+      { label: "Integrations", value: "Helpdesk · CRM · Slack" },
+      { label: "Guardrails", value: "On" },
+      { label: "Human approval", value: "Required for refunds" },
+      { label: "Monitoring & alerts", value: "Live", bar: 1 },
+    ],
   },
 ];
 
@@ -163,92 +176,23 @@ const engagements = [
 
 export default function HomePage() {
   return (
-    <div className="overflow-hidden">
-      {/* ============================ HERO ============================ */}
-      <section className="relative w-full">
-        <div className="absolute inset-0 opacity-70">
-          <HeroCanvas />
-        </div>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-background/20 to-background" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/90 via-background/40 to-transparent" />
+    <div className="overflow-x-clip">
+      {/* ============================ HERO (6-layer scene) ============================ */}
+      <HeroScene />
 
-        <div className="section-shell relative z-10 pt-36 pb-16 md:pt-44">
-          <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr]">
-            <div>
-              <p className="eyebrow anim-fade mb-6">
-                AI integration &amp; automation studio
-              </p>
-              <h1 className="anim-rise display-xl text-balance text-5xl text-foreground sm:text-6xl lg:text-[4.6rem]">
-                AI that works{" "}
-                <span className="text-flow glow-text inline-block pr-[0.12em] italic">inside</span> your
-                business.
-              </h1>
-              <p
-                className="anim-rise mt-7 max-w-xl text-lg leading-relaxed text-foreground/70"
-                style={{ animationDelay: "120ms" }}
-              >
-                AP13 connects large language models to your tools, data and
-                workflows. We build AI integrations, agents and automations that
-                save real hours, and we ship them to production, not just to a
-                demo.
-              </p>
-              <div
-                className="anim-rise mt-9 flex flex-col gap-3 sm:flex-row"
-                style={{ animationDelay: "220ms" }}
-              >
-                <Button asChild size="lg">
-                  <Link href="/contact">
-                    Book a free 30-minute call
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="#use-cases">See use cases</Link>
-                </Button>
-              </div>
-            </div>
-
-            <div
-              className="anim-rise"
-              style={{ animationDelay: "300ms" }}
-            >
-              <AgentConsole className="float-slow" />
-            </div>
-          </div>
-
-          {/* stat row */}
-          <div
-            className="anim-fade mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4"
-            style={{ animationDelay: "420ms" }}
-          >
-            {heroStats.map((s) => (
-              <div key={s.label} className="bg-background/80 p-5 backdrop-blur md:p-6">
-                <div className="font-display text-3xl font-semibold tracking-tight text-gradient md:text-4xl">
-                  {s.value}
-                </div>
-                <div className="mt-2 text-xs leading-snug text-foreground/55 md:text-sm">
-                  {s.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative z-10 border-y border-border/60 bg-background/50 py-6 backdrop-blur-sm">
-          <div className="section-shell">
-            <TechMarquee />
-          </div>
-        </div>
-      </section>
+      {/* ============================ MANIFESTO (word-by-word lighting) ============================ */}
+      <WordLight
+        eyebrow="Why AI, why now"
+        text="Your team already has the tools. What it lacks is time. We connect AI to the software you use every day, so the repetitive work runs itself and people get back to the work that needs a human."
+        accent={["time", "runs", "itself", "human"]}
+      />
 
       {/* ============================ FOCUS ============================ */}
       <section id="focus" className="scroll-mt-24 py-24">
         <div className="section-shell">
           <Reveal className="mb-14 max-w-2xl">
             <p className="eyebrow mb-4">Our focus</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Two things, done properly.
-            </h2>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Two things, done properly."]} />
             <p className="body-light mt-5">
               We don&apos;t sell &ldquo;AI transformation&rdquo;. We connect AI
               to the places where your team loses time, and automate the work
@@ -294,50 +238,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ============================ APPROACH ============================ */}
-      <section id="approach" className="scroll-mt-24 border-t border-border/60 py-24">
-        <div className="section-shell">
-          <div className="mb-14 grid gap-6 md:grid-cols-2 md:items-end">
-            <Reveal>
-              <p className="eyebrow mb-4">Approach</p>
-              <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-                From idea to production in three steps.
-              </h2>
-            </Reveal>
-            <Reveal delay={100}>
-              <p className="body-light max-w-md md:justify-self-end">
-                Small, low-risk steps. You see results on your own data before
-                you commit to the next one.
-              </p>
-            </Reveal>
-          </div>
-
-          <div className="relative grid gap-5 md:grid-cols-3">
-            <div className="pointer-events-none absolute left-0 right-0 top-[3.25rem] hidden h-px bg-gradient-to-r from-primary/0 via-primary/50 to-primary/0 md:block" />
-            {approach.map((a, i) => (
-              <Reveal key={a.step} delay={i * 110}>
-                <div className="panel panel-hover relative h-full p-7">
-                  <div className="mb-6 flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-full border border-primary/40 bg-background font-mono text-sm text-primary">
-                      {i + 1}
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/45">
-                      {a.time}
-                    </span>
-                  </div>
-                  <h3 className="text-2xl font-semibold text-foreground">{a.step}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-foreground/60">
-                    {a.text}
-                  </p>
-                  <p className="mt-6 border-t border-border/70 pt-4 text-sm">
-                    <span className="label-caps mr-2">Result</span>
-                    <span className="text-foreground/80">{a.result}</span>
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+      {/* ============================ APPROACH (pinned scrub) ============================ */}
+      <section id="approach" className="scroll-mt-24 border-t border-border/60 pt-24">
+        <div className="section-shell mb-4 grid gap-6 md:grid-cols-2 md:items-end">
+          <Reveal>
+            <p className="eyebrow mb-4">Approach</p>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["From idea to production in three steps."]} />
+          </Reveal>
+          <Reveal delay={100}>
+            <p className="body-light max-w-md md:justify-self-end">
+              Small, low-risk steps. You see results on your own data before
+              you commit to the next one.
+            </p>
+          </Reveal>
         </div>
+        <PinnedSteps steps={approach} />
       </section>
 
       {/* ============================ SERVICES ============================ */}
@@ -346,9 +261,7 @@ export default function HomePage() {
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
             <Reveal className="max-w-2xl">
               <p className="eyebrow mb-4">Services</p>
-              <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-                What we build for you.
-              </h2>
+              <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["What we build for you."]} />
             </Reveal>
             <Reveal delay={100}>
               <Link
@@ -361,45 +274,57 @@ export default function HomePage() {
             </Reveal>
           </div>
 
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
-            {aiServices.map((s, i) => {
+          <CardStack
+            cards={aiServices.map((s, i) => {
               const Icon = s.icon;
               return (
-                <Reveal
+                <div
                   key={s.id}
-                  delay={(i % 3) * 90}
-                  className="group flex h-full flex-col bg-card p-7 transition-colors duration-500 hover:bg-[#0a141b] md:p-8"
+                  className="border-gradient relative grid gap-8 overflow-hidden rounded-2xl bg-card p-7 md:grid-cols-[1.1fr_0.9fr] md:p-10"
                 >
-                  <div className="mb-7 flex items-center justify-between">
-                    <span className="flex size-11 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="font-display text-3xl font-bold text-foreground/10">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(28rem_18rem_at_100%_0%,rgba(34,224,242,0.10),transparent_70%)]" aria-hidden="true" />
+                  <div className="relative">
+                    <div className="mb-6 flex items-center gap-4">
+                      <span className="flex size-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="font-mono text-sm text-foreground/35">
+                        {String(i + 1).padStart(2, "0")} / {String(aiServices.length).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="text-2xl font-semibold text-foreground md:text-3xl">{s.title}</h3>
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-primary/80">
+                      {s.stack}
+                    </p>
+                    <p className="mt-4 max-w-lg text-base leading-relaxed text-foreground/65">
+                      {s.summary}
+                    </p>
+                    <Link
+                      href={`/services#${s.id}`}
+                      className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+                    >
+                      Learn more
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
                   </div>
-                  <h3 className="text-xl font-semibold text-foreground">{s.title}</h3>
-                  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-primary/80">
-                    {s.stack}
-                  </p>
-                  <p className="mt-4 text-sm leading-relaxed text-foreground/65">
-                    {s.summary}
-                  </p>
-                  <div className="mt-5 rounded-lg border border-border/70 bg-background/40 p-4">
-                    <p className="label-caps mb-1.5 text-foreground/45">In plain terms</p>
-                    <p className="text-sm leading-relaxed text-foreground/75">{s.plain}</p>
+                  <div className="relative space-y-4 md:border-l md:border-border/70 md:pl-8">
+                    <div className="rounded-lg border border-border/70 bg-background/40 p-4">
+                      <p className="label-caps mb-1.5 text-foreground/45">In plain terms</p>
+                      <p className="text-sm leading-relaxed text-foreground/75">{s.plain}</p>
+                    </div>
+                    <ul className="space-y-2.5">
+                      {s.deliverables.map((d) => (
+                        <li key={d} className="flex items-start gap-2.5 text-sm text-foreground/70">
+                          <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
+                          {d}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <Link
-                    href={`/services#${s.id}`}
-                    className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-primary"
-                  >
-                    Learn more
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                </Reveal>
+                </div>
               );
             })}
-          </div>
+          />
         </div>
       </section>
 
@@ -408,9 +333,7 @@ export default function HomePage() {
         <div className="section-shell grid gap-14 lg:grid-cols-[0.85fr_1.15fr]">
           <Reveal>
             <p className="eyebrow mb-4">Technology</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Built in layers, so nothing is a black box.
-            </h2>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Built in layers, so nothing is a black box."]} />
             <p className="body-light mt-5 max-w-md">
               Every system we ship has the same clear architecture. You know
               which model answers, which data it sees, and what it is allowed to
@@ -431,43 +354,22 @@ export default function HomePage() {
             </ul>
           </Reveal>
 
-          <div className="space-y-3">
-            {stackLayers.map((l, i) => {
+          <LayerStack
+            layers={stackLayers.map((l) => {
               const Icon = l.icon;
-              return (
-                <Reveal key={l.name} delay={i * 80}>
-                  <div
-                    className="panel panel-hover flex items-center gap-5 p-5 md:p-6"
-                    style={{ marginLeft: `${i * 0.75}rem` }}
-                  >
-                    <span className="font-mono text-xs text-foreground/35">
-                      L{i + 1}
-                    </span>
-                    <span className="flex size-10 flex-shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/[0.06] text-primary">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="text-base font-semibold text-foreground">{l.name}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-foreground/60">
-                        {l.detail}
-                      </p>
-                    </div>
-                  </div>
-                </Reveal>
-              );
+              return { icon: <Icon className="h-4 w-4" />, name: l.name, detail: l.detail };
             })}
-          </div>
+          />
         </div>
       </section>
 
       {/* ============================ USE CASES ============================ */}
-      <section id="use-cases" className="scroll-mt-24 border-t border-border/60 py-24">
-        <div className="section-shell">
+      <section id="use-cases" className="relative scroll-mt-24 border-t border-border/60 pb-24 pt-10">
+        <Bleed text="Use cases · Use cases ·" className="mb-[-3rem] md:mb-[-5rem]" />
+        <div className="section-shell relative">
           <Reveal className="mb-12 max-w-2xl">
             <p className="eyebrow mb-4">Use cases</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Where AI pays for itself first.
-            </h2>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Where AI pays for itself first."]} />
             <p className="body-light mt-5">
               The most common problems we solve. Open one to see what we build
               and what changes for your team.
@@ -540,9 +442,7 @@ export default function HomePage() {
         <div className="section-shell">
           <Reveal className="mb-14 max-w-2xl">
             <p className="eyebrow mb-4">How we work</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Transparent from the first call.
-            </h2>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Transparent from the first call."]} />
           </Reveal>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -584,9 +484,7 @@ export default function HomePage() {
         <div className="section-shell">
           <Reveal className="mb-12 max-w-2xl">
             <p className="eyebrow mb-4">Ownership</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Everything we build belongs to you.
-            </h2>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Everything we build belongs to you."]} />
           </Reveal>
           <div className="divide-y divide-border/70 border-y border-border/70">
             {ownership.map((o, i) => (
@@ -609,13 +507,11 @@ export default function HomePage() {
       </section>
 
       {/* ============================ ENGAGEMENTS ============================ */}
-      <section id="engagements" className="scroll-mt-24 border-t border-border/60 py-24">
+      <section id="engagements" className="cv-auto scroll-mt-24 border-t border-border/60 py-24">
         <div className="section-shell">
           <Reveal className="mb-14 max-w-2xl">
             <p className="eyebrow mb-4">Engagements</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Two simple ways to work together.
-            </h2>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Two simple ways to work together."]} />
           </Reveal>
           <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
             {engagements.map((e, i) => (
@@ -680,13 +576,11 @@ export default function HomePage() {
       </section>
 
       {/* ============================ FAQ ============================ */}
-      <section id="faq" className="scroll-mt-24 border-t border-border/60 py-24">
+      <section id="faq" className="cv-auto scroll-mt-24 border-t border-border/60 py-24">
         <div className="section-shell grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
             <p className="eyebrow mb-4">FAQ</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Questions we hear every week.
-            </h2>
+            <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Questions we hear every week."]} />
             <p className="body-light mt-5 max-w-sm">
               Something else on your mind? Ask it on the call, there are no bad
               questions about AI.
@@ -715,14 +609,12 @@ export default function HomePage() {
 
       {/* ============================ CONTACT ============================ */}
       <section id="contact" className="section-shell scroll-mt-24 pb-24 pt-4">
-        <Reveal variant="scale">
+        <Iris>
           <div className="border-gradient relative grid overflow-hidden rounded-2xl bg-card/60 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_30rem_at_0%_-20%,rgba(34,224,242,0.16),transparent_70%)]" />
             <div className="relative p-8 md:p-12">
               <p className="eyebrow mb-5">Let&apos;s talk</p>
-              <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-                Find out where AI saves you the most time.
-              </h2>
+              <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Find out where AI saves you the most time."]} />
               <p className="mt-5 max-w-lg text-lg text-foreground/65">
                 Book a free 30-minute call. We&apos;ll look at your workflows
                 together and tell you honestly what&apos;s worth automating, and
@@ -773,7 +665,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </Reveal>
+        </Iris>
       </section>
     </div>
   );
