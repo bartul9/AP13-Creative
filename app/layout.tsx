@@ -11,19 +11,23 @@ import { Footer } from "@/components/footer";
 export const metadata: Metadata = {
   metadataBase: new URL("https://ap13.dev"),
   title: {
-    default: "AP13 — Digital Product Studio",
+    default: "AP13 — AI Integrations & Automation Studio",
     template: "%s | AP13",
   },
   description:
-    "AP13 is a digital product studio building high-quality web, mobile, and AI software with precision, creativity, and style.",
+    "AP13 builds AI integrations, AI agents and workflow automation that connect large language models to your tools, data and processes, shipped to production.",
   keywords: [
     "AP13",
     "Luka Bartulović",
-    "digital studio",
-    "web development",
-    "mobile app development",
-    "product design",
+    "AI integration",
+    "AI automation",
+    "AI agents",
+    "LLM integration",
+    "RAG knowledge assistant",
+    "AI chatbot development",
+    "workflow automation",
     "AI development",
+    "web development",
     "UI UX design",
     "custom software",
     "startup development partner",
@@ -32,7 +36,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Luka Bartulović" }],
   creator: "AP13",
   publisher: "AP13",
-  category: "Web Development",
+  category: "Artificial Intelligence",
   alternates: {
     canonical: "https://ap13.dev/",
   },
@@ -40,9 +44,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://ap13.dev/",
-    title: "AP13 — Digital Product Studio",
+    title: "AP13 — AI Integrations & Automation Studio",
     description:
-      "AP13 delivers high-quality web and mobile applications with precision, creativity, and style.",
+      "AI integrations, agents and automation that work inside your business. Built and shipped by AP13.",
     siteName: "AP13",
     images: [
       {
@@ -55,9 +59,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AP13 — Digital Product Studio",
+    title: "AP13 — AI Integrations & Automation Studio",
     description:
-      "Turning your vision into high-quality digital reality with web and mobile app development.",
+      "AI integrations, agents and automation that work inside your business.",
     images: ["https://ap13.dev/ap13-cyber-wide.png"],
   },
   robots: {

@@ -8,17 +8,18 @@ const linkGroups = [
     links: [
       { href: "/about", label: "About" },
       { href: "/projects", label: "Work" },
-      { href: "/services", label: "Services" },
+      { href: "/#use-cases", label: "Use cases" },
+      { href: "/#faq", label: "FAQ" },
       { href: "/contact", label: "Contact" },
     ],
   },
   {
     title: "Services",
     links: [
-      { href: "/services", label: "Web Development" },
-      { href: "/services", label: "Mobile Apps" },
-      { href: "/services", label: "Product Design" },
-      { href: "/services", label: "AI Solutions" },
+      { href: "/services#integrations", label: "AI Integrations" },
+      { href: "/services#automation", label: "AI Agents & Automation" },
+      { href: "/services#knowledge", label: "Knowledge Assistants" },
+      { href: "/services#products", label: "AI-Native Apps" },
     ],
   },
 ];
@@ -43,8 +44,8 @@ export function Footer() {
               </span>
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-foreground/60">
-              A digital product studio turning ambitious ideas into refined,
-              production-grade web, mobile, and AI software.
+              An AI integration and automation studio. We connect AI to your
+              tools, data and workflows, and ship it to production.
             </p>
             <a
               href="https://www.linkedin.com/company/ap13-dev"
@@ -96,7 +97,7 @@ export function Footer() {
               href="/contact"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-cyan"
             >
-              Start a project
+              Book a free call
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

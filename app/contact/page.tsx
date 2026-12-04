@@ -63,10 +63,10 @@ export default function ContactPage() {
         title={
           <>
             Tell us what you{" "}
-            <span className="text-gradient">want to build.</span>
+            <span className="text-gradient">want to automate.</span>
           </>
         }
-        description="Share the product goal, timeline, budget range, and any existing assets. We'll reply with the next practical step."
+        description="Describe the workflow, tool or product where you want AI to help. We'll reply within 24 hours to book a free 30-minute call."
       />
 
       <section className="section-shell py-24">
@@ -121,7 +121,7 @@ export default function ContactPage() {
                   </label>
                   <Textarea
                     id="message"
-                    placeholder="Tell us about your project, timeline, and goals."
+                    placeholder="Which process or product should AI improve? Which tools do you use today?"
                     value={formData.message}
                     onChange={(event) =>
                       setFormData({ ...formData, message: event.target.value })

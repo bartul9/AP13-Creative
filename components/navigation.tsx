@@ -9,10 +9,12 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
+  { href: "/#use-cases", label: "Use cases" },
+  { href: "/#approach", label: "Approach" },
   { href: "/projects", label: "Work" },
+  { href: "/about", label: "About" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Navigation() {
@@ -72,13 +74,13 @@ export function Navigation() {
                   AP13
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-                  Digital Studio
+                  AI Studio
                 </span>
               </span>
             </Link>
 
             {/* Desktop nav */}
-            <nav className="hidden items-center gap-1 md:flex">
+            <nav className="hidden items-center gap-0.5 lg:flex">
               {navItems.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -86,7 +88,7 @@ export function Navigation() {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300",
+                      "relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-300",
                       active
                         ? "text-primary"
                         : "text-foreground/70 hover:text-foreground",
@@ -101,10 +103,10 @@ export function Navigation() {
               })}
             </nav>
 
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <Button asChild size="sm">
                 <Link href="/contact">
-                  Start a project
+                  Book a call
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -115,7 +117,7 @@ export function Navigation() {
               type="button"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              className="flex size-11 items-center justify-center rounded-full border border-border bg-background/40 text-foreground backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-primary md:hidden"
+              className="flex size-11 items-center justify-center rounded-full border border-border bg-background/40 text-foreground backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-primary lg:hidden"
               onClick={() => setMobileMenuOpen((v) => !v)}
             >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -135,7 +137,7 @@ export function Navigation() {
       {/* Mobile menu */}
       <div
         className={cn(
-          "fixed inset-0 top-0 z-40 origin-top bg-background/95 backdrop-blur-2xl transition-all duration-500 md:hidden",
+          "fixed inset-0 top-0 z-40 origin-top bg-background/95 backdrop-blur-2xl transition-all duration-500 lg:hidden",
           mobileMenuOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0",
@@ -169,7 +171,7 @@ export function Navigation() {
           <div className="mt-auto">
             <Button asChild size="lg" className="w-full">
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
-                Start a project
+                Book a free call
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </Button>
