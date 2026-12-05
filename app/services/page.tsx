@@ -1,240 +1,91 @@
 import type { Metadata } from "next";
-import {
-  Brain,
-  Code2,
-  Globe,
-  Palette,
-  Shield,
-  Smartphone,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { aiServices } from "@/lib/ai-content";
 import { PageHero } from "@/components/page-hero";
-import { Reveal } from "@/components/reveal";
-import { Spotlight } from "@/components/spotlight";
 import { CtaSection } from "@/components/cta-section";
 
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Full-cycle digital product services from AP13 — web development, mobile apps, product design, AI integrations, and launch support.",
+    "AI integrations, AI agents and workflow automation, knowledge assistants (RAG), chat and voice assistants, and AI-native web and mobile apps from AP13.",
 };
 
-const services = [
-  {
-    icon: Globe,
-    title: "Web Development",
-    description:
-      "Custom websites and web applications built with Next.js, React, TypeScript, and production-grade deployment paths.",
-    features: [
-      "Responsive design",
-      "SEO optimized",
-      "Progressive web apps",
-      "E-commerce",
-    ],
-    details: [
-      "Full-stack development with Next.js and React",
-      "Server-side rendering for performance and SEO",
-      "API integration and backend development",
-      "Database design and implementation",
-      "Payment gateway integration",
-      "Content management systems",
-    ],
-  },
-  {
-    icon: Smartphone,
-    title: "Mobile App Development",
-    description:
-      "Native and cross-platform mobile apps for iOS and Android with polished flows and reliable release support.",
-    features: [
-      "iOS & Android",
-      "React Native",
-      "App Store launch",
-      "Push notifications",
-    ],
-    details: [
-      "Cross-platform development with React Native",
-      "Native iOS and Android implementation support",
-      "App Store and Google Play deployment",
-      "Push notifications and real-time updates",
-      "Offline functionality and data sync",
-      "In-app purchases and subscriptions",
-    ],
-  },
-  {
-    icon: Palette,
-    title: "UI/UX Design",
-    description:
-      "Product design that turns fuzzy requirements into practical flows, reusable components, and high-fidelity interfaces.",
-    features: ["User research", "Wireframing", "Prototyping", "Design systems"],
-    details: [
-      "User research and persona development",
-      "Information architecture and user flows",
-      "Wireframes and interactive prototypes",
-      "High-fidelity visual design",
-      "Design system creation and documentation",
-      "Usability testing and iteration",
-    ],
-  },
-  {
-    icon: Brain,
-    title: "AI-Powered Solutions",
-    description:
-      "AI features that fit the product: chat, workflow automation, analysis, recommendations, and intelligent assistance.",
-    features: ["AI integration", "Chatbots", "Data analysis", "Automation"],
-    details: [
-      "Custom AI chatbot development",
-      "Natural language processing integration",
-      "Machine learning model implementation",
-      "Predictive analytics and insights",
-      "Process automation with AI",
-      "Computer vision and image recognition",
-    ],
-  },
-];
-
-const additionalServices = [
-  {
-    icon: Code2,
-    title: "API Development",
-    description:
-      "REST and GraphQL APIs designed for clean contracts, scalability, and maintainable integration.",
-  },
-  {
-    icon: Zap,
-    title: "Performance",
-    description:
-      "Measurement-led improvements for loading speed, runtime responsiveness, and Core Web Vitals.",
-  },
-  {
-    icon: Shield,
-    title: "Security Audits",
-    description:
-      "Application reviews focused on authentication, authorization, data exposure, and deployment risk.",
-  },
-  {
-    icon: Sparkles,
-    title: "Consulting",
-    description:
-      "Strategic technical support for architecture, roadmap planning, and delivery decisions.",
-  },
+const existingSystems = [
+  { title: "AI security review", text: "An audit for prompt injection, data leakage, access control and unsafe tool use." },
+  { title: "Cost and speed tuning", text: "Caching, model routing and prompt tuning that cut latency and the monthly model bill." },
+  { title: "Data groundwork", text: "Clean APIs, databases and pipelines, the part every reliable AI system depends on." },
 ];
 
 export default function ServicesPage() {
   return (
-    <div className="overflow-hidden">
+    <>
       <PageHero
-        eyebrow="What we do"
-        title={
-          <>
-            Digital products, designed and{" "}
-            <span className="text-gradient">engineered end to end.</span>
-          </>
-        }
-        description="AP13 covers the full product path: strategy, interface design, web and mobile engineering, AI features, integrations, and launch support."
-      />
+        title="AI integrations and automation, built for production."
+        description="Six services, from a first audit to agents running in production. Each one lists what's included and what a good first pilot looks like."
+      >
+        <nav aria-label="Services on this page" className="mt-2 flex flex-wrap gap-2">
+          {aiServices.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:border-foreground"
+            >
+              <span className="station size-2.5 border-[2.5px]" aria-hidden="true" />
+              {s.title}
+            </a>
+          ))}
+        </nav>
+      </PageHero>
 
-      {/* Core services */}
-      <section className="section-shell py-24">
-        <div className="space-y-6">
-          {services.map((service, index) => {
-            const Icon = service.icon;
-            return (
-              <Reveal key={service.title} delay={index * 60}>
-                <Spotlight className="panel panel-hover grid gap-8 p-7 md:grid-cols-[0.9fr_1.1fr] md:p-9 lg:p-10">
-                  <div>
-                    <div className="mb-6 flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/[0.06] text-primary">
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <p className="label-caps mb-3">
-                      0{index + 1} · Core service
-                    </p>
-                    <h2 className="text-3xl font-semibold text-foreground">
-                      {service.title}
-                    </h2>
-                    <p className="body-light mt-4 max-w-xl">
-                      {service.description}
-                    </p>
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {service.features.map((feature) => (
-                        <span key={feature} className="chip">
-                          {feature}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="border-t border-border pt-7 md:border-l md:border-t-0 md:pl-9 md:pt-0">
-                    <h3 className="label-caps mb-5">What&apos;s included</h3>
-                    <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                      {service.details.map((detail) => (
-                        <li
-                          key={detail}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/70"
-                        >
-                          <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary/70" />
-                          {detail}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Spotlight>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Around the build */}
-      <section className="border-t border-border/60 py-24">
-        <div className="section-shell">
-          <div className="mb-14 grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
-            <Reveal>
-              <p className="eyebrow mb-4">Expertise</p>
-              <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-                Support around the build.
-              </h2>
-            </Reveal>
-            <Reveal delay={100}>
-              <p className="body-light max-w-xl md:justify-self-end">
-                Use these as standalone workstreams or as part of a full product
-                engagement.
-              </p>
-            </Reveal>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {additionalServices.map((service, index) => {
-              const Icon = service.icon;
-              return (
-                <Reveal key={service.title} delay={index * 90} variant="scale">
-                  <Spotlight className="panel panel-hover group h-full p-7">
-                    <div className="mb-6 flex size-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-foreground">
-                      {service.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/60">
-                      {service.description}
-                    </p>
-                  </Spotlight>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <div className="border-t border-border/60">
-        <CtaSection
-          eyebrow="Next step"
-          title="Tell us what you need to ship."
-          description="We'll help define the right scope, milestones, and implementation plan."
-          secondaryLabel="See our work"
-          secondaryHref="/projects"
-        />
+      <div className="shell">
+        {aiServices.map((service) => (
+          <article key={service.id} id={service.id} className="grid scroll-mt-20 gap-x-16 gap-y-8 border-b border-rule py-16 md:py-20 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <h2 className="t-h2">{service.title}</h2>
+              <p className="t-lead mt-5">{service.summary}</p>
+              <div className="mt-8 rounded border border-[var(--line)] bg-[var(--line-soft)] p-5">
+                <p className="flex items-center gap-2.5 font-semibold text-primary">
+                  <span className="station station-fill size-3 border-[3px]" aria-hidden="true" />
+                  {service.pilotLabel ?? "A good first pilot"}
+                </p>
+                <p className="mt-2">{service.pilot}</p>
+              </div>
+            </div>
+            <div className="lg:col-span-6 lg:col-start-7">
+              <h3 className="text-[0.9375rem] font-semibold">What&apos;s included</h3>
+              <ul className="mt-3 border-b border-rule">
+                {service.deliverables.map((d) => (
+                  <li key={d} className="flex items-center gap-3 border-t border-rule py-3.5">
+                    <span className="station size-3 border-[3px]" aria-hidden="true" />
+                    {d}
+                  </li>
+                ))}
+              </ul>
+              <p className="t-small mt-5">Built with {service.stack.split(" · ").join(", ")}.</p>
+            </div>
+          </article>
+        ))}
       </div>
-    </div>
+
+      <section className="section">
+        <div className="shell">
+          <h2 className="t-h2 max-w-2xl">Already running AI? Three things I fix in existing systems.</h2>
+          <div className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-3">
+            {existingSystems.map((f) => (
+              <div key={f.title} className="border-t-2 border-foreground pt-5">
+                <h3 className="t-h3">{f.title}</h3>
+                <p className="t-body mt-3">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CtaSection
+        title="Not sure where AI fits yet?"
+        description="Book a free 30-minute call. We map your workflows and pick the one to automate first."
+        secondaryLabel="See the 2-week pilot"
+        secondaryHref="/#pilot"
+      />
+    </>
   );
 }

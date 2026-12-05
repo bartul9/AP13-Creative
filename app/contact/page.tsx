@@ -1,192 +1,80 @@
-"use client";
-
-import type React from "react";
-import { useState } from "react";
-import { Clock, Linkedin, Mail, MapPin, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
-import { Reveal } from "@/components/reveal";
+import { LeadForm } from "@/components/lead-form";
+import { Button } from "@/components/ui/button";
+import { BOOKING_EXTERNAL, BOOKING_URL, EMAIL } from "@/lib/site";
 
-const contactItems = [
-  {
-    icon: MapPin,
-    title: "Location",
-    value: "Split, Croatia",
-    note: "Working remotely with clients across time zones.",
-  },
-  {
-    icon: Mail,
-    title: "Email",
-    value: "projects@ap13.dev",
-    href: "mailto:projects@ap13.dev",
-    note: "Send project scope, timelines, or questions.",
-  },
-  {
-    icon: Linkedin,
-    title: "LinkedIn",
-    value: "AP13",
-    href: "https://www.linkedin.com/company/ap13-dev",
-    note: "Follow project updates and new work.",
-  },
-  {
-    icon: Clock,
-    title: "Response",
-    value: "Within 24 hours",
-    note: "We respond fastest when scope and deadline are included.",
-  },
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Tell AP13 which task eats your team's week. A reply within one business day.",
+};
+
+const next = [
+  { title: "I read it myself", text: "No sales team. Your message lands in my inbox." },
+  { title: "You get a straight answer", text: "Within one business day: whether AI fits, and what I'd automate first." },
+  { title: "We scope a pilot", text: "If it makes sense: two weeks, one workflow, a fixed price.", human: true },
 ];
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-
-    const subject = encodeURIComponent(`Project inquiry from ${formData.name}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
-    );
-
-    window.location.href = `mailto:projects@ap13.dev?subject=${subject}&body=${body}`;
-  };
-
   return (
-    <div className="overflow-hidden">
-      <PageHero
-        eyebrow="Contact"
-        title={
-          <>
-            Tell us what you{" "}
-            <span className="text-gradient">want to build.</span>
-          </>
-        }
-        description="Share the product goal, timeline, budget range, and any existing assets. We'll reply with the next practical step."
-      />
+    <>
+      <PageHero title="Tell me what you want to automate." description="Two sentences about the task is enough." />
 
-      <section className="section-shell py-24">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <Reveal>
-            <div className="panel p-7 md:p-9">
-              <p className="eyebrow mb-3">Project inquiry</p>
-              <h2 className="text-3xl font-semibold text-foreground">
-                Send a message.
-              </h2>
-              <p className="mt-3 text-sm text-foreground/55">
-                The form opens your email client with the message prepared.
-              </p>
-
-              <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="label-caps">
-                      Name
-                    </label>
-                    <Input
-                      id="name"
-                      placeholder="Your full name"
-                      value={formData.name}
-                      onChange={(event) =>
-                        setFormData({ ...formData, name: event.target.value })
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="label-caps">
-                      Email
-                    </label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={formData.email}
-                      onChange={(event) =>
-                        setFormData({ ...formData, email: event.target.value })
-                      }
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="message" className="label-caps">
-                    Message
-                  </label>
-                  <Textarea
-                    id="message"
-                    placeholder="Tell us about your project, timeline, and goals."
-                    value={formData.message}
-                    onChange={(event) =>
-                      setFormData({ ...formData, message: event.target.value })
-                    }
-                    required
-                    rows={7}
-                  />
-                </div>
-
-                <Button type="submit" size="lg" className="w-full">
-                  Send message
-                  <Send className="h-4 w-4" />
-                </Button>
-              </form>
-            </div>
-          </Reveal>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            {contactItems.map((item, index) => {
-              const Icon = item.icon;
-              const content = (
-                <>
-                  <div className="flex size-11 flex-shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="label-caps">{item.title}</h3>
-                    <div className="mt-1.5 text-base font-semibold text-foreground">
-                      {item.value}
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/55">
-                      {item.note}
-                    </p>
-                  </div>
-                </>
-              );
-
-              return (
-                <Reveal key={item.title} delay={index * 80}>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target={
-                        item.href.startsWith("http") ? "_blank" : undefined
-                      }
-                      rel={
-                        item.href.startsWith("http")
-                          ? "noopener noreferrer"
-                          : undefined
-                      }
-                      className="panel panel-hover flex h-full items-start gap-4 p-6"
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    <div className="panel flex h-full items-start gap-4 p-6">
-                      {content}
-                    </div>
-                  )}
-                </Reveal>
-              );
-            })}
-          </div>
+      <section className="shell grid gap-x-16 gap-y-12 pb-24 pt-14 lg:grid-cols-12">
+        <div className="panel p-6 sm:p-10 lg:col-span-7">
+          <h2 className="sr-only">Your message</h2>
+          <LeadForm />
         </div>
+
+        <aside className="lg:col-span-5">
+          <h2 className="t-h3">What happens next</h2>
+          <ol className="mt-6">
+            {next.map((n, i) => (
+              <li key={n.title} className="relative grid grid-cols-[1.5rem_1fr] gap-x-4 pb-7 last:pb-0">
+                {i < next.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-[calc(0.75rem-3px)] top-3 w-[6px]"
+                    style={{ background: next[i + 1].human ? "var(--human)" : "var(--line)" }}
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className="relative z-10 size-6 rounded-full border-[5px] bg-background"
+                  style={{ borderColor: n.human ? "var(--human)" : "var(--line)" }}
+                />
+                <div>
+                  <p className="font-semibold">{n.title}</p>
+                  <p className="t-body mt-0.5">{n.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-10 space-y-2 border-t border-rule pt-6 text-[0.9375rem]">
+            <p>
+              Email{" "}
+              <a href={`mailto:${EMAIL}`} className="link">
+                {EMAIL}
+              </a>
+            </p>
+            <p>
+              <a href="https://www.linkedin.com/company/ap13-dev" target="_blank" rel="noopener noreferrer" className="link">
+                AP13 on LinkedIn
+              </a>
+            </p>
+          </div>
+
+          {BOOKING_EXTERNAL && (
+            <Button asChild size="lg" className="mt-8">
+              <Link href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+                Book a 30-minute call
+              </Link>
+            </Button>
+          )}
+        </aside>
       </section>
-    </div>
+    </>
   );
 }
