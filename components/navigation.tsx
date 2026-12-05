@@ -48,7 +48,7 @@ export function Navigation() {
         className={cn(
           "transition-all duration-500",
           scrolled
-            ? "border-b border-border/70 bg-background/70 backdrop-blur-xl"
+            ? "border-b border-border/70 bg-white/85 shadow-[0_8px_30px_-20px_rgba(11,22,32,0.35)] backdrop-blur-xl"
             : "border-b border-transparent bg-transparent",
         )}
       >

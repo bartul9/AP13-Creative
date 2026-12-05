@@ -329,7 +329,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ STACK ============================ */}
-      <section id="technology" className="scroll-mt-24 border-t border-border/60 py-24">
+      <section id="technology" className="theme-dark relative scroll-mt-24 py-28">
         <div className="section-shell grid gap-14 lg:grid-cols-[0.85fr_1.15fr]">
           <Reveal>
             <p className="eyebrow mb-4">Technology</p>
@@ -519,7 +519,7 @@ export default function HomePage() {
                 <div
                   className={
                     e.highlight
-                      ? "border-gradient relative h-full overflow-hidden rounded-2xl bg-card p-8 md:p-10"
+                      ? "theme-dark border-gradient relative h-full overflow-hidden rounded-2xl p-8 md:p-10"
                       : "panel h-full p-8 md:p-10"
                   }
                 >
@@ -610,7 +610,7 @@ export default function HomePage() {
       {/* ============================ CONTACT ============================ */}
       <section id="contact" className="section-shell scroll-mt-24 pb-24 pt-4">
         <Iris>
-          <div className="border-gradient relative grid overflow-hidden rounded-2xl bg-card/60 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="theme-dark border-gradient relative grid overflow-hidden rounded-3xl lg:grid-cols-[1.1fr_0.9fr]">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_30rem_at_0%_-20%,rgba(34,224,242,0.16),transparent_70%)]" />
             <div className="relative p-8 md:p-12">
               <p className="eyebrow mb-5">Let&apos;s talk</p>

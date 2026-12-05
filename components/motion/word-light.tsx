@@ -19,7 +19,7 @@ type WordLightProps = {
 export function WordLight({ eyebrow, text, accent = [] }: WordLightProps) {
   const words = text.split(" ");
   return (
-    <Scene scene="manifesto" className="word-light-scene relative">
+    <Scene scene="manifesto" className="word-light-scene theme-dark relative">
       {/* depth-0: faint grid */}
       <div className="layer depth-0 pointer-events-none absolute inset-0" data-depth="0" aria-hidden="true">
         <div className="manifesto-grid absolute inset-0" />

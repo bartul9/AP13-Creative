@@ -74,7 +74,7 @@ export function PinnedSteps({ steps }: { steps: Step[] }) {
               {steps.map((s, i) => (
                 <div
                   key={s.step}
-                  className={cn("pinned-visual glass", i === active && "is-active", i < active && "is-past")}
+                  className={cn("pinned-visual theme-dark glass", i === active && "is-active", i < active && "is-past")}
                   aria-hidden={i !== active}
                 >
                   <div className="flex items-center justify-between border-b border-border/70 px-6 py-4">

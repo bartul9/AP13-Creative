@@ -96,7 +96,7 @@ export function HeroScene() {
               className="display-xl text-balance text-5xl text-foreground sm:text-6xl lg:text-[4.6rem]"
               segments={[
                 "AI that works ",
-                { text: "inside", className: "text-flow glow-text italic pr-[0.12em]" },
+                { text: "inside", className: "text-flow italic pr-[0.12em]" },
                 " your business.",
               ]}
             />

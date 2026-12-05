@@ -65,7 +65,7 @@ export function AgentConsole({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "glass relative overflow-hidden rounded-2xl shadow-[0_40px_120px_-40px_rgba(34,224,242,0.45)]",
+        "theme-dark glass relative overflow-hidden rounded-2xl shadow-[0_40px_100px_-30px_rgba(11,22,32,0.55),0_0_0_1px_rgba(34,224,242,0.18)]",
         className,
       )}
       aria-label="Example of an AI agent automating a workflow"

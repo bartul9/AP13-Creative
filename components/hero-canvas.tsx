@@ -76,16 +76,16 @@ export function HeroCanvas() {
       uTime: { value: 0 },
       uSize: { value: isSmall ? 40 : 50 },
       uPixelRatio: { value: pixelRatio },
-      uColorA: { value: new THREE.Color(0x22e0f2) }, // cyan
+      uColorA: { value: new THREE.Color(0x0aa5c2) }, // cyan (light-theme depth)
       uColorB: { value: new THREE.Color(0x3f7bff) }, // blue
-      uColorC: { value: new THREE.Color(0x8df3ff) }, // soft cyan highlight
+      uColorC: { value: new THREE.Color(0x22e0f2) }, // cyan highlight
     };
 
     const material = new THREE.ShaderMaterial({
       uniforms,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       vertexShader: /* glsl */ `
         uniform float uTime;
         uniform float uSize;

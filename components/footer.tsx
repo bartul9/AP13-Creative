@@ -26,7 +26,7 @@ const linkGroups = [
 
 export function Footer() {
   return (
-    <footer className="relative mt-10 border-t border-border/70">
+    <footer className="theme-dark relative border-t border-border/70">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
       <div className="section-shell pt-20 pb-10">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
