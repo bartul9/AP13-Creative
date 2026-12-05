@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { serviceIcons } from "@/components/service-icons";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -29,7 +30,7 @@ import { HeroScene } from "@/components/motion/hero-scene";
 import { WordLight } from "@/components/motion/word-light";
 import { PinnedSteps, type Step } from "@/components/motion/pinned-steps";
 import { SplitText } from "@/components/motion/split-text";
-import { Bleed, CardStack, Iris, LayerStack } from "@/components/motion/stack-scenes";
+import { CardStack, LayerStack } from "@/components/motion/stack-scenes";
 import {
   aiServices,
   caseFile,
@@ -234,17 +235,17 @@ export default function HomePage() {
 
           <CardStack
             cards={aiServices.map((s, i) => {
-              const Icon = s.icon;
+              const Icon = serviceIcons[s.id] ?? s.icon;
               return (
                 <div
                   key={s.id}
-                  className="border-gradient relative grid gap-8 overflow-hidden rounded-2xl bg-card p-7 md:grid-cols-[1.1fr_0.9fr] md:p-10"
+                  className="panel relative grid gap-8 overflow-hidden p-7 md:grid-cols-[1.1fr_0.9fr] md:p-10"
                 >
                   <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(28rem_18rem_at_100%_0%,rgba(34,224,242,0.10),transparent_70%)]" aria-hidden="true" />
                   <div className="relative">
                     <div className="mb-6 flex items-center gap-4">
-                      <span className="flex size-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
-                        <Icon className="h-5 w-5" />
+                      <span className="icon-tile">
+                        <Icon className="size-6" />
                       </span>
                       <span className="font-mono text-sm text-foreground/50">
                         {String(i + 1).padStart(2, "0")} / {String(aiServices.length).padStart(2, "0")}
@@ -322,8 +323,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ USE CASES ============================ */}
-      <section id="use-cases" className="relative scroll-mt-24 border-t border-border/60 pb-24 pt-10">
-        <Bleed text="Use cases · Use cases ·" className="mb-[-3rem] md:mb-[-5rem]" />
+      <section id="use-cases" className="relative scroll-mt-24 border-t border-border/60 py-24">
         <div className="section-shell relative">
           <Reveal className="mb-12 max-w-2xl">
             <p className="module-tag mb-4"><b>04</b> Use cases</p>
@@ -354,14 +354,14 @@ export default function HomePage() {
                 </div>
               ))}
             </dl>
-            <div className="mt-9 grid gap-6 sm:grid-cols-3">
+            <Reveal stagger className="mt-9 grid gap-6 sm:grid-cols-3">
               {caseFile.blocks.map((b) => (
                 <div key={b.label}>
                   <p className="label-caps">{b.label}</p>
                   <p className="mt-2 text-[15px] leading-relaxed text-foreground/80">{b.text}</p>
                 </div>
               ))}
-            </div>
+            </Reveal>
           </div>
           <Reveal variant="scale">
             <div className="hud-frame">
@@ -471,7 +471,7 @@ export default function HomePage() {
             </Reveal>
           </div>
           <PilotRuler steps={pilotSteps} />
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <Reveal stagger className="mt-12 grid gap-4 md:grid-cols-3">
             {[
               { name: "Pilot", time: "2 weeks", price: PILOT_PRICE ? `From ${PILOT_PRICE}` : "Fixed price, quoted on the call", hl: true },
               { name: "Production build", time: "4–8 weeks", price: "Fixed price, quoted after the pilot", hl: false },
@@ -479,7 +479,7 @@ export default function HomePage() {
             ].map((t) => (
               <div
                 key={t.name}
-                className={t.hl ? "theme-dark border-gradient relative overflow-hidden rounded-2xl p-6" : "panel rounded-2xl p-6"}
+                className={t.hl ? "theme-dark panel relative overflow-hidden p-6" : "panel p-6"}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-semibold">{t.name}</h3>
@@ -488,7 +488,7 @@ export default function HomePage() {
                 <p className="mt-3 text-[15px] text-foreground/80">{t.price}</p>
               </div>
             ))}
-          </div>
+          </Reveal>
           <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <Button asChild size="lg">
               <Link href={BOOKING_URL} {...bookingProps}>
@@ -546,7 +546,6 @@ export default function HomePage() {
 
       {/* ============================ CONTACT ============================ */}
       <section id="contact" className="section-shell scroll-mt-24 pb-24 pt-4">
-        <Iris>
           <div className="theme-dark border-gradient relative grid overflow-hidden rounded-3xl lg:grid-cols-[1.1fr_0.9fr]">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_30rem_at_0%_-20%,rgba(34,224,242,0.16),transparent_70%)]" />
             <div className="relative p-8 md:p-12">
@@ -569,7 +568,6 @@ export default function HomePage() {
               <LeadForm compact />
             </div>
           </div>
-        </Iris>
       </section>
     </div>
   );

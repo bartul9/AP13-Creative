@@ -1,6 +1,7 @@
 "use client";
 
 import { useScene } from "@/components/motion/scene";
+import { Reveal } from "@/components/reveal";
 
 /** 14-day pilot timeline; the progress beam fills as the section scrolls in. */
 export function PilotRuler({ steps }: { steps: { days: string; title: string; text: string }[] }) {
@@ -20,9 +21,9 @@ export function PilotRuler({ steps }: { steps: { days: string; title: string; te
           <div className="ruler-fill h-full rounded-full bg-gradient-to-r from-primary via-[#0aa5c2] to-blue shadow-[0_0_16px_rgba(34,224,242,0.8)]" />
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-[3fr_7fr_4fr]">
+      <Reveal stagger className="grid gap-4 md:grid-cols-[3fr_7fr_4fr]">
         {steps.map((s, i) => (
-          <div key={s.title} className="panel relative overflow-hidden rounded-2xl p-6">
+          <div key={s.title} className="panel relative overflow-hidden p-6">
             <div className="flex items-center justify-between">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">{s.days}</p>
               <span className="font-mono text-[11px] text-foreground/45">0{i + 1}</span>
@@ -31,7 +32,7 @@ export function PilotRuler({ steps }: { steps: { days: string; title: string; te
             <p className="mt-2 text-[15px] leading-relaxed text-foreground/80">{s.text}</p>
           </div>
         ))}
-      </div>
+      </Reveal>
     </div>
   );
 }

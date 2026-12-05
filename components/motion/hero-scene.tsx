@@ -163,11 +163,11 @@ export function HeroScene() {
 
         <div className="layer depth-4 hero-stats mt-20" data-depth="4">
         <div
-          className="anim-fade grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4"
+          className="panel anim-fade grid grid-cols-2 md:grid-cols-4 [&>*:nth-child(n+2)]:border-l [&>*]:border-border/70 max-md:[&>*:nth-child(3)]:border-l-0 max-md:[&>*:nth-child(n+3)]:border-t"
           style={{ animationDelay: "700ms" }}
         >
           {stats.map((s) => (
-            <div key={s.label} className="bg-card/70 p-5 backdrop-blur md:p-6">
+            <div key={s.label} className="p-5 md:p-7">
               <div className="font-display text-3xl font-semibold tracking-tight text-gradient md:text-4xl">
                 {s.value}
               </div>

@@ -45,7 +45,7 @@ export function SplitText({
     if (!node) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        if (e.isIntersecting || e.boundingClientRect.top < 0) {
           setShown(true);
           io.disconnect();
         }

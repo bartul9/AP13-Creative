@@ -8,6 +8,7 @@ import {
   Zap,
 } from "lucide-react";
 import { aiServices } from "@/lib/ai-content";
+import { serviceIcons } from "@/components/service-icons";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { Spotlight } from "@/components/spotlight";
@@ -76,14 +77,14 @@ export default function ServicesPage() {
       <section className="section-shell py-24">
         <div className="space-y-6">
           {aiServices.map((service, index) => {
-            const Icon = service.icon;
+            const Icon = serviceIcons[service.id] ?? service.icon;
             return (
               <Reveal key={service.id} delay={index * 60}>
                 <div id={service.id} className="scroll-mt-28" />
                 <Spotlight className="panel panel-hover grid gap-8 p-7 md:grid-cols-[0.9fr_1.1fr] md:p-9 lg:p-10">
                   <div>
-                    <div className="mb-6 flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/[0.06] text-primary">
-                      <Icon className="h-6 w-6" />
+                    <div className="icon-tile mb-6 !size-14 !rounded-[1.1rem]">
+                      <Icon className="size-7" />
                     </div>
                     <p className="label-caps mb-3">
                       0{index + 1} · AI service
@@ -152,8 +153,8 @@ export default function ServicesPage() {
               return (
                 <Reveal key={service.title} delay={index * 90} variant="scale">
                   <Spotlight className="panel panel-hover group h-full p-7">
-                    <div className="mb-6 flex size-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
-                      <Icon className="h-5 w-5" />
+                    <div className="icon-tile mb-6">
+                      <Icon className="size-6" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground">
                       {service.title}

@@ -260,7 +260,7 @@ export default function AboutPage() {
                   variant="scale"
                 >
                   <Spotlight className="panel panel-hover group h-full p-7">
-                    <div className="mb-6 flex size-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
+                    <div className="icon-tile mb-6">
                       <Icon className="h-5 w-5" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground">

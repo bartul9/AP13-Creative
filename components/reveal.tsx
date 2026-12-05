@@ -14,6 +14,8 @@ type RevealProps = {
   as?: ElementType;
   /** re-reveal every time it enters the viewport */
   once?: boolean;
+  /** stagger direct children in instead of moving the wrapper */
+  stagger?: boolean;
 };
 
 /**
@@ -27,6 +29,7 @@ export function Reveal({
   variant = "up",
   as,
   once = true,
+  stagger = false,
 }: RevealProps) {
   const Tag = (as ?? "div") as ElementType;
   const ref = useRef<HTMLElement | null>(null);
@@ -39,7 +42,7 @@ export function Reveal({
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
             setVisible(true);
             if (once) observer.unobserve(entry.target);
           } else if (!once) {
@@ -47,7 +50,7 @@ export function Reveal({
           }
         });
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
 
     observer.observe(node);
@@ -58,7 +61,7 @@ export function Reveal({
     <Tag
       ref={ref}
       className={cn(
-        variant === "scale" ? "reveal-scale" : "reveal",
+        stagger ? "stagger" : variant === "scale" ? "reveal-scale" : "reveal",
         visible && "is-visible",
         className
       )}
