@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -12,7 +13,7 @@ function Slider({
   min,
   max,
   step = 1,
-  suffix,
+  unit,
   onChange,
 }: {
   label: string;
@@ -20,19 +21,19 @@ function Slider({
   min: number;
   max: number;
   step?: number;
-  suffix: string;
+  unit: string;
   onChange: (v: number) => void;
 }) {
   const id = useId();
   return (
-    <div className="border-t border-border/70 py-5 first:border-t-0">
+    <div className="py-4">
       <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="text-[15px] font-medium">
+        <label htmlFor={id} className="font-medium">
           {label}
         </label>
-        <output htmlFor={id} className="font-mono text-lg font-semibold text-primary">
+        <output htmlFor={id} className="font-display text-xl font-semibold tabular-nums tracking-tight">
           {value}
-          <span className="ml-1 text-[12px] text-foreground/55">{suffix}</span>
+          <span className="ml-1.5 font-sans text-sm font-medium text-faint">{unit}</span>
         </output>
       </div>
       <input
@@ -43,8 +44,13 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-3 h-11 w-full cursor-pointer accent-[#0a9fbd]"
+        className="range mt-1"
+        style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
       />
+      <div aria-hidden="true" className="flex justify-between font-mono text-xs text-faint">
+        <span>{min}</span>
+        <span>{max}</span>
+      </div>
     </div>
   );
 }
@@ -53,30 +59,43 @@ export function CostCalculator() {
   const [people, setPeople] = useState(4);
   const [hours, setHours] = useState(6);
   const [rate, setRate] = useState(40);
-  const yearly = people * hours * rate * 48;
+  const weekly = people * hours;
+  const yearly = weekly * rate * 48;
   const estimate = `${people} people × ${hours} h/week × €${rate}/h ≈ ${eur.format(yearly)} per year`;
 
   return (
-    <div className="panel grid overflow-hidden rounded-3xl lg:grid-cols-2">
-      <div className="px-6 py-3 sm:px-8">
-        <Slider label="People doing this task" value={people} min={1} max={50} suffix="people" onChange={setPeople} />
-        <Slider label="Hours each, per week" value={hours} min={1} max={20} suffix="h" onChange={setHours} />
-        <Slider label="Loaded hourly cost" value={rate} min={15} max={150} step={5} suffix="€/h" onChange={setRate} />
+    <div className="card grid overflow-hidden lg:grid-cols-[1fr_1.05fr]">
+      <div className="divide-y divide-line px-6 py-4 sm:px-8 sm:py-5">
+        <Slider label="People doing this task" value={people} min={1} max={50} unit="people" onChange={setPeople} />
+        <Slider label="Hours each, per week" value={hours} min={1} max={20} unit="h" onChange={setHours} />
+        <Slider label="Loaded hourly cost" value={rate} min={15} max={150} step={5} unit="€/h" onChange={setRate} />
       </div>
-      <div className="theme-dark scanline relative flex flex-col justify-between gap-8 p-7 sm:p-9"><div className="pointer-events-none absolute inset-0 bg-[radial-gradient(30rem_20rem_at_100%_0%,rgba(34,224,242,0.18),transparent_70%)]" />
-        <div>
-          <p className="sys-bar relative">Spent on this task · per year</p>
-          <p className="display-xl text-gradient relative mt-3 text-[clamp(3rem,6.5vw,5.25rem)] tabular-nums" aria-live="polite">
+      <div className="theme-dark relative flex flex-col justify-between gap-8 overflow-hidden p-7 sm:p-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(32rem_20rem_at_100%_0%,rgba(34,211,234,0.2),transparent_70%)]" />
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
+        <div className="relative">
+          <p className="label">Spent on this task, per year</p>
+          <p className="text-gradient mt-3 font-display text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums" aria-live="polite">
             {eur.format(yearly)}
           </p>
-          <p className="relative mt-4 max-w-md text-[15px] leading-relaxed text-foreground/80">
-            Your numbers, simple multiplication over 48 working weeks. How much of it AI can take over
-            is exactly what the pilot measures.
+          <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-line pt-5">
+            <div>
+              <dt className="text-sm text-muted-foreground">Hours per week</dt>
+              <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{weekly} h</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted-foreground">Hours per year</dt>
+              <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{(weekly * 48).toLocaleString("en-IE")} h</dd>
+            </div>
+          </dl>
+          <p className="mt-6 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground">
+            Your numbers, simple multiplication over 48 working weeks. How much
+            of it AI can take over is exactly what the pilot measures.
           </p>
         </div>
         <Link
           href={`/contact?topic=${encodeURIComponent("Cost estimate")}&estimate=${encodeURIComponent(estimate)}`}
-          className="relative inline-flex h-12 w-fit items-center gap-2 rounded-full px-6 text-[14px] font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform [background:var(--btn-bg)] hover:-translate-y-0.5"
+          className="relative inline-flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-[0.875rem] px-6 font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform duration-200 [background:var(--btn-bg)] hover:-translate-y-px sm:w-fit"
         >
           Send me this estimate <ArrowRight className="size-4" />
         </Link>

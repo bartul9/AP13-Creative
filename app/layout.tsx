@@ -93,8 +93,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* reveals are only hidden once JS is known to run */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         {/* Organization */}
         <script
           type="application/ld+json"
@@ -128,8 +130,6 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
-        <div className="site-ambient" aria-hidden="true" />
-        <div className="site-grain" aria-hidden="true" />
         <Navigation />
         <main id="main">{children}</main>
         <Footer />

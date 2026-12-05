@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, PenLine, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Step = { tool: string; text: string; ms: number };
@@ -87,116 +87,129 @@ export function RunDemo({ className }: { className?: string }) {
   const current = runs[run];
   const elapsed = current.steps.slice(0, step).reduce((a, s) => a + s.ms, 0);
 
+  const total = current.steps.length;
+
   return (
-    <div
-      className={cn(
-        "theme-dark glass scanline relative overflow-hidden rounded-2xl shadow-[0_40px_100px_-30px_rgba(11,22,32,0.6),0_0_0_1px_rgba(34,224,242,0.22),0_0_60px_-20px_rgba(34,224,242,0.5)]",
-        className,
-      )}
-    >
-      {/* header bar */}
-      <div className="flex items-center justify-between border-b border-border/70 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-foreground/80 sm:px-5">
-        <span className="flex items-center gap-2.5">
-          <span className="flex gap-1.5">
-            <span className="size-2 rounded-full bg-[#ff5f57]/80" />
-            <span className="size-2 rounded-full bg-[#febc2e]/80" />
-            <span className="size-2 rounded-full bg-[#28c840]/80" />
+    <div className={cn("theme-dark console text-foreground", className)}>
+      {/* title bar */}
+      <div className="flex h-11 items-center justify-between border-b border-line px-4 font-mono text-xs text-muted-foreground">
+        <span className="flex items-center gap-3">
+          <span className="flex gap-1.5" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-white/15" />
+            <span className="size-2.5 rounded-full bg-white/15" />
+            <span className="size-2.5 rounded-full bg-white/15" />
           </span>
-          <span className="ml-2">ap13-agent<span className="text-primary">/run</span></span>
+          <span>
+            ap13-agent<span className="text-primary">/run</span>
+          </span>
         </span>
-        <span className="flex items-center gap-2">
+        <span
+          className={cn(
+            "badge h-6 gap-1.5 px-2.5 font-sans",
+            status === "running" ? "" : status === "awaiting" ? "badge-warn" : "badge-ok",
+          )}
+        >
           <span
             className={cn(
-              "size-2 rounded-full",
-              status === "running"
-                ? "animate-pulse bg-primary shadow-[0_0_10px_rgba(34,224,242,0.9)]"
-                : status === "awaiting"
-                  ? "bg-[#febc2e] shadow-[0_0_10px_rgba(254,188,46,0.9)]"
-                  : "bg-[#28c840] shadow-[0_0_10px_rgba(40,200,64,0.9)]",
+              "size-1.5 rounded-full bg-current",
+              status === "running" && "animate-pulse",
             )}
           />
-          {status === "running" ? "executing" : status === "awaiting" ? "awaiting human" : "complete"}
+          {status === "running" ? "Running" : status === "awaiting" ? "Needs approval" : "Complete"}
         </span>
       </div>
+      <div aria-hidden="true" className="h-px bg-white/5">
+        <div
+          className="run-progress h-px bg-gradient-to-r from-primary to-blue"
+          style={{ transform: `scaleX(${step / total})` }}
+        />
+      </div>
 
-      {/* input tabs */}
-      <div role="tablist" aria-label="Pick an input" className="flex gap-1.5 px-4 pt-4 sm:px-5">
-        {runs.map((r, i) => (
-          <button
-            key={r.tab}
-            role="tab"
-            aria-selected={i === run}
-            onClick={() => select(i)}
-            className={cn(
-              "min-h-10 flex-1 rounded-lg border px-2 text-[12.5px] font-medium transition-all",
-              i === run
-                ? "border-primary/60 bg-primary/15 text-primary shadow-[0_0_18px_-6px_rgba(34,224,242,0.8)]"
-                : "border-border/70 text-foreground/75 hover:border-primary/40 hover:text-foreground",
-            )}
-          >
-            {r.tab}
-          </button>
-        ))}
+      {/* input picker */}
+      <div className="px-4 pt-4 sm:px-5">
+        <p id="run-demo-label" className="mb-2.5 text-[0.8125rem] font-medium text-muted-foreground">
+          1. Pick something that lands in your business
+        </p>
+        <div role="group" aria-labelledby="run-demo-label" className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-black/25 p-1">
+          {runs.map((r, i) => (
+            <button
+              key={r.tab}
+              type="button"
+              aria-pressed={i === run}
+              onClick={() => select(i)}
+              className={cn(
+                "min-h-10 rounded-lg px-1.5 text-[0.8125rem] font-semibold transition-colors duration-150 sm:text-sm",
+                i === run
+                  ? "bg-white/10 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_2px_rgba(0,0,0,0.4)]"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {r.tab}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* log */}
-      <div aria-live="polite" className="min-h-[19rem] px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:px-5">
-        <p className="rounded-lg border border-border/60 bg-background/40 px-3 py-2.5 text-foreground/85">
-          <span className="text-[#b39bff]">trigger</span> <span className="text-foreground/50">→</span> {current.trigger}
+      <div aria-live="polite" className="min-h-[21.5rem] px-4 pb-4 pt-4 sm:min-h-[20rem] sm:px-5">
+        <p className="rounded-lg border border-line bg-black/20 px-3 py-2.5 font-mono text-[0.8125rem] leading-relaxed text-foreground/90">
+          <span className="text-[#b7a4ff]">trigger</span> <span className="text-faint">→</span> {current.trigger}
         </p>
-        <ol className="mt-3 space-y-1.5">
+        <ol className="mt-3 space-y-2 font-mono text-[0.8125rem] leading-snug">
           {current.steps.slice(0, step).map((s, i) => (
-            <li
-              key={`${run}-${i}`}
-              className="log-line grid grid-cols-[1.1rem_1fr_auto] items-baseline gap-x-3 gap-y-0.5"
-            >
-              <span className="text-primary">✓</span>
-              <span>
-                <span className="text-primary">{s.tool}</span>
-                <span className="text-foreground/80"> · {s.text}</span>
+            <li key={`${run}-${i}`} className="log-line grid grid-cols-[1.25rem_1fr_auto] items-start gap-x-2.5">
+              <span className="mt-px flex size-[1.125rem] items-center justify-center rounded-full bg-primary/15 text-primary">
+                <Check className="size-3" strokeWidth={3} />
               </span>
-              <span className="text-[11px] text-foreground/50">{s.ms}ms</span>
+              <span className="min-w-0">
+                <span className="text-primary">{s.tool}</span>
+                <span className="text-muted-foreground"> {s.text}</span>
+              </span>
+              <span className="pt-px text-xs tabular-nums text-faint">{s.ms}ms</span>
             </li>
           ))}
           {status === "running" && (
-            <li className="flex items-center gap-3 text-foreground/60">
-              <span className="text-primary">›</span>
-              <span className="caret">reasoning</span>
+            <li className="grid grid-cols-[1.25rem_1fr] items-center gap-x-2.5 text-faint">
+              <span className="mx-auto size-1.5 animate-pulse rounded-full bg-primary" />
+              <span className="caret">working</span>
             </li>
           )}
         </ol>
 
         {status !== "running" && (
-          <div className="log-line mt-4 rounded-xl border border-primary/30 bg-primary/[0.07] p-4">
-            <p className="font-sans text-[14.5px] font-medium text-foreground">{current.draft}</p>
+          <div className="log-line mt-4 rounded-xl border border-primary/25 bg-primary/[0.07] p-4">
+            <p className="text-[0.8125rem] font-medium text-muted-foreground">
+              {status === "awaiting" ? "2. The agent stops and asks you" : "Done. A person signed it off."}
+            </p>
+            <p className="mt-1 text-base font-semibold text-foreground">{current.draft}</p>
             {status === "awaiting" ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setStatus("approved")}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 font-sans text-[13px] font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform [background:var(--btn-bg)] hover:-translate-y-0.5"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-[0.625rem] px-4 text-sm font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform duration-150 [background:var(--btn-bg)] hover:-translate-y-px active:translate-y-0"
                 >
-                  <Check className="size-4" /> Approve
+                  <Check className="size-4" strokeWidth={2.5} /> Approve
                 </button>
                 <button
+                  type="button"
                   onClick={() => select(run)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 font-sans text-[13px] font-medium text-foreground/85 hover:border-primary/50"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-[0.625rem] border border-input px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary/60"
                 >
-                  <PenLine className="size-4" /> Edit
+                  <RotateCcw className="size-4" /> Run again
                 </button>
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-foreground/55">
-                  ← your call
-                </span>
               </div>
             ) : (
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <span className="approved-stamp inline-flex items-center gap-1.5 rounded-full border border-[#28c840]/50 bg-[#28c840]/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#7dff9a]">
-                  <Check className="size-3.5" /> Approved · {current.done}
+              <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="stamp badge badge-ok h-8 px-3 text-[0.8125rem]">
+                  <Check className="size-3.5" strokeWidth={3} /> Approved · {current.done}
                 </span>
                 <button
+                  type="button"
                   onClick={() => select((run + 1) % runs.length)}
-                  className="inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-primary hover:underline"
+                  className="inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                 >
-                  <RotateCcw className="size-3.5" /> Try another
+                  Try another input <ArrowRight className="size-3.5" />
                 </button>
               </div>
             )}
@@ -204,9 +217,9 @@ export function RunDemo({ className }: { className?: string }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-border/70 px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-foreground/55 sm:px-5">
+      <div className="flex h-10 items-center justify-between border-t border-line px-4 font-mono text-xs text-faint sm:px-5">
         <span>Simulated run · illustrative data</span>
-        <span className="text-primary">{(elapsed / 1000).toFixed(2)}s</span>
+        <span className="tabular-nums text-primary">{(elapsed / 1000).toFixed(2)}s</span>
       </div>
     </div>
   );

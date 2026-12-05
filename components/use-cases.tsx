@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Plus } from "lucide-react";
 import Link from "next/link";
+import { ArrowUpRight, ChevronDown, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type UseCase = {
@@ -14,96 +14,96 @@ export type UseCase = {
   stack: string[];
 };
 
-export function UseCases({ items }: { items: UseCase[] }) {
-  const [open, setOpen] = useState<number | null>(0);
+function Detail({ item, approver }: { item: UseCase; approver?: string }) {
+  return (
+    <div className="log-line">
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+        <div>
+          <p className="label">The problem</p>
+          <p className="copy mt-2">{item.problem}</p>
+        </div>
+        <div>
+          <p className="label">What I build</p>
+          <ul className="check-list mt-2 space-y-2 text-[0.9375rem] text-muted-foreground">
+            {item.build.map((b) => (
+              <li key={b}>
+                <span className="mt-[0.6rem] size-1.5 flex-shrink-0 rounded-full bg-[var(--c-500)]" />
+                {b}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="mt-6 rounded-xl border border-line bg-well p-4 sm:p-5">
+        <p className="label">What changes</p>
+        <p className="mt-2 text-[1.0625rem] font-medium leading-relaxed">{item.outcome}</p>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {approver && (
+            <span className="badge h-7">
+              <UserCheck className="size-3.5" /> Approves: {approver}
+            </span>
+          )}
+          {item.stack.map((s) => (
+            <span key={s} className="chip">
+              {s}
+            </span>
+          ))}
+        </div>
+        <Link href={`/contact?topic=${encodeURIComponent(item.title)}`} className="link-arrow">
+          Discuss this use case
+          <ArrowUpRight />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/** Master–detail on desktop; an accordion on small screens. */
+export function UseCases({ items, approvers = {} }: { items: UseCase[]; approvers?: Record<string, string> }) {
+  const [active, setActive] = useState(0);
+  const item = items[active];
 
   return (
-    <div className="divide-y divide-border/70 border-y border-border/70">
-      {items.map((item, i) => {
-        const isOpen = open === i;
-        return (
-          <div key={item.title}>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => setOpen(isOpen ? null : i)}
-              className="group grid w-full grid-cols-[3rem_1fr_auto] items-center gap-4 py-6 text-left md:grid-cols-[4rem_12rem_1fr_auto] md:py-7"
-            >
-              <span className="font-mono text-sm text-foreground/50">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="label-caps hidden md:block">{item.area}</span>
-              <span
+    <div className="card grid overflow-hidden lg:grid-cols-[22rem_1fr]">
+      <div className="divide-y divide-line lg:divide-y-0 lg:space-y-1 lg:border-r lg:border-line lg:bg-well lg:p-3">
+        {items.map((u, i) => {
+          const on = i === active;
+          return (
+            <div key={u.title}>
+              <button
+                type="button"
+                aria-expanded={on}
+                aria-controls="use-case-panel"
+                onClick={() => setActive(i)}
                 className={cn(
-                  "font-display text-xl font-medium transition-colors md:text-2xl",
-                  isOpen ? "text-primary" : "text-foreground group-hover:text-primary",
+                  "flex w-full items-center gap-4 px-5 py-4 text-left transition-[background,box-shadow] duration-200 lg:rounded-xl lg:px-4 lg:py-3.5",
+                  on ? "lg:bg-card lg:shadow-e2" : "lg:hover:bg-card/70",
                 )}
               >
-                {item.title}
-              </span>
-              <span
-                className={cn(
-                  "flex size-9 items-center justify-center rounded-full border transition-all duration-300",
-                  isOpen
-                    ? "rotate-45 border-primary/60 bg-primary/10 text-primary"
-                    : "border-border text-foreground/72",
-                )}
-              >
-                <Plus className="h-4 w-4" />
-              </span>
-            </button>
-
-            <div
-              className={cn(
-                "grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-              )}
-            >
-              <div className="overflow-hidden">
-                <div className="grid gap-6 pb-8 md:grid-cols-3 md:pl-[18rem]">
-                  <div>
-                    <p className="label-caps mb-2 text-foreground/62">The problem</p>
-                    <p className="text-sm leading-relaxed text-foreground/80">
-                      {item.problem}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="label-caps mb-2 text-foreground/62">What we build</p>
-                    <ul className="space-y-1.5 text-sm text-foreground/80">
-                      {item.build.map((b) => (
-                        <li key={b} className="flex gap-2">
-                          <span className="text-primary">›</span>
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="label-caps mb-2 text-foreground/62">The outcome</p>
-                    <p className="text-sm leading-relaxed text-foreground/80">
-                      {item.outcome}
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {item.stack.map((s) => (
-                        <span key={s} className="chip !px-2.5 !py-1 !text-[10px]">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                    <Link
-                      href="/contact"
-                      className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary"
-                    >
-                      Discuss this use case
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                  </div>
+                <span className={cn("font-mono text-xs tabular-nums", on ? "text-primary" : "text-faint")}>0{i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="label block !text-[0.6875rem]">{u.area}</span>
+                  <span className="mt-1 block font-display text-[1.0625rem] font-semibold leading-snug tracking-tight">{u.title}</span>
+                </span>
+                <ChevronDown className={cn("size-4 flex-shrink-0 text-faint transition-transform duration-200 lg:-rotate-90", on && "rotate-180 text-primary lg:-rotate-90")} />
+              </button>
+              {on && (
+                <div className="px-5 pb-6 pt-1 lg:hidden">
+                  <Detail item={u} approver={approvers[u.title]} />
                 </div>
-              </div>
+              )}
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+
+      <div id="use-case-panel" className="hidden p-8 lg:block xl:p-10">
+        <p className="kicker">{item.area}</p>
+        <h3 className="mb-7 mt-4 text-[1.75rem]">{item.title}</h3>
+        <Detail key={item.title} item={item} approver={approvers[item.title]} />
+      </div>
     </div>
   );
 }

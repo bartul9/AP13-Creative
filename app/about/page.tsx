@@ -1,308 +1,219 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Code2,
-  MapPin,
-  Sparkles,
-  Target,
-  Users,
-  Zap,
-} from "lucide-react";
+import { ArrowUpRight, Code2, MapPin, Sparkles, Target, Users, Zap } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
-import { Spotlight } from "@/components/spotlight";
+import { SectionHeader } from "@/components/section-header";
 import { JourneyTimeline } from "@/components/journey-timeline";
 import { CtaSection } from "@/components/cta-section";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "AP13 is a senior digital product studio from Split, Croatia — crafting premium web, mobile, and AI software.",
+    "AP13 is the AI integration and automation studio of Luka Bartulović, a senior full-stack engineer based in Split, Croatia.",
 };
 
 const principles = [
   {
     icon: Target,
-    title: "Product First",
-    description:
-      "We start with the business problem, user workflow, and release target before choosing the implementation path.",
+    title: "Problem first",
+    description: "I start with the business problem, the workflow and the success target before choosing any model or tool.",
   },
   {
     icon: Code2,
-    title: "Clean Engineering",
-    description:
-      "We prefer maintainable architecture, clear contracts, and practical technology over unnecessary novelty.",
+    title: "Clean engineering",
+    description: "Maintainable architecture, clear contracts and practical technology over unnecessary novelty.",
   },
   {
     icon: Zap,
-    title: "Fast Delivery",
-    description:
-      "Staying small keeps scope clear, communication direct, and the build focused — with no layers to slow it down.",
+    title: "Fast delivery",
+    description: "Staying small keeps scope clear, communication direct and the build focused, with no layers to slow it down.",
   },
   {
     icon: Users,
-    title: "Partner Mindset",
-    description:
-      "We stay close to client goals, explain trade-offs, and treat the outcome as shared responsibility.",
+    title: "Partner mindset",
+    description: "I stay close to your goals, explain trade-offs and treat the outcome as a shared responsibility.",
   },
 ];
 
 const facts = [
   { k: "Experience", v: "6+ years" },
-  { k: "Based in", v: "Split, HR" },
+  { k: "Based in", v: "Split, Croatia" },
   { k: "Model", v: "Remote-first" },
-  { k: "Focus", v: "Web · Mobile · AI" },
+  { k: "Focus", v: "AI · Web · Mobile" },
 ];
 
-const founderSkills = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Node.js",
-  "Supabase",
-  "TailwindCSS",
-  "AI Agents",
-  "Figma",
-];
+const skills = ["AI agents", "RAG", "Next.js", "React", "TypeScript", "Node.js", "React Native", "Supabase"];
 
 export default function AboutPage() {
   return (
-    <div className="overflow-hidden">
+    <>
       <PageHero
-        eyebrow="About the studio"
+        eyebrow="About"
         title={
           <>
-            A compact studio with a serious{" "}
-            <span className="text-gradient">obsession for craft.</span>
+            One senior engineer, <span className="text-gradient">start to finish.</span>
           </>
         }
-        description="AP13 is a compact digital studio with 6 years of experience across web, mobile, design systems, AI-enabled workflows, and production launches."
+        description="AP13 is my studio. You talk to the person who designs the system, writes the code and ships it. No account managers, no hand-offs."
       />
 
       {/* Founder */}
-      <section className="section-shell py-24">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-          {/* Portrait */}
-          <Reveal variant="scale">
-            <div className="relative mx-auto w-full max-w-sm lg:mx-0">
-              <div className="pointer-events-none absolute -inset-6 -z-10 bg-[radial-gradient(22rem_22rem_at_50%_25%,rgba(34,224,242,0.20),transparent_70%)]" />
-              <div className="border-gradient relative overflow-hidden rounded-2xl">
-                <div className="relative aspect-[4/5] w-full">
-                  <Image
-                    src="/luka-portrait.png"
-                    alt="Luka Bartulović, founder of AP13"
-                    fill
-                    className="object-cover"
-                    sizes="(min-width: 1024px) 24rem, 100vw"
-                    priority
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/85 via-background/10 to-transparent" />
-                </div>
-                {/* floating identity card */}
-                <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/70 px-4 py-3 backdrop-blur-md">
-                  <div>
-                    <p className="font-display text-sm font-semibold text-foreground">
-                      Luka Bartulović
-                    </p>
-                    <p className="label-caps mt-0.5">Founder · Developer</p>
-                  </div>
-                  <span className="flex items-center gap-2 whitespace-nowrap text-xs text-foreground/72">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                    </span>
-                    Available
-                  </span>
-                </div>
+      <section className="section">
+        <div className="shell grid gap-12 lg:grid-cols-[24rem_1fr] lg:items-start lg:gap-16">
+          <Reveal>
+            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-[1.25rem] border border-line bg-[#05080f] shadow-e4 lg:mx-0">
+              <div className="relative aspect-[5/6] w-full">
+                <Image
+                  src="/luka-portrait.png"
+                  alt="Luka Bartulović, founder of AP13"
+                  fill
+                  className="object-cover"
+                  sizes="(min-width: 1024px) 24rem, 24rem"
+                  priority
+                />
               </div>
-            </div>
+              <figcaption className="theme-dark border-t border-line px-5 py-4">
+                <span className="block font-display font-semibold">Luka Bartulović</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <MapPin className="size-3.5 text-primary" /> Split, Croatia
+                </span>
+              </figcaption>
+            </figure>
           </Reveal>
 
-          {/* Bio */}
-          <Reveal delay={120}>
-            <p className="eyebrow mb-4">Meet the founder</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              The developer behind{" "}
-              <span className="text-gradient">AP13.</span>
-            </h2>
-            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-foreground/72">
-              <span className="font-mono text-primary">Luka Bartulović</span>
-              <span className="hidden h-3 w-px bg-border sm:block" />
-              <span>Senior Full-Stack Developer</span>
-              <span className="hidden h-3 w-px bg-border sm:block" />
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-primary" />
-                Split, Croatia
-              </span>
-            </p>
-
-            <div className="mt-7 space-y-5 text-lg leading-relaxed text-foreground/80">
-              <p>
-                Luka is a senior full-stack developer with 6 years of experience
-                designing and delivering scalable, high-performance web
-                applications. He specializes in React, Next.js, and TypeScript,
-                building user-centric, responsive interfaces for clients across
-                Europe and the US.
-              </p>
-              <p>
-                His focus is AI-powered product development and clean
-                architecture - from custom AI agents that automate real
-                workflows to full-stack apps with real-time messaging,
-                analytics, and intelligent assistance. Having led front-end work
-                on high-traffic international platforms, he owns each project
-                end to end: architecture, interface, engineering, and launch.
-              </p>
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-2">
-              {founderSkills.map((skill) => (
-                <span key={skill} className="chip">
-                  {skill}
-                </span>
-              ))}
-            </div>
-
-            <Spotlight className="panel spotlight mt-8 flex items-start gap-4 p-5">
-              <span className="mt-0.5 flex size-9 flex-shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/[0.06] text-primary">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="label-caps mb-1.5">Currently</p>
-                <p className="text-sm leading-relaxed text-foreground/80">
-                  Architecting and leading front-end for an Austrian real-estate
-                  platform in Next.js &amp; TypeScript, with custom AI agents
-                  for property search and lead qualification.
+          <div>
+            <Reveal group>
+              <p className="kicker">Meet the founder</p>
+              <h2 className="h-section mt-5">The engineer behind AP13.</h2>
+              <div className="mt-6 max-w-2xl space-y-5 text-[1.0625rem] leading-relaxed text-muted-foreground">
+                <p>
+                  I&apos;m a senior full-stack engineer with 6 years of
+                  experience designing and delivering scalable web applications
+                  in React, Next.js and TypeScript for clients across Europe
+                  and the US.
+                </p>
+                <p>
+                  My focus today is AI-powered product development: custom
+                  agents that automate real workflows, and full-stack apps with
+                  real-time messaging, analytics and intelligent assistance.
+                  Having led front-end work on high-traffic international
+                  platforms, I own each project end to end: architecture,
+                  interface, engineering and launch.
                 </p>
               </div>
-            </Spotlight>
+              <div className="mt-7 flex flex-wrap gap-2">
+                {skills.map((s) => (
+                  <span key={s} className="chip">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
 
-            <Link
-              href="/contact"
-              className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-cyan"
-            >
-              Work with Luka
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Reveal>
+            <Reveal className="mt-8">
+              <div className="card flex items-start gap-4 p-5 sm:p-6">
+                <span className="icon-tile">
+                  <Sparkles className="size-5" />
+                </span>
+                <div>
+                  <p className="label flex items-center gap-2.5">
+                    <span className="status-dot" /> Currently
+                  </p>
+                  <p className="mt-2 leading-relaxed">
+                    Leading front-end for an Austrian real-estate platform in
+                    Next.js &amp; TypeScript, with custom AI agents for property
+                    search and lead qualification.
+                  </p>
+                  <Link href="/projects" className="link-arrow mt-3">
+                    Read the case file <ArrowUpRight />
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal group as="dl" className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] border border-line bg-[var(--line)] shadow-e1 md:grid-cols-4">
+              {facts.map((f) => (
+                <div key={f.k} className="bg-card p-5">
+                  <dt className="label">{f.k}</dt>
+                  <dd className="mt-2 font-display text-lg font-semibold tracking-tight">{f.v}</dd>
+                </div>
+              ))}
+            </Reveal>
+          </div>
         </div>
       </section>
 
       {/* Story */}
-      <section className="section-shell py-24">
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <Reveal>
-            <p className="eyebrow mb-4">Our story</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              Built for precise digital execution.
-            </h2>
-            <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
-              {facts.map((f) => (
-                <div key={f.k} className="bg-card/60 p-5">
-                  <div className="label-caps mb-1.5">{f.k}</div>
-                  <div className="font-display text-lg font-semibold text-foreground">
-                    {f.v}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <div className="panel space-y-6 p-7 text-lg leading-relaxed text-foreground/80 md:p-9">
-              <p>
-                We work remotely from Croatia, helping founders, operators, and
-                growing teams turn product ideas into working software. Our
-                focus is simple: clear scope, strong interface design, clean
-                code, and shipping discipline.
-              </p>
-              <p>
-                AP13 is intentionally small. That keeps communication
-                direct, quality visible, and every decision close to the people
-                actually designing and building the product.
-              </p>
-              <p>
-                We care about speed, but never at the expense of
-                maintainability. The best work is useful on launch day and still
-                understandable months later.
-              </p>
-            </div>
+      <section className="section border-t border-line bg-card">
+        <div className="shell grid gap-x-16 gap-y-8 lg:grid-cols-[0.8fr_1.2fr]">
+          <SectionHeader className="!mb-0" kicker="How I work" title="Small on purpose." />
+          <Reveal group className="space-y-5 text-[1.0625rem] leading-relaxed text-muted-foreground">
+            <p>
+              I work remotely from Croatia, helping founders, operators and
+              growing teams turn ideas into working software. The focus is
+              simple: clear scope, strong interface design, clean code and
+              shipping discipline.
+            </p>
+            <p>
+              AP13 is intentionally small. That keeps communication direct,
+              quality visible, and every decision close to the person actually
+              designing and building the product.
+            </p>
+            <p className="text-foreground">
+              I care about speed, but never at the expense of maintainability.
+              The best work is useful on launch day and still understandable
+              months later.
+            </p>
           </Reveal>
         </div>
       </section>
 
       {/* Principles */}
-      <section className="border-t border-border/60 py-24">
-        <div className="section-shell">
-          <div className="mb-14 grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
-            <Reveal>
-              <p className="eyebrow mb-4">Principles</p>
-              <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-                How we make decisions.
-              </h2>
-            </Reveal>
-            <Reveal delay={100}>
-              <p className="body-light max-w-xl md:justify-self-end">
-                The same rules guide strategy, design, engineering, and launch
-                support across every engagement.
-              </p>
-            </Reveal>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {principles.map((principle, index) => {
-              const Icon = principle.icon;
+      <section className="section border-t border-line">
+        <div className="shell">
+          <SectionHeader
+            kicker="Principles"
+            title="How I make decisions."
+            description="The same rules guide strategy, design, engineering and launch support on every engagement."
+          />
+          <Reveal group className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {principles.map((p) => {
+              const Icon = p.icon;
               return (
-                <Reveal
-                  key={principle.title}
-                  delay={index * 90}
-                  variant="scale"
-                >
-                  <Spotlight className="panel panel-hover group h-full p-7">
-                    <div className="icon-tile mb-6">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-foreground">
-                      {principle.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/72">
-                      {principle.description}
-                    </p>
-                  </Spotlight>
-                </Reveal>
+                <div key={p.title} className="card p-6">
+                  <span className="icon-tile">
+                    <Icon className="size-5" />
+                  </span>
+                  <h3 className="h-card mt-5">{p.title}</h3>
+                  <p className="copy mt-2.5">{p.description}</p>
+                </div>
               );
             })}
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* Timeline */}
-      <section className="border-t border-border/60 py-24">
-        <div className="section-shell">
-          <Reveal className="mb-14 max-w-2xl">
-            <p className="eyebrow mb-4">The journey</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              The path to AP13.
-            </h2>
-            <p className="body-light mt-5">
-              Six years of compounding craft — from first freelance launches to
-              a focused product studio.
-            </p>
-          </Reveal>
+      <section className="section border-t border-line bg-card">
+        <div className="shell">
+          <SectionHeader
+            kicker="The journey"
+            title="The path to AP13."
+            description="From first freelance launches to a studio focused on AI."
+          />
           <JourneyTimeline />
         </div>
       </section>
 
-      <div className="border-t border-border/60">
-        <CtaSection
-          eyebrow="Work with us"
-          title="Let's turn your idea into a product."
-          description="Bring the goal, audience, and constraints. We'll help shape the digital product around them."
-          secondaryLabel="View services"
-          secondaryHref="/services"
-        />
-      </div>
-    </div>
+      <CtaSection
+        eyebrow="Work with me"
+        title="Tell me which task eats your team's week."
+        description="A free 30-minute call. I tell you honestly whether AI is a fit, and what a 2-week pilot would look like."
+        secondaryLabel="View services"
+        secondaryHref="/services"
+      />
+    </>
   );
 }

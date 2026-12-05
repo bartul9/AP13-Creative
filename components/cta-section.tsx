@@ -2,53 +2,48 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/reveal";
+import { BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
 
 type CtaSectionProps = {
   eyebrow?: string;
   title: string;
   description?: string;
   primaryLabel?: string;
-  primaryHref?: string;
   secondaryLabel?: string;
   secondaryHref?: string;
 };
 
+/** Closing call to action: one dark panel, booking first. */
 export function CtaSection({
-  eyebrow = "Let's build",
+  eyebrow = "Next step",
   title,
   description,
-  primaryLabel = "Start a project",
-  primaryHref = "/contact",
+  primaryLabel = "Book a free 30-minute call",
   secondaryLabel,
   secondaryHref,
 }: CtaSectionProps) {
   return (
-    <section className="section-shell py-24">
-      <Reveal variant="scale">
-        <div className="border-gradient relative overflow-hidden rounded-2xl px-6 py-16 text-center md:px-12 md:py-20">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40rem_30rem_at_50%_-20%,rgba(34,224,242,0.16),transparent_70%)]" />
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-card/60" />
-          <p className="eyebrow mb-5 justify-center">{eyebrow}</p>
-          <h2 className="mx-auto max-w-3xl text-balance text-4xl text-foreground md:text-5xl">
-            {title}
-          </h2>
-          {description && (
-            <p className="mx-auto mt-6 max-w-xl text-lg text-foreground/75">
-              {description}
-            </p>
-          )}
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href={primaryHref}>
-                {primaryLabel}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            {secondaryLabel && secondaryHref && (
-              <Button asChild size="lg" variant="outline">
-                <Link href={secondaryHref}>{secondaryLabel}</Link>
+    <section className="shell section-tight pb-24">
+      <Reveal>
+        <div className="theme-dark panel-dark px-6 py-14 text-center sm:px-12 md:py-20">
+          <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_70%_at_50%_0%,#000,transparent)]" />
+          <div className="relative">
+            <p className="kicker">{eyebrow}</p>
+            <h2 className="h-section mx-auto mt-5 max-w-3xl">{title}</h2>
+            {description && <p className="lead mx-auto mt-5 max-w-xl">{description}</p>}
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href={BOOKING_URL} {...(BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  {primaryLabel}
+                  <ArrowRight />
+                </Link>
               </Button>
-            )}
+              {secondaryLabel && secondaryHref && (
+                <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+                  <Link href={secondaryHref}>{secondaryLabel}</Link>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </Reveal>

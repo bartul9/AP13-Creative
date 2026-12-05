@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { BOOKING_URL } from "@/lib/site";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight, Linkedin, Mail, MapPin } from "lucide-react";
+import { BOOKING_EXTERNAL, BOOKING_URL, EMAIL } from "@/lib/site";
 
 const linkGroups = [
   {
@@ -9,7 +9,7 @@ const linkGroups = [
     links: [
       { href: "/about", label: "About" },
       { href: "/projects", label: "Work" },
-      { href: "/#use-cases", label: "Use cases" },
+      { href: "/#pilot", label: "The 2-week pilot" },
       { href: "/#faq", label: "FAQ" },
       { href: "/contact", label: "Contact" },
     ],
@@ -17,109 +17,86 @@ const linkGroups = [
   {
     title: "Services",
     links: [
-      { href: "/services#integrations", label: "AI Integrations" },
-      { href: "/services#automation", label: "AI Agents & Automation" },
-      { href: "/services#knowledge", label: "Knowledge Assistants" },
-      { href: "/services#products", label: "AI-Native Apps" },
+      { href: "/services#integrations", label: "AI integrations" },
+      { href: "/services#automation", label: "AI agents & automation" },
+      { href: "/services#knowledge", label: "Knowledge assistants" },
+      { href: "/services#assistants", label: "Chat & voice assistants" },
+      { href: "/services#products", label: "AI-native apps" },
     ],
   },
 ];
 
 export function Footer() {
   return (
-    <footer className="theme-dark relative border-t border-border/70">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-      <div className="section-shell pt-20 pb-10">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
-          <div className="space-y-5">
-            <Link href="/" className="flex items-center gap-3">
-              <Image
-                src="/ap13-cyber-mark.png"
-                alt="AP13"
-                width={48}
-                height={48}
-                className="h-11 w-11 rounded-lg border border-primary/30 object-cover shadow-[0_0_24px_-8px_rgba(34,224,242,0.6)]"
-              />
-              <span className="font-display text-base font-semibold tracking-tight text-foreground">
-                AP13
-              </span>
+    <footer className="theme-dark relative overflow-hidden">
+      <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_0%,#000,transparent)]" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+      <div className="shell relative pb-10 pt-16 md:pt-20">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-3 rounded-lg" aria-label="AP13 home">
+              <Image src="/ap13-cyber-mark.png" alt="" width={88} height={88} className="size-11 rounded-xl border border-line object-cover" />
+              <span className="font-display text-lg font-semibold tracking-tight">AP13</span>
             </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-foreground/72">
-              An AI integration and automation studio. We connect AI to your
-              tools, data and workflows, and ship it to production.
+            <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-muted-foreground">
+              AI integrations and automation, built and shipped by one senior
+              engineer. Your code, your accounts, your data.
             </p>
             <a
               href="https://www.linkedin.com/company/ap13-dev"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="AP13 on LinkedIn"
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-background/40 text-foreground/80 transition-colors hover:border-primary/60 hover:text-primary"
+              className="mt-6 inline-flex size-11 items-center justify-center rounded-xl border border-line bg-card text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
             >
-              <Linkedin className="h-4 w-4" />
+              <Linkedin className="size-[1.125rem]" />
             </a>
           </div>
 
           {linkGroups.map((group) => (
-            <div key={group.title} className="space-y-4">
-              <h3 className="label-caps">{group.title}</h3>
-              <ul className="space-y-3">
+            <nav key={group.title} aria-label={group.title}>
+              <h2 className="label">{group.title}</h2>
+              <ul className="mt-5 space-y-3">
                 {group.links.map((item) => (
-                  <li key={`${group.title}-${item.label}`}>
-                    <Link
-                      href={item.href}
-                      className="link-underline text-sm text-foreground/75 transition-colors hover:text-foreground"
-                    >
+                  <li key={item.label}>
+                    <Link href={item.href} className="link-quiet text-[0.9375rem] text-muted-foreground">
                       {item.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
 
-          <div className="space-y-4">
-            <h3 className="label-caps">Get in touch</h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2.5 text-foreground/75">
-                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-                <span>Split, Croatia — working worldwide</span>
+          <div>
+            <h2 className="label">Get in touch</h2>
+            <ul className="mt-5 space-y-3 text-[0.9375rem] text-muted-foreground">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-1 size-4 flex-shrink-0 text-primary" />
+                Split, Croatia · remote with EU &amp; US teams
               </li>
               <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-                <a
-                  href="mailto:projects@ap13.dev"
-                  className="link-underline break-all text-foreground/75 transition-colors hover:text-foreground"
-                >
-                  projects@ap13.dev
+                <Mail className="mt-1 size-4 flex-shrink-0 text-primary" />
+                <a href={`mailto:${EMAIL}`} className="link-quiet break-all">
+                  {EMAIL}
                 </a>
               </li>
             </ul>
             <Link
               href={BOOKING_URL}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-cyan"
+              {...(BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="link-arrow mt-6"
             >
               Book a free call
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight />
             </Link>
           </div>
         </div>
 
-        {/* oversized wordmark */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none mt-16 select-none overflow-hidden"
-        >
-          <div className="bg-gradient-to-b from-foreground/[0.06] to-transparent bg-clip-text text-center font-display text-[18vw] font-bold leading-none tracking-tighter text-transparent">
-            AP13
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-8 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-foreground/60">
-            © {new Date().getFullYear()} AP13. All rights reserved.
-          </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/55">
-            Designed &amp; built in Croatia
+        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-line pt-7 text-sm text-faint sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} AP13. All rights reserved.</p>
+          <p className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.1em]">
+            <span className="status-dot" /> Designed &amp; built in Croatia
           </p>
         </div>
       </div>

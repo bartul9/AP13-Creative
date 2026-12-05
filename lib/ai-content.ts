@@ -98,7 +98,7 @@ export const aiServices: AiService[] = [
     summary:
       "New products designed around AI from day one, from first prototype to App Store and production launch.",
     plain:
-      "If AI is the product, we design and build the whole thing: interface, backend, models, and launch.",
+      "If AI is the product, I design and build the whole thing: interface, backend, models, and launch.",
     deliverables: [
       "Product & UX design for AI experiences",
       "Full-stack web and mobile builds",
@@ -262,57 +262,11 @@ export const trustPoints: { icon: LucideIcon; title: string; text: string }[] = 
   },
 ];
 
-export const faqs = [
-  {
-    q: "We have no AI experience. Where do we start?",
-    a: "With a short audit. We map your processes, find the two or three tasks where AI saves the most time, and build a small working prototype so you can see the value before investing in a full build.",
-  },
-  {
-    q: "Is our data safe? Will it be used to train models?",
-    a: "We use business API tiers where providers do not train on your data, apply access control to every data source, and can host in the EU or use self-hosted open-source models when your compliance requires it.",
-  },
-  {
-    q: "Which AI models do you use?",
-    a: "Whichever fits the task. We work with OpenAI, Anthropic Claude, Google Gemini and open-source models, and design the system so the model can be swapped as prices and quality change.",
-  },
-  {
-    q: "Can you integrate AI into our existing software?",
-    a: "Yes, that is most of our work. We connect to your CRM, helpdesk, ERP, database or custom app through APIs and webhooks, so your team keeps using the tools it already knows.",
-  },
-  {
-    q: "What does an AI project cost and how long does it take?",
-    a: "An audit with a prototype usually takes one to two weeks. A production integration or agent typically takes four to eight weeks. After a short call we send a fixed-scope proposal with a clear price.",
-  },
-  {
-    q: "What happens when the AI gets something wrong?",
-    a: "We design for it: confidence thresholds, validation rules, human approval for important actions, and logs of every decision. We also measure accuracy against real examples before and after launch.",
-  },
-];
-
 /* ============================================================
-   Homepage ("The Run Log") content
+   Homepage content
    ============================================================ */
 
-export const facts = [
-  {
-    label: "Experience",
-    text: "6 years shipping production software for clients in Europe and the US.",
-  },
-  {
-    label: "Now building",
-    text: "AI search and lead-qualification agents for an Austrian real-estate platform.",
-  },
-  {
-    label: "Ownership",
-    text: "Your repo, your accounts, your prompts, from the first commit.",
-  },
-  {
-    label: "Response",
-    text: "A reply from me within one business day.",
-  },
-];
-
-/** who signs off each use case, shown in the ledger */
+/** who signs off each use case */
 export const approvers: Record<string, string> = {
   "Inbox & ticket triage": "Support lead, one click",
   "Lead qualification agent": "Sales rep, before outreach",
@@ -338,15 +292,6 @@ export const pilotSteps = [
     title: "Verdict",
     text: "Measured on real examples, plus a fixed-price plan for production.",
   },
-];
-
-export const terms = [
-  "Code lives in your GitHub from the first commit",
-  "Prompts, datasets and evaluations handed over",
-  "Runs on your model and cloud accounts",
-  "Human approval on anything that matters",
-  "No training on your data · EU hosting when needed",
-  "Model-agnostic: swap providers without a rewrite",
 ];
 
 export const workingRules = [

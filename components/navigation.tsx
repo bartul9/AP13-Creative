@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { BOOKING_URL } from "@/lib/site";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AVAILABILITY, BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/services", label: "Services" },
@@ -15,169 +15,126 @@ const navItems = [
   { href: "/#pilot", label: "Pilot" },
   { href: "/projects", label: "Work" },
   { href: "/about", label: "About" },
-  { href: "/#faq", label: "FAQ" },
 ];
+
+const booking = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 export function Navigation() {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    const onScroll = () => {
-      const scrollTop = window.scrollY;
-      setScrolled(scrollTop > 12);
-      const height = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(height > 0 ? (scrollTop / height) * 100 : 0);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [mobileMenuOpen]);
+  }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div
-        className={cn(
-          "transition-all duration-500",
-          scrolled
-            ? "border-b border-border/70 bg-white/85 shadow-[0_8px_30px_-20px_rgba(11,22,32,0.35)] backdrop-blur-xl"
-            : "border-b border-transparent bg-transparent",
-        )}
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-6 focus:top-6 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-e3"
       >
-        <div className="section-shell">
-          <div
-            className={cn(
-              "flex items-center justify-between transition-all duration-500",
-              scrolled ? "h-16" : "h-20",
-            )}
-          >
-            <Link href="/" className="group flex items-center gap-3">
-              <span className="relative inline-flex">
-                <Image
-                  src="/ap13-cyber-mark.png"
-                  alt="AP13"
-                  width={44}
-                  height={44}
-                  className="h-10 w-10 rounded-lg border border-primary/30 object-cover shadow-[0_0_24px_-6px_rgba(34,224,242,0.6)] transition-transform duration-500 group-hover:scale-105"
-                />
-              </span>
-              <span className="flex flex-col leading-none">
-                <span className="font-display text-sm font-semibold tracking-tight text-foreground">
-                  AP13
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-                  AI Studio
-                </span>
-              </span>
-            </Link>
-
-            {/* Desktop nav */}
-            <nav className="hidden items-center gap-0.5 lg:flex">
-              {navItems.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-300",
-                      active
-                        ? "text-primary"
-                        : "text-foreground/80 hover:text-foreground",
-                    )}
-                  >
-                    {active && (
-                      <span className="absolute inset-0 -z-10 rounded-full border border-primary/25 bg-primary/[0.07]" />
-                    )}
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="hidden lg:block">
-              <Button asChild size="sm">
-                <Link href={BOOKING_URL}>
-                  Book a call
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-
-            {/* Mobile toggle */}
-            <button
-              type="button"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-              className="flex size-11 items-center justify-center rounded-full border border-border bg-background/40 text-foreground backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-primary lg:hidden"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-
-        {/* scroll progress */}
-        <div className="relative h-px w-full bg-transparent">
-          <div
-            className="h-px bg-gradient-to-r from-primary via-cyan to-blue transition-[width] duration-150"
-            style={{ width: `${progress}%` }}
+        Skip to content
+      </a>
+      <div className="nav-bar relative mx-auto backdrop-blur-xl backdrop-saturate-150 flex h-[3.75rem] max-w-[1200px] items-center justify-between overflow-hidden rounded-2xl pl-3 pr-2.5 sm:pl-4">
+        <Link href="/" className="flex items-center gap-3 rounded-lg" aria-label="AP13 home">
+          <Image
+            src="/ap13-cyber-mark.png"
+            alt=""
+            width={72}
+            height={72}
+            className="size-9 rounded-[0.625rem] object-cover shadow-e2"
+            priority
           />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[0.9375rem] font-semibold tracking-tight">AP13</span>
+            <span className="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint">AI studio</span>
+          </span>
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {navItems.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-150",
+                  active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {AVAILABILITY && (
+            <span className="mr-2 hidden items-center gap-2 text-sm font-medium text-muted-foreground xl:flex">
+              <span className="status-dot" /> {AVAILABILITY}
+            </span>
+          )}
+          <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex">
+            <Link href={BOOKING_URL} {...booking}>
+              Book a call
+              <ArrowRight />
+            </Link>
+          </Button>
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="flex size-10 items-center justify-center rounded-[0.625rem] border border-line bg-card text-foreground shadow-e1 lg:hidden"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
+
+        <span aria-hidden="true" className="nav-progress absolute inset-x-0 bottom-0 h-0.5" />
       </div>
 
-      {/* Mobile menu */}
       <div
+        id="mobile-menu"
         className={cn(
-          "fixed inset-0 top-0 z-40 origin-top bg-background/95 backdrop-blur-2xl transition-all duration-500 lg:hidden",
-          mobileMenuOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0",
+          "nav-bar mx-auto mt-2 !bg-card max-w-[1200px] origin-top overflow-hidden rounded-2xl transition-[opacity,transform,visibility] duration-200 ease-out lg:hidden",
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
         )}
       >
-        <div className="section-shell flex h-full flex-col pt-24 pb-10">
-          <nav className="flex flex-col">
-            {[...navItems, { href: "/contact", label: "Contact" }].map(
-              (item, idx) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex items-center justify-between border-b border-border/60 py-5 font-display text-2xl font-medium transition-colors",
-                      active ? "text-primary" : "text-foreground/85",
-                    )}
-                    style={{
-                      transitionDelay: mobileMenuOpen ? `${idx * 40}ms` : "0ms",
-                    }}
-                  >
-                    {item.label}
-                    <ArrowUpRight className="h-5 w-5 text-muted-foreground" />
-                  </Link>
-                );
-              },
-            )}
-          </nav>
-          <div className="mt-auto">
-            <Button asChild size="lg" className="w-full">
-              <Link href={BOOKING_URL} onClick={() => setMobileMenuOpen(false)}>
-                Book a free call
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
+        <nav aria-label="Mobile" className="flex flex-col p-2">
+          {[...navItems, { href: "/#faq", label: "FAQ" }, { href: "/contact", label: "Contact" }].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={cn(
+                "flex min-h-12 items-center justify-between rounded-xl px-4 text-[1.0625rem] font-medium",
+                pathname === item.href ? "bg-secondary text-foreground" : "text-foreground/90 active:bg-secondary",
+              )}
+            >
+              {item.label}
+              <ArrowRight className="size-4 text-faint" />
+            </Link>
+          ))}
+          <Button asChild size="lg" className="m-2 mt-3">
+            <Link href={BOOKING_URL} {...booking} onClick={() => setOpen(false)}>
+              Book a free 30-minute call
+              <ArrowRight />
+            </Link>
+          </Button>
+        </nav>
       </div>
     </header>
   );

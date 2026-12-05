@@ -48,42 +48,27 @@ const milestones = [
     year: "2025",
     title: "Studio Focus",
     description:
-      "Focused AP13 as a boutique studio shipping polished web, mobile, and AI-powered products end to end.",
+      "Focused AP13 on AI: agents, integrations and AI-powered products, shipped end to end.",
     icon: Users,
   },
 ];
 
 export function JourneyTimeline() {
   return (
-    <div className="relative mx-auto max-w-3xl">
-      {/* vertical spine */}
-      <div className="absolute left-[45px] top-8 bottom-2 w-px bg-gradient-to-b from-primary/50 via-border to-transparent md:left-[50px]" />
-
-      <div className="space-y-3">
-        {milestones.map((milestone, index) => {
-          const Icon = milestone.icon;
-          return (
-            <Reveal key={milestone.year} delay={index * 70}>
-              <div className="group relative flex gap-6 rounded-2xl border border-transparent p-4 transition-colors duration-500 hover:border-border hover:bg-card/50">
-                <div className="relative z-10 flex size-14 flex-shrink-0 items-center justify-center rounded-full border border-primary/30 bg-background text-primary shadow-[0_0_28px_-10px_rgba(34,224,242,0.7)] transition-transform duration-500 group-hover:scale-105 md:size-16">
-                  <Icon className="h-5 w-5 md:h-6 md:w-6" />
-                </div>
-                <div className="pt-1">
-                  <span className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-primary">
-                    {milestone.year}
-                  </span>
-                  <h3 className="mt-2 text-xl font-semibold text-foreground md:text-2xl">
-                    {milestone.title}
-                  </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground/72 md:text-base">
-                    {milestone.description}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          );
-        })}
-      </div>
-    </div>
+    <Reveal group as="ol" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {milestones.map((m) => {
+        const Icon = m.icon;
+        return (
+          <li key={m.year} className="card p-6">
+            <div className="flex items-center justify-between">
+              <span className="font-display text-[1.75rem] font-semibold leading-none tracking-[-0.03em] text-primary">{m.year}</span>
+              <Icon className="size-5 text-faint" aria-hidden="true" />
+            </div>
+            <h3 className="h-card mt-5">{m.title}</h3>
+            <p className="copy mt-2.5">{m.description}</p>
+          </li>
+        );
+      })}
+    </Reveal>
   );
 }
