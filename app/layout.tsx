@@ -1,19 +1,18 @@
 import type React from "react";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-
-const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
-const plex = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
+import { CardSpotlight } from "@/components/card-spotlight";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ap13.dev"),
   title: {
-    default: "AP13: AI Integrations & Automation Studio",
+    default: "AP13 — AI Integrations & Automation Studio",
     template: "%s | AP13",
   },
   description:
@@ -46,7 +45,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://ap13.dev/",
-    title: "AP13: AI Integrations & Automation Studio",
+    title: "AP13 — AI Integrations & Automation Studio",
     description:
       "AI integrations, agents and automation that work inside your business. Built and shipped by AP13.",
     siteName: "AP13",
@@ -61,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AP13: AI Integrations & Automation Studio",
+    title: "AP13 — AI Integrations & Automation Studio",
     description:
       "AI integrations, agents and automation that work inside your business.",
     images: ["https://ap13.dev/ap13-cyber-wide.png"],
@@ -95,7 +94,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${plex.variable} ${plexMono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* reveals are only hidden once JS is known to run */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
@@ -136,6 +135,7 @@ export default function RootLayout({
         <main id="main">{children}</main>
         <Footer />
         <Analytics />
+        <CardSpotlight />
       </body>
     </html>
   );

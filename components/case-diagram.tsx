@@ -1,59 +1,86 @@
-/** The case-file flow drawn as a transit line: 45° turns, cyan stations for agents, orange for the person. */
-const stops: { x: number; y: number; name: string; sub: string; human?: boolean; below?: boolean }[] = [
-  { x: 30, y: 70, name: "Buyer", sub: "describes a home" },
-  { x: 270, y: 70, name: "Search agent", sub: "searches the listings" },
-  { x: 500, y: 170, name: "Qualify agent", sub: "asks and scores", below: true },
-  { x: 720, y: 170, name: "Summary", sub: "of the conversation", below: true },
-  { x: 970, y: 70, name: "Human agent", sub: "owns the client", human: true },
+"use client";
+
+import { useInView } from "@/components/reveal";
+
+const nodes: [number, number, string, string][] = [
+  [8, 16, "Visitor", "describes a home"],
+  [188, 16, "Search agent", "natural language"],
+  [368, 16, "Listings DB", "filters + ranking"],
+  [188, 136, "Qualify agent", "asks, scores"],
+  [368, 136, "Summary", "of the conversation"],
 ];
 
-const anchor = (x: number) => (x < 60 ? "start" : x > 940 ? "end" : "middle");
+const paths = ["M152 42 H188", "M332 42 H368", "M260 68 V136", "M332 162 H368", "M440 188 V256"];
 
+/** Agent flow for the case file; the data path draws itself when scrolled into view. */
 export function CaseDiagram() {
+  const ref = useInView<HTMLDivElement>();
   return (
-    <figure className="border-t border-rule pt-8">
+    <div ref={ref} className="console p-4 sm:p-6">
+      <div className="mb-4 flex items-center justify-between font-mono text-xs text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <span className="status-dot" /> Agent flow · simplified
+        </span>
+        <span className="text-faint">case-file/flow</span>
+      </div>
+      {/* small screens: the same flow as a readable vertical list */}
+      <ol className="space-y-2 sm:hidden">
+        {[...nodes.map(([, , title, sub]) => [title, sub]), ["Human agent", "owns the client"]].map(([title, sub], i, all) => {
+          const last = i === all.length - 1;
+          return (
+            <li key={title}>
+              <div
+                className={
+                  last
+                    ? "rounded-xl border border-primary bg-primary/15 px-4 py-3"
+                    : "rounded-xl border border-line bg-white/[0.04] px-4 py-3"
+                }
+              >
+                <p className={last ? "text-[0.9375rem] font-semibold text-primary" : "text-[0.9375rem] font-semibold"}>{title}</p>
+                <p className="font-mono text-xs text-muted-foreground">{sub}</p>
+              </div>
+              {!last && <span aria-hidden="true" className="mx-auto mt-2 block h-3 w-px bg-primary/60" />}
+            </li>
+          );
+        })}
+      </ol>
       <svg
-        viewBox="0 0 1000 250"
+        viewBox="0 0 520 318"
         className="hidden h-auto w-full sm:block"
         role="img"
-        aria-label="A buyer describes a home to a search agent. A qualification agent asks questions and scores the lead, a summary is written, and a human agent takes over the client."
+        aria-label="A visitor talks to a search agent that queries the listings database. A qualification agent then produces a summary that is handed to a human agent."
       >
-        <path d="M30 70 H400 L500 170 H720 L820 70 H970" fill="none" stroke="var(--line)" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" />
-        <path d="M890 70 H970" fill="none" stroke="var(--human)" strokeWidth="9" strokeLinecap="round" />
-        {stops.map((s) => (
-          <g key={s.name}>
-            <circle cx={s.x} cy={s.y} r="12" fill="var(--background)" stroke={s.human ? "var(--human)" : "var(--line)"} strokeWidth="6" />
-            <text x={s.x} y={s.below ? s.y + 44 : s.y - 44} textAnchor={anchor(s.x)} fill="var(--foreground)" fontSize="18" fontWeight="600" fontFamily="var(--font-sans)">
-              {s.name}
+        {paths.map((d, i) => (
+          <g key={d} style={{ ["--i" as string]: i }}>
+            <path d={d} pathLength={1} className="flow-line" stroke="var(--primary)" strokeOpacity="0.55" strokeWidth="1.5" fill="none" />
+            <path d={d} pathLength={1} className="flow-pulse" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          </g>
+        ))}
+        {nodes.map(([x, y, title, sub]) => (
+          <g key={title}>
+            <rect x={x} y={y} width="144" height="52" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(160,210,228,0.28)" />
+            <text x={x + 14} y={y + 23} fill="#eef6fa" fontSize="13" fontWeight="600" fontFamily="var(--font-sans)">
+              {title}
             </text>
-            <text x={s.x} y={s.below ? s.y + 66 : s.y - 24} textAnchor={anchor(s.x)} fill="var(--muted-foreground)" fontSize="16" fontFamily="var(--font-sans)">
-              {s.sub}
+            <text x={x + 14} y={y + 40} fill="#a9bdca" fontSize="11" fontFamily="var(--font-mono)">
+              {sub}
             </text>
           </g>
         ))}
+        <rect x="368" y="256" width="144" height="52" rx="10" fill="rgba(79,225,243,0.14)" stroke="var(--primary)" strokeWidth="1.5" />
+        <text x="382" y="279" fill="var(--primary)" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)">
+          Human agent
+        </text>
+        <text x="382" y="296" fill="#a9bdca" fontSize="11" fontFamily="var(--font-mono)">
+          owns the client
+        </text>
+        <text x="270" y="106" fill="#a9bdca" fontSize="11" fontFamily="var(--font-mono)">
+          ready to talk?
+        </text>
+        <text x="450" y="226" fill="#a9bdca" fontSize="11" fontFamily="var(--font-mono)">
+          handoff
+        </text>
       </svg>
-      <ol className="sm:hidden">
-        {stops.map((s, i) => (
-          <li key={s.name} className="relative grid grid-cols-[1.5rem_1fr] gap-x-3 pb-5 last:pb-0">
-            {i < stops.length - 1 && (
-              <span aria-hidden="true" className="absolute bottom-0 left-[calc(0.75rem-3px)] top-3 w-[6px]" style={{ background: stops[i + 1].human ? "var(--human)" : "var(--line)" }} />
-            )}
-            <span aria-hidden="true" className="relative z-10 size-6 rounded-full border-[5px] bg-background" style={{ borderColor: s.human ? "var(--human)" : "var(--line)" }} />
-            <div>
-              <p className="font-semibold">{s.name}</p>
-              <p className="t-small">{s.sub}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <figcaption className="t-small mt-6 flex flex-wrap gap-x-6 gap-y-2">
-        <span className="inline-flex items-center gap-2">
-          <span className="station size-3 border-[3px]" aria-hidden="true" /> AI does the step
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="station station-human size-3 border-[3px]" aria-hidden="true" /> A person takes over
-        </span>
-      </figcaption>
-    </figure>
+    </div>
   );
 }

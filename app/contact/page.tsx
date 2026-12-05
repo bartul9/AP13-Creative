@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, Linkedin, Mail } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { LeadForm } from "@/components/lead-form";
 import { Button } from "@/components/ui/button";
@@ -10,70 +11,89 @@ export const metadata: Metadata = {
   description: "Tell AP13 which task eats your team's week. A reply within one business day.",
 };
 
+const details = [
+  { icon: Mail, k: "Email", v: EMAIL, href: `mailto:${EMAIL}` },
+  { icon: Linkedin, k: "LinkedIn", v: "AP13 on LinkedIn", href: "https://www.linkedin.com/company/ap13-dev" },
+] as const;
+
 const next = [
-  { title: "I read it myself", text: "No sales team. Your message lands in my inbox." },
-  { title: "You get a straight answer", text: "Within one business day: whether AI fits, and what I'd automate first." },
-  { title: "We scope a pilot", text: "If it makes sense: two weeks, one workflow, a fixed price.", human: true },
+  ["I read it myself", "No sales team. Your message lands in my inbox."],
+  ["You get a straight answer", "Within one business day: whether AI fits, and what I'd automate first."],
+  ["We scope a pilot", "If it makes sense: two weeks, one workflow, a fixed price."],
 ];
 
 export default function ContactPage() {
   return (
     <>
-      <PageHero title="Tell me what you want to automate." description="Two sentences about the task is enough." />
+      <PageHero
+        eyebrow="Contact"
+        title={
+          <>
+            Tell me what you <span className="text-gradient">want to automate.</span>
+          </>
+        }
+        description="Two sentences about the task is enough."
+      />
 
-      <section className="shell grid gap-x-16 gap-y-12 pb-24 pt-14 lg:grid-cols-12">
-        <div className="panel p-6 sm:p-10 lg:col-span-7">
-          <h2 className="sr-only">Your message</h2>
-          <LeadForm />
-        </div>
-
-        <aside className="lg:col-span-5">
-          <h2 className="t-h3">What happens next</h2>
-          <ol className="mt-6">
-            {next.map((n, i) => (
-              <li key={n.title} className="relative grid grid-cols-[1.5rem_1fr] gap-x-4 pb-7 last:pb-0">
-                {i < next.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 left-[calc(0.75rem-3px)] top-3 w-[6px]"
-                    style={{ background: next[i + 1].human ? "var(--human)" : "var(--line)" }}
-                  />
-                )}
-                <span
-                  aria-hidden="true"
-                  className="relative z-10 size-6 rounded-full border-[5px] bg-background"
-                  style={{ borderColor: n.human ? "var(--human)" : "var(--line)" }}
-                />
-                <div>
-                  <p className="font-semibold">{n.title}</p>
-                  <p className="t-body mt-0.5">{n.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-10 space-y-2 border-t border-rule pt-6 text-[0.9375rem]">
-            <p>
-              Email{" "}
-              <a href={`mailto:${EMAIL}`} className="link">
-                {EMAIL}
-              </a>
-            </p>
-            <p>
-              <a href="https://www.linkedin.com/company/ap13-dev" target="_blank" rel="noopener noreferrer" className="link">
-                AP13 on LinkedIn
-              </a>
-            </p>
+      <section className="shell pb-24 pt-14">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-10">
+          <div className="card p-6 sm:p-10">
+            <h2 className="sr-only">Your message</h2>
+            <LeadForm />
           </div>
 
-          {BOOKING_EXTERNAL && (
-            <Button asChild size="lg" className="mt-8">
-              <Link href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
-                Book a 30-minute call
-              </Link>
-            </Button>
-          )}
-        </aside>
+          <aside className="space-y-6">
+            {BOOKING_EXTERNAL && (
+              <div className="theme-dark panel-dark p-7">
+                <p className="kicker">Prefer to talk?</p>
+                <p className="mt-4 text-[1.0625rem] leading-relaxed">Pick a 30-minute slot directly in my calendar.</p>
+                <Button asChild size="lg" className="mt-6 w-full">
+                  <Link href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+                    Book a 30-minute call <ArrowRight />
+                  </Link>
+                </Button>
+              </div>
+            )}
+
+            <div className="card-inset rounded-[var(--card-r)] p-6">
+              <h2 className="label">What happens next</h2>
+              <ol className="mt-5 space-y-5">
+                {next.map(([t, d], i) => (
+                  <li key={t} className="flex gap-4">
+                    <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-full bg-accent font-mono text-xs font-semibold text-primary">{i + 1}</span>
+                    <div>
+                      <p className="font-semibold">{t}</p>
+                      <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">{d}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <dl className="card divide-y divide-line px-6">
+              {details.map(({ icon: Icon, k, v, href }) => (
+                <div key={k} className="flex items-start gap-4 py-5">
+                  <Icon className="mt-0.5 size-5 flex-shrink-0 text-primary" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <dt className="label">{k}</dt>
+                    <dd className="mt-1.5">
+                      {href ? (
+                        <a
+                          href={href}
+                          className="link-quiet break-words font-medium"
+                          {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        >
+                          {v}
+                        </a>
+                      ) : (
+                        v
+                      )}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        </div>
       </section>
     </>
   );

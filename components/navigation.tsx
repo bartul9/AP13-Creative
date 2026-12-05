@@ -1,20 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Wordmark } from "@/components/wordmark";
-import { BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
+import { AVAILABILITY, BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/services", label: "Services" },
+  { href: "/#use-cases", label: "Use cases" },
   { href: "/#pilot", label: "Pilot" },
   { href: "/projects", label: "Work" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
 
 const booking = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {};
@@ -27,25 +27,40 @@ export function Navigation() {
 
   useEffect(() => {
     if (!open) return;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-rule bg-background/95 backdrop-blur-sm">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-6 focus:top-6 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-e3"
       >
         Skip to content
       </a>
-      <div className="shell flex h-16 items-center justify-between gap-6">
-        <Link href="/" aria-label="AP13 home" className="rounded">
-          <Wordmark />
+      <div className="nav-bar relative mx-auto backdrop-blur-xl backdrop-saturate-150 flex h-[3.75rem] max-w-[1200px] items-center justify-between overflow-hidden rounded-2xl pl-3 pr-2.5 sm:pl-4">
+        <Link href="/" className="flex items-center gap-3 rounded-lg" aria-label="AP13 home">
+          <Image
+            src="/ap13-cyber-mark.png"
+            alt=""
+            width={72}
+            height={72}
+            className="size-9 rounded-[0.625rem] object-cover shadow-e2"
+            priority
+          />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[0.9375rem] font-semibold tracking-tight">AP13</span>
+            <span className="mt-1 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-faint">AI studio</span>
+          </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => {
             const active = pathname === item.href;
             return (
@@ -54,21 +69,26 @@ export function Navigation() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-2 text-[0.9375rem] font-medium transition-colors duration-150",
-                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  "rounded-lg px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-150",
+                  active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
                 )}
               >
                 {item.label}
-                {active && <span aria-hidden="true" className="absolute inset-x-0 -bottom-[13px] h-[3px] rounded-full bg-line" />}
               </Link>
             );
           })}
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button asChild size="sm" className="hidden sm:inline-flex">
+          {AVAILABILITY && (
+            <span className="mr-2 hidden items-center gap-2 text-sm font-medium text-muted-foreground xl:flex">
+              <span className="status-dot" /> {AVAILABILITY}
+            </span>
+          )}
+          <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex">
             <Link href={BOOKING_URL} {...booking}>
               Book a call
+              <ArrowRight />
             </Link>
           </Button>
           <button
@@ -76,37 +96,46 @@ export function Navigation() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="flex size-11 items-center justify-center rounded-full border border-input text-foreground lg:hidden"
+            className="flex size-10 items-center justify-center rounded-[0.625rem] border border-line bg-card text-foreground shadow-e1 lg:hidden"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
+
+        <span aria-hidden="true" className="nav-progress absolute inset-x-0 bottom-0 h-0.5" />
       </div>
 
-      {open && (
-        <div id="mobile-menu" className="border-t border-rule bg-background lg:hidden">
-          <nav aria-label="Mobile" className="shell flex flex-col py-2">
-            {[{ href: "/", label: "Home" }, ...navItems].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                aria-current={pathname === item.href ? "page" : undefined}
-                className="flex min-h-12 items-center gap-3 border-b border-rule text-[1.0625rem] font-medium last:border-0"
-              >
-                <span className={cn("station size-3 border-[3px]", pathname === item.href && "station-fill")} aria-hidden="true" />
-                {item.label}
-              </Link>
-            ))}
-            <Button asChild size="lg" className="my-3">
-              <Link href={BOOKING_URL} {...booking} onClick={() => setOpen(false)}>
-                Book a free 30-minute call
-              </Link>
-            </Button>
-          </nav>
-        </div>
-      )}
+      <div
+        id="mobile-menu"
+        className={cn(
+          "nav-bar mx-auto mt-2 !bg-card max-w-[1200px] origin-top overflow-hidden rounded-2xl transition-[opacity,transform,visibility] duration-200 ease-out lg:hidden",
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
+        )}
+      >
+        <nav aria-label="Mobile" className="flex flex-col p-2">
+          {[...navItems, { href: "/#faq", label: "FAQ" }, { href: "/contact", label: "Contact" }].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={cn(
+                "flex min-h-12 items-center justify-between rounded-xl px-4 text-[1.0625rem] font-medium",
+                pathname === item.href ? "bg-secondary text-foreground" : "text-foreground/90 active:bg-secondary",
+              )}
+            >
+              {item.label}
+              <ArrowRight className="size-4 text-faint" />
+            </Link>
+          ))}
+          <Button asChild size="lg" className="m-2 mt-3">
+            <Link href={BOOKING_URL} {...booking} onClick={() => setOpen(false)}>
+              Book a free 30-minute call
+              <ArrowRight />
+            </Link>
+          </Button>
+        </nav>
+      </div>
     </header>
   );
 }

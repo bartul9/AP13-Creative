@@ -85,10 +85,10 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
   if (state === "sent") {
     return (
       <div role="status" className={cn("py-2", className)}>
-        <span className="tag">
+        <span className="stamp badge badge-ok h-8 px-3 text-[0.8125rem]">
           <Check className="size-3.5" strokeWidth={3} /> Received
         </span>
-        <p className="t-h3 mt-5 font-display">
+        <p className="mt-5 font-display text-2xl font-semibold tracking-tight">
           Thanks, {data.name.trim().split(" ")[0]}. I&apos;ll reply within one business day.
         </p>
         <p className="mt-2 text-muted-foreground">
@@ -113,7 +113,7 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
   });
   const error = (key: "name" | "email" | "message") =>
     errors[key] && (
-      <p id={`${uid}-${key}-err`} className="mt-1.5 text-sm font-medium text-destructive">
+      <p id={`${uid}-${key}-err`} className="field-error mt-1.5">
         {errors[key]}
       </p>
     );
@@ -158,8 +158,8 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
         onChange={set("company")}
       />
       {state === "error" && (
-        <div role="alert" className="flex items-start gap-3 rounded border border-destructive/40 bg-destructive/5 p-4 text-[0.9375rem]">
-          <TriangleAlert className="mt-0.5 size-4 flex-shrink-0 text-destructive" />
+        <div role="alert" className="flex items-start gap-3 rounded-xl border border-[var(--danger)]/40 bg-[var(--danger)]/10 p-4 text-[0.9375rem]">
+          <TriangleAlert className="mt-0.5 size-4 flex-shrink-0 text-[var(--danger)] dark:text-[#ff9c9f]" />
           <p>
             That didn&apos;t go through. Try again, or email{" "}
             <a className="font-semibold underline underline-offset-4" href={`mailto:${EMAIL}`}>

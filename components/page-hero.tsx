@@ -1,19 +1,37 @@
 import type { ReactNode } from "react";
 
 type PageHeroProps = {
+  eyebrow: string;
   title: ReactNode;
   description?: string;
   children?: ReactNode;
 };
 
-/** Inner-page opening: title and one-line intro, left aligned on the grid. */
-export function PageHero({ title, description, children }: PageHeroProps) {
+/** Inner-page hero: same canvas as the home hero, kicker, display title, lead. */
+export function PageHero({ eyebrow, title, description, children }: PageHeroProps) {
   return (
-    <section className="border-b border-rule">
-      <div className="shell grid gap-6 pb-14 pt-16 md:pb-20 md:pt-24 lg:grid-cols-12">
-        <h1 className="t-display lg:col-span-8">{title}</h1>
-        {description && <p className="t-lead max-w-2xl lg:col-span-7">{description}</p>}
-        {children && <div className="lg:col-span-12">{children}</div>}
+    <section className="relative">
+      <div className="hero-bg" aria-hidden="true">
+        <div className="aurora aurora-a" />
+        <div className="aurora aurora-b" />
+      </div>
+      <div className="shell relative pb-16 pt-36 md:pb-20 md:pt-44">
+        <div className="max-w-3xl">
+          <p className="kicker intro">{eyebrow}</p>
+          <h1 className="display intro mt-6" style={{ ["--d" as string]: 1 }}>
+            {title}
+          </h1>
+          {description && (
+            <p className="lead intro mt-6 max-w-2xl" style={{ ["--d" as string]: 2 }}>
+              {description}
+            </p>
+          )}
+          {children && (
+            <div className="intro mt-8" style={{ ["--d" as string]: 3 }}>
+              {children}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

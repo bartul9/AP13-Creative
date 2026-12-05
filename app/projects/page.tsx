@@ -13,12 +13,19 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHero
-        title="One real project, in detail."
+        eyebrow="Work"
+        title={
+          <>
+            One real project, <span className="text-gradient">in detail.</span>
+          </>
+        }
         description="No wall of logos. One current project, explained properly: the problem, what I built, and where a person stays in charge."
       />
 
-      <section className="band-ink">
-        <div className="shell py-20 md:py-28">
+      <section className="theme-dark section relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_30rem_at_90%_0%,rgba(34,211,234,0.14),transparent_70%)]" />
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_80%_10%,#000,transparent)]" />
+        <div className="shell relative">
           <CaseFile />
         </div>
       </section>

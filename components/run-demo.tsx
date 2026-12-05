@@ -1,57 +1,53 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Step = { name: string; text: string; ms: number };
+type Step = { tool: string; text: string; ms: number };
 type Run = { tab: string; trigger: string; steps: Step[]; draft: string; done: string };
 
 const runs: Run[] = [
   {
-    tab: "Angry email",
-    trigger: "“Invoice #4821 looks wrong, we were charged twice??”",
+    tab: "Messy email",
+    trigger: "inbox · “Invoice #4821 looks wrong, we were charged twice??”",
     steps: [
-      { name: "Sort it", text: "Billing dispute, high priority, English", ms: 412 },
-      { name: "Find the customer", text: "Pro plan, 3 seats, in your CRM", ms: 236 },
-      { name: "Check the invoice", text: "Duplicate line item found", ms: 318 },
-      { name: "Draft the reply", text: "Apology, corrected total, credit note", ms: 1240 },
+      { tool: "classify", text: "Billing dispute · priority high · EN", ms: 412 },
+      { tool: "crm.lookup", text: "Customer found · Pro plan · 3 seats", ms: 236 },
+      { tool: "billing.fetch", text: "Invoice #4821 · duplicate line item found", ms: 318 },
+      { tool: "draft.reply", text: "Apology + corrected total + credit note", ms: 1240 },
     ],
-    draft: "Refund €89 and send the credit note?",
-    done: "Reply sent, refund queued",
+    draft: "Reply ready: refund €89, credit note attached.",
+    done: "Reply sent · refund queued",
   },
   {
-    tab: "New lead",
-    trigger: "“We need help automating our onboarding.”",
+    tab: "Inbound lead",
+    trigger: "web form · “Need help automating our onboarding”",
     steps: [
-      { name: "Research the company", text: "40 people, B2B software, Vienna", ms: 690 },
-      { name: "Score the fit", text: "86 of 100, mentions a budget", ms: 204 },
-      { name: "Find meeting slots", text: "3 free slots this week", ms: 151 },
-      { name: "Draft the reply", text: "Personal answer with the slots", ms: 277 },
+      { tool: "enrich", text: "40 people · B2B SaaS · Vienna", ms: 690 },
+      { tool: "score", text: "Fit 86/100 · budget signal: yes", ms: 204 },
+      { tool: "calendar.slots", text: "3 slots this week proposed", ms: 151 },
+      { tool: "crm.create", text: "Deal drafted · owner: you", ms: 277 },
     ],
-    draft: "Send the reply and create the deal?",
+    draft: "Personal reply + 3 meeting slots ready.",
     done: "Lead answered in 9 seconds",
   },
   {
-    tab: "Contract PDF",
-    trigger: "supplier_contract.pdf, 14 pages",
+    tab: "PDF contract",
+    trigger: "upload · supplier_contract.pdf (14 pages)",
     steps: [
-      { name: "Read the PDF", text: "14 pages, 3 tables", ms: 1830 },
-      { name: "Compare to your policy", text: "3 clauses differ", ms: 402 },
-      { name: "Pull out the terms", text: "24 months, auto-renews, 5% penalty", ms: 655 },
-      { name: "Prepare the record", text: "Row ready for your contracts sheet", ms: 120 },
+      { tool: "ocr.parse", text: "14 pages · 3 tables extracted", ms: 1830 },
+      { tool: "rag.search", text: "3 clauses differ from your policy", ms: 402 },
+      { tool: "extract", text: "Term 24 mo · auto-renew · 5% penalty", ms: 655 },
+      { tool: "sheet.prepare", text: "Row staged for contracts register", ms: 120 },
     ],
-    draft: "Log it and send the 3 clauses to legal?",
-    done: "Logged, legal notified",
+    draft: "Summary + 3 flagged clauses ready.",
+    done: "Logged · legal notified of 3 clauses",
   },
 ];
 
 type Status = "running" | "awaiting" | "approved";
 
-/**
- * The hero's one orchestrated motion: a request travels down a route,
- * each station lights up, and the run stops at the orange station for a person.
- */
 export function RunDemo({ className }: { className?: string }) {
   const [run, setRun] = useState(0);
   const [step, setStep] = useState(0);
@@ -68,31 +64,73 @@ export function RunDemo({ className }: { className?: string }) {
 
   useEffect(() => {
     if (status !== "running") return;
-    if (step >= runs[run].steps.length) {
+    const total = runs[run].steps.length;
+    if (step >= total) {
       setStatus("awaiting");
       return;
     }
-    const id = window.setTimeout(() => setStep((s) => s + 1), step === 0 ? 700 : 650);
+    const id = window.setTimeout(() => setStep((s) => s + 1), step === 0 ? 900 : 750);
     return () => window.clearTimeout(id);
   }, [run, step, status]);
 
   const select = (i: number) => {
     setRun(i);
-    setStep(reduced.current ? runs[i].steps.length : 0);
-    setStatus(reduced.current ? "awaiting" : "running");
+    if (reduced.current) {
+      setStep(runs[i].steps.length);
+      setStatus("awaiting");
+    } else {
+      setStep(0);
+      setStatus("running");
+    }
   };
 
   const current = runs[run];
   const elapsed = current.steps.slice(0, step).reduce((a, s) => a + s.ms, 0);
-  const atHuman = status !== "running";
+
+  const total = current.steps.length;
 
   return (
-    <div className={cn("panel", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-4">
-        <p id="run-demo-label" className="text-[0.9375rem] font-semibold">
-          Try it: pick what lands in your business
+    <div className={cn("theme-dark console text-foreground", className)}>
+      {/* title bar */}
+      <div className="flex h-11 items-center justify-between border-b border-line px-4 font-mono text-xs text-muted-foreground">
+        <span className="flex items-center gap-3">
+          <span className="flex gap-1.5" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-white/15" />
+            <span className="size-2.5 rounded-full bg-white/15" />
+            <span className="size-2.5 rounded-full bg-white/15" />
+          </span>
+          <span>
+            ap13-agent<span className="text-primary">/run</span>
+          </span>
+        </span>
+        <span
+          className={cn(
+            "badge h-6 gap-1.5 px-2.5 font-sans",
+            status === "running" ? "" : status === "awaiting" ? "badge-warn" : "badge-ok",
+          )}
+        >
+          <span
+            className={cn(
+              "size-1.5 rounded-full bg-current",
+              status === "running" && "animate-pulse",
+            )}
+          />
+          {status === "running" ? "Running" : status === "awaiting" ? "Needs approval" : "Complete"}
+        </span>
+      </div>
+      <div aria-hidden="true" className="h-px bg-white/5">
+        <div
+          className="run-progress h-px bg-gradient-to-r from-primary to-blue"
+          style={{ transform: `scaleX(${step / total})` }}
+        />
+      </div>
+
+      {/* input picker */}
+      <div className="px-4 pt-4 sm:px-5">
+        <p id="run-demo-label" className="mb-2.5 text-[0.8125rem] font-medium text-muted-foreground">
+          1. Pick something that lands in your business
         </p>
-        <div role="group" aria-labelledby="run-demo-label" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-labelledby="run-demo-label" className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-black/25 p-1">
           {runs.map((r, i) => (
             <button
               key={r.tab}
@@ -100,8 +138,10 @@ export function RunDemo({ className }: { className?: string }) {
               aria-pressed={i === run}
               onClick={() => select(i)}
               className={cn(
-                "min-h-9 rounded-full border px-3.5 text-sm font-semibold transition-colors duration-150",
-                i === run ? "border-foreground bg-foreground text-background" : "border-input text-foreground hover:border-foreground",
+                "min-h-10 rounded-lg px-1.5 text-[0.8125rem] font-semibold transition-colors duration-150 sm:text-sm",
+                i === run
+                  ? "bg-white/10 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_2px_rgba(0,0,0,0.4)]"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {r.tab}
@@ -110,119 +150,77 @@ export function RunDemo({ className }: { className?: string }) {
         </div>
       </div>
 
-      <ol aria-live="polite" className="px-5 pb-2 pt-5">
-        {/* trigger */}
-        <Station state="done" first>
-          <p className="text-[0.9375rem] font-semibold">Arrives</p>
-          <p className="t-small mt-0.5">{current.trigger}</p>
-        </Station>
+      {/* log */}
+      <div aria-live="polite" className="min-h-[21.5rem] px-4 pb-4 pt-4 sm:min-h-[20rem] sm:px-5">
+        <p className="rounded-lg border border-line bg-black/20 px-3 py-2.5 font-mono text-[0.8125rem] leading-relaxed text-foreground/90">
+          <span className="text-[#b7a4ff]">trigger</span> <span className="text-faint">→</span> {current.trigger}
+        </p>
+        <ol className="mt-3 space-y-2 font-mono text-[0.8125rem] leading-snug">
+          {current.steps.slice(0, step).map((s, i) => (
+            <li key={`${run}-${i}`} className="log-line grid grid-cols-[1.25rem_1fr_auto] items-start gap-x-2.5">
+              <span className="mt-px flex size-[1.125rem] items-center justify-center rounded-full bg-primary/15 text-primary">
+                <Check className="size-3" strokeWidth={3} />
+              </span>
+              <span className="min-w-0">
+                <span className="text-primary">{s.tool}</span>
+                <span className="text-muted-foreground"> {s.text}</span>
+              </span>
+              <span className="pt-px text-xs tabular-nums text-faint">{s.ms}ms</span>
+            </li>
+          ))}
+          {status === "running" && (
+            <li className="grid grid-cols-[1.25rem_1fr] items-center gap-x-2.5 text-faint">
+              <span className="mx-auto size-1.5 animate-pulse rounded-full bg-primary" />
+              <span className="caret">working</span>
+            </li>
+          )}
+        </ol>
 
-        {current.steps.map((s, i) => {
-          const state = i < step ? "done" : i === step && status === "running" ? "active" : "pending";
-          return (
-            <Station key={`${run}-${i}`} state={state} lineDone={i < step}>
-              <div className="flex items-baseline justify-between gap-4">
-                <p className={cn("text-[0.9375rem] font-semibold transition-colors duration-200", state === "pending" && "text-muted-foreground/70")}>
-                  {s.name}
-                </p>
-                {state === "done" && <span className="t-data step-in text-muted-foreground">{s.ms} ms</span>}
-              </div>
-              {state === "done" ? (
-                <p className="t-small step-in mt-0.5">{s.text}</p>
-              ) : (
-                <p className="t-small mt-0.5 text-muted-foreground/60">{state === "active" ? "Working…" : "Waiting"}</p>
-              )}
-            </Station>
-          );
-        })}
-
-        {/* the person */}
-        <Station state={status === "approved" ? "done" : atHuman ? "active" : "pending"} human lineDone={atHuman} last>
-          <p className={cn("text-[0.9375rem] font-semibold", !atHuman && "text-muted-foreground/70")}>You decide</p>
-          {!atHuman && <p className="t-small mt-0.5 text-muted-foreground/60">The agent stops here and asks</p>}
-          {status === "awaiting" && (
-            <div className="step-in mt-2.5 rounded border border-[var(--human)] bg-[var(--human-soft)] p-3.5">
-              <p className="font-semibold">{current.draft}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+        {status !== "running" && (
+          <div className="log-line mt-4 rounded-xl border border-primary/25 bg-primary/[0.07] p-4">
+            <p className="text-[0.8125rem] font-medium text-muted-foreground">
+              {status === "awaiting" ? "2. The agent stops and asks you" : "Done. A person signed it off."}
+            </p>
+            <p className="mt-1 text-base font-semibold text-foreground">{current.draft}</p>
+            {status === "awaiting" ? (
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setStatus("approved")}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-colors hover:bg-[var(--human-ink)]"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-[0.625rem] px-4 text-sm font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform duration-150 [background:var(--btn-bg)] hover:-translate-y-px active:translate-y-0"
                 >
                   <Check className="size-4" strokeWidth={2.5} /> Approve
                 </button>
                 <button
                   type="button"
                   onClick={() => select(run)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:border-foreground"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-[0.625rem] border border-input px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary/60"
                 >
                   <RotateCcw className="size-4" /> Run again
                 </button>
               </div>
-            </div>
-          )}
-          {status === "approved" && (
-            <p className="step-in mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem]">
-              <span className="font-semibold text-[var(--ok)]">Approved. {current.done}.</span>
-              <button type="button" onClick={() => select((run + 1) % runs.length)} className="link">
-                Try another
-              </button>
-            </p>
-          )}
-        </Station>
-      </ol>
+            ) : (
+              <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="stamp badge badge-ok h-8 px-3 text-[0.8125rem]">
+                  <Check className="size-3.5" strokeWidth={3} /> Approved · {current.done}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => select((run + 1) % runs.length)}
+                  className="inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                >
+                  Try another input <ArrowRight className="size-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
-      <p className="flex justify-between border-t border-rule px-5 py-3 text-sm text-muted-foreground">
-        <span>Simulated run with example data</span>
-        <span className="t-data">{(elapsed / 1000).toFixed(2)} s</span>
-      </p>
+      <div className="flex h-10 items-center justify-between border-t border-line px-4 font-mono text-xs text-faint sm:px-5">
+        <span>Simulated run · illustrative data</span>
+        <span className="tabular-nums text-primary">{(elapsed / 1000).toFixed(2)}s</span>
+      </div>
     </div>
-  );
-}
-
-function Station({
-  children,
-  state,
-  human = false,
-  first = false,
-  last = false,
-  lineDone = true,
-}: {
-  children: React.ReactNode;
-  state: "done" | "active" | "pending";
-  human?: boolean;
-  first?: boolean;
-  last?: boolean;
-  lineDone?: boolean;
-}) {
-  const color = human ? "var(--human)" : "var(--line)";
-  return (
-    <li className="relative grid grid-cols-[1.5rem_1fr] gap-x-3.5 pb-4">
-      {/* the line into this station */}
-      {!first && (
-        <span
-          aria-hidden="true"
-          className="absolute left-[calc(0.75rem-3px)] top-[-1rem] h-[1.6rem] w-[6px] transition-colors duration-300"
-          style={{ background: lineDone ? (human ? "var(--line)" : color) : "var(--surface-2)" }}
-        />
-      )}
-      {/* the line out of this station */}
-      {!last && (
-        <span
-          aria-hidden="true"
-          className="absolute bottom-0 left-[calc(0.75rem-3px)] top-[0.6rem] w-[6px] transition-colors duration-300"
-          style={{ background: state === "done" ? "var(--line)" : "var(--surface-2)" }}
-        />
-      )}
-      <span
-        aria-hidden="true"
-        className="relative z-10 mt-[0.1rem] size-6 rounded-full border-[5px] transition-colors duration-300"
-        style={{
-          borderColor: state === "pending" ? "var(--surface-2)" : color,
-          background: state === "done" ? color : "var(--card)",
-        }}
-      />
-      <div className="min-w-0">{children}</div>
-    </li>
   );
 }

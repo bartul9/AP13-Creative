@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight, ChevronDown, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type UseCase = {
@@ -15,33 +16,44 @@ export type UseCase = {
 
 function Detail({ item, approver }: { item: UseCase; approver?: string }) {
   return (
-    <div className="step-in">
-      <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+    <div className="log-line">
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
         <div>
-          <h4 className="text-[0.9375rem] font-semibold">The problem</h4>
-          <p className="t-body mt-1.5">{item.problem}</p>
+          <p className="label">The problem</p>
+          <p className="copy mt-2">{item.problem}</p>
         </div>
         <div>
-          <h4 className="text-[0.9375rem] font-semibold">What I build</h4>
-          <ul className="ticks t-body mt-1.5 space-y-1.5">
+          <p className="label">What I build</p>
+          <ul className="check-list mt-2 space-y-2 text-[0.9375rem] text-muted-foreground">
             {item.build.map((b) => (
-              <li key={b}>{b}</li>
+              <li key={b}>
+                <span className="mt-[0.6rem] size-1.5 flex-shrink-0 rounded-full bg-[var(--c-500)]" />
+                {b}
+              </li>
             ))}
           </ul>
         </div>
       </div>
-      <p className="mt-7 border-t border-rule pt-5 text-[1.125rem] font-medium leading-relaxed">{item.outcome}</p>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        {approver && (
-          <p className="flex items-center gap-2.5 text-[0.9375rem]">
-            <span className="station station-human size-3.5 border-[3.5px]" aria-hidden="true" />
-            <span>
-              <span className="font-semibold text-human-ink">Signs off:</span> {approver}
+      <div className="card-inset mt-6 p-4 sm:p-5">
+        <p className="label">What changes</p>
+        <p className="mt-2 text-[1.0625rem] font-medium leading-relaxed">{item.outcome}</p>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {approver && (
+            <span className="badge h-7">
+              <UserCheck className="size-3.5" /> Approves: {approver}
             </span>
-          </p>
-        )}
-        <Link href={`/contact?topic=${encodeURIComponent(item.title)}`} className="link">
-          Talk about this one
+          )}
+          {item.stack.map((s) => (
+            <span key={s} className="chip">
+              {s}
+            </span>
+          ))}
+        </div>
+        <Link href={`/contact?topic=${encodeURIComponent(item.title)}`} className="link-arrow">
+          Discuss this use case
+          <ArrowUpRight />
         </Link>
       </div>
     </div>
@@ -54,8 +66,8 @@ export function UseCases({ items, approvers = {} }: { items: UseCase[]; approver
   const item = items[active];
 
   return (
-    <div className="grid border-b border-rule lg:grid-cols-12 lg:gap-x-16">
-      <div className="lg:col-span-4">
+    <div className="card grid overflow-hidden lg:grid-cols-[22rem_1fr]">
+      <div className="divide-y divide-line lg:divide-y-0 lg:space-y-1 lg:border-r lg:border-line lg:bg-well lg:p-3">
         {items.map((u, i) => {
           const on = i === active;
           return (
@@ -65,16 +77,20 @@ export function UseCases({ items, approvers = {} }: { items: UseCase[]; approver
                 aria-expanded={on}
                 aria-controls="use-case-panel"
                 onClick={() => setActive(i)}
-                className="row flex w-full items-center gap-4 px-1 py-4 text-left"
+                className={cn(
+                  "ctl-row flex w-full items-center gap-4 px-5 py-4 text-left transition-[background,box-shadow] duration-200 lg:rounded-xl lg:px-4 lg:py-3.5",
+                  on ? "lg:bg-card lg:shadow-e2" : "lg:hover:bg-card/70",
+                )}
               >
-                <span className={cn("station size-4 border-[4px]", on && "station-fill")} aria-hidden="true" />
+                <span className={cn("ctl-num font-mono text-xs tabular-nums transition-colors duration-200", on ? "text-primary" : "text-faint")}>0{i + 1}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="t-small block">{u.area}</span>
-                  <span className={cn("mt-0.5 block font-semibold leading-snug", on ? "text-foreground" : "text-foreground/80")}>{u.title}</span>
+                  <span className="label block !text-[0.6875rem]">{u.area}</span>
+                  <span className="mt-1 block font-display text-[1.0625rem] font-semibold leading-snug tracking-tight">{u.title}</span>
                 </span>
+                <ChevronDown className={cn("ctl-chevron-x size-4 flex-shrink-0 text-faint transition-transform duration-200 lg:-rotate-90", on && "rotate-180 text-primary lg:-rotate-90")} />
               </button>
               {on && (
-                <div className="px-1 pb-8 pt-2 lg:hidden">
+                <div className="px-5 pb-6 pt-1 lg:hidden">
                   <Detail item={u} approver={approvers[u.title]} />
                 </div>
               )}
@@ -82,8 +98,10 @@ export function UseCases({ items, approvers = {} }: { items: UseCase[]; approver
           );
         })}
       </div>
-      <div id="use-case-panel" className="hidden border-t border-rule py-8 lg:col-span-8 lg:block">
-        <h3 className="t-h3 mb-6">{item.title}</h3>
+
+      <div id="use-case-panel" className="hidden p-8 lg:block lg:min-h-[30rem] xl:p-10">
+        <p className="kicker">{item.area}</p>
+        <h3 className="mb-7 mt-4 text-[1.75rem]">{item.title}</h3>
         <Detail key={item.title} item={item} approver={approvers[item.title]} />
       </div>
     </div>
