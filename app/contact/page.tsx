@@ -25,7 +25,7 @@ export default function ContactPage() {
         eyebrow="Contact"
         title={
           <>
-            Tell me what you <span className="mark mark-load">want to automate.</span>
+            Tell me what you <span className="text-gradient">want to automate.</span>
           </>
         }
         description="Two sentences about the task is enough. I'll reply within one business day with whether AI is a fit and what a 2-week pilot would look like."
@@ -33,14 +33,14 @@ export default function ContactPage() {
 
       <section className="section-shell pb-24">
         <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          <div className="border border-strong bg-card p-5 shadow-[8px_8px_0_var(--ink)] sm:p-8">
-            <p className="label-caps mb-6">Project inquiry</p>
+          <div className="panel rounded-2xl p-6 sm:p-9">
+            <p className="module-tag mb-6"><b>Inquiry</b> Project details</p>
             <LeadForm />
           </div>
 
           <div>
             {BOOKING_EXTERNAL && (
-              <div className="mb-10 border-b border-strong pb-10">
+              <div className="mb-10 border-b border-border pb-10">
                 <p className="label-caps">Prefer to talk?</p>
                 <p className="mt-3 text-[17px]">Pick a 30-minute slot directly in my calendar.</p>
                 <Button asChild size="lg" className="mt-6">
@@ -50,10 +50,10 @@ export default function ContactPage() {
                 </Button>
               </div>
             )}
-            <dl className="border-t border-strong">
+            <dl className="border-t border-border">
               {details.map(([k, v, href]) => (
                 <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-border py-4">
-                  <dt className="font-mono text-[12px] uppercase tracking-[0.08em] text-muted-foreground">{k}</dt>
+                  <dt className="font-mono text-[12px] uppercase tracking-[0.08em] text-primary">{k}</dt>
                   <dd className="text-[16px]">
                     {href ? (
                       <a

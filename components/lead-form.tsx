@@ -8,7 +8,7 @@ import { EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const field =
-  "w-full rounded-[2px] border border-strong bg-transparent px-3.5 py-3 text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
+  "w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-[16px] text-foreground placeholder:text-foreground/45 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30";
 
 export function LeadForm({ compact = false, className }: { compact?: boolean; className?: string }) {
   const [data, setData] = useState({ name: "", email: "", message: "", topic: "", company: "" });
@@ -60,9 +60,9 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
 
   if (state === "sent") {
     return (
-      <div className={cn("border border-strong p-6", className)}>
-        <span className="stamp">
-          <Check className="size-4" /> Received
+      <div className={cn("p-2", className)}>
+        <span className="approved-stamp inline-flex items-center gap-1.5 rounded-full border border-[#28c840]/50 bg-[#28c840]/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#1f9d55]">
+          <Check className="size-3.5" /> Received
         </span>
         <p className="mt-5 text-lg font-semibold">Thanks, {data.name.split(" ")[0]}. I&apos;ll reply within one business day.</p>
         <p className="mt-2 text-[15px] text-muted-foreground">If it&apos;s urgent, write to {EMAIL}.</p>

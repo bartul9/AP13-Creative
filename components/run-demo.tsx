@@ -90,26 +90,37 @@ export function RunDemo({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative border border-ink bg-card text-ink shadow-[8px_8px_0_var(--ink)]",
+        "theme-dark glass scanline relative overflow-hidden rounded-2xl shadow-[0_40px_100px_-30px_rgba(11,22,32,0.6),0_0_0_1px_rgba(34,224,242,0.22),0_0_60px_-20px_rgba(34,224,242,0.5)]",
         className,
       )}
     >
       {/* header bar */}
-      <div className="flex items-center justify-between bg-ink px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-paper">
-        <span>ap13-agent · run log</span>
+      <div className="flex items-center justify-between border-b border-border/70 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-foreground/80 sm:px-5">
+        <span className="flex items-center gap-2.5">
+          <span className="flex gap-1.5">
+            <span className="size-2 rounded-full bg-[#ff5f57]/80" />
+            <span className="size-2 rounded-full bg-[#febc2e]/80" />
+            <span className="size-2 rounded-full bg-[#28c840]/80" />
+          </span>
+          <span className="ml-2">ap13-agent<span className="text-primary">/run</span></span>
+        </span>
         <span className="flex items-center gap-2">
           <span
             className={cn(
-              "size-2",
-              status === "running" ? "animate-pulse bg-marker" : status === "awaiting" ? "bg-[#ffb020]" : "bg-marker",
+              "size-2 rounded-full",
+              status === "running"
+                ? "animate-pulse bg-primary shadow-[0_0_10px_rgba(34,224,242,0.9)]"
+                : status === "awaiting"
+                  ? "bg-[#febc2e] shadow-[0_0_10px_rgba(254,188,46,0.9)]"
+                  : "bg-[#28c840] shadow-[0_0_10px_rgba(40,200,64,0.9)]",
             )}
           />
-          {status === "running" ? "running" : status === "awaiting" ? "needs you" : "done"}
+          {status === "running" ? "executing" : status === "awaiting" ? "awaiting human" : "complete"}
         </span>
       </div>
 
       {/* input tabs */}
-      <div role="tablist" aria-label="Pick an input" className="grid grid-cols-3 border-b border-ink">
+      <div role="tablist" aria-label="Pick an input" className="flex gap-1.5 px-4 pt-4 sm:px-5">
         {runs.map((r, i) => (
           <button
             key={r.tab}
@@ -117,8 +128,10 @@ export function RunDemo({ className }: { className?: string }) {
             aria-selected={i === run}
             onClick={() => select(i)}
             className={cn(
-              "min-h-11 border-r border-ink px-2 py-2.5 text-[13px] font-semibold transition-colors last:border-r-0",
-              i === run ? "bg-marker" : "hover:bg-paper-2",
+              "min-h-10 flex-1 rounded-lg border px-2 text-[12.5px] font-medium transition-all",
+              i === run
+                ? "border-primary/60 bg-primary/15 text-primary shadow-[0_0_18px_-6px_rgba(34,224,242,0.8)]"
+                : "border-border/70 text-foreground/75 hover:border-primary/40 hover:text-foreground",
             )}
           >
             {r.tab}
@@ -127,75 +140,73 @@ export function RunDemo({ className }: { className?: string }) {
       </div>
 
       {/* log */}
-      <div aria-live="polite" className="min-h-[19.5rem] px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:px-5">
-        <p className="text-ink-2">
-          <span className="text-signal">▸ trigger</span> {current.trigger}
+      <div aria-live="polite" className="min-h-[19rem] px-4 py-4 font-mono text-[12.5px] leading-relaxed sm:px-5">
+        <p className="rounded-lg border border-border/60 bg-background/40 px-3 py-2.5 text-foreground/85">
+          <span className="text-[#b39bff]">trigger</span> <span className="text-foreground/50">→</span> {current.trigger}
         </p>
-        <ol className="mt-3 space-y-0">
+        <ol className="mt-3 space-y-1.5">
           {current.steps.slice(0, step).map((s, i) => (
             <li
               key={`${run}-${i}`}
-              className="log-line grid grid-cols-[1.25rem_7.5rem_1fr_auto] items-baseline gap-2 border-t border-rule py-2 max-sm:grid-cols-[1.25rem_1fr_auto]"
+              className="log-line grid grid-cols-[1.1rem_1fr_auto] items-baseline gap-x-3 gap-y-0.5"
             >
-              <span className="text-ink-2">{String(i + 1).padStart(2, "0")}</span>
-              <span className="font-semibold text-signal max-sm:col-span-1">{s.tool}</span>
-              <span className="max-sm:col-span-3 max-sm:col-start-2 max-sm:row-start-2">{s.text}</span>
-              <span className="text-right text-ink-2 max-sm:col-start-3 max-sm:row-start-1">{s.ms}ms</span>
+              <span className="text-primary">✓</span>
+              <span>
+                <span className="text-primary">{s.tool}</span>
+                <span className="text-foreground/80"> · {s.text}</span>
+              </span>
+              <span className="text-[11px] text-foreground/50">{s.ms}ms</span>
             </li>
           ))}
           {status === "running" && (
-            <li className="border-t border-rule py-2 text-ink-2">
-              <span className="caret">thinking</span>
+            <li className="flex items-center gap-3 text-foreground/60">
+              <span className="text-primary">›</span>
+              <span className="caret">reasoning</span>
             </li>
           )}
         </ol>
 
         {status !== "running" && (
-          <div className="log-line mt-3 border-t-2 border-ink pt-4">
-            <p className="font-sans text-[15px] font-semibold">{current.draft}</p>
+          <div className="log-line mt-4 rounded-xl border border-primary/30 bg-primary/[0.07] p-4">
+            <p className="font-sans text-[14.5px] font-medium text-foreground">{current.draft}</p>
             {status === "awaiting" ? (
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2">
-                  Approve?
-                </span>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 <button
                   onClick={() => setStatus("approved")}
-                  className="btn-hard inline-flex min-h-10 items-center gap-1.5 px-4 font-sans text-[13px] font-semibold transition-[transform,box-shadow] duration-150"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 font-sans text-[13px] font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform [background:var(--btn-bg)] hover:-translate-y-0.5"
                 >
                   <Check className="size-4" /> Approve
                 </button>
                 <button
                   onClick={() => select(run)}
-                  className="inline-flex min-h-10 items-center gap-1.5 border border-ink px-4 font-sans text-[13px] font-semibold hover:bg-paper-2"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 font-sans text-[13px] font-medium text-foreground/85 hover:border-primary/50"
                 >
                   <PenLine className="size-4" /> Edit
                 </button>
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-foreground/55">
+                  ← your call
+                </span>
               </div>
             ) : (
-              <div className="mt-3 flex flex-wrap items-center gap-4">
-                <span className="stamp">
-                  <Check className="size-4" /> Approved · {current.done}
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <span className="approved-stamp inline-flex items-center gap-1.5 rounded-full border border-[#28c840]/50 bg-[#28c840]/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#7dff9a]">
+                  <Check className="size-3.5" /> Approved · {current.done}
                 </span>
                 <button
                   onClick={() => select((run + 1) % runs.length)}
-                  className="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold underline underline-offset-4"
+                  className="inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-primary hover:underline"
                 >
                   <RotateCcw className="size-3.5" /> Try another
                 </button>
               </div>
             )}
-            {status === "approved" && (
-              <p className="mt-4 font-sans text-[14px] text-ink-2">
-                That&apos;s the whole idea: the agent does the work, a person signs it off.
-              </p>
-            )}
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-rule px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-2 sm:px-5">
+      <div className="flex items-center justify-between border-t border-border/70 px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-foreground/55 sm:px-5">
         <span>Simulated run · illustrative data</span>
-        <span>{(elapsed / 1000).toFixed(2)}s</span>
+        <span className="text-primary">{(elapsed / 1000).toFixed(2)}s</span>
       </div>
     </div>
   );

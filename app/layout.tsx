@@ -1,7 +1,7 @@
 import type React from "react";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import "@fontsource-variable/bricolage-grotesque/wdth.css";
+import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s | AP13",
   },
   description:
-    "AP13 is Luka Bartulović, a senior engineer building AI integrations, agents and workflow automation that connect language models to your tools and data, shipped to production. Start with a 2-week pilot.",
+    "AP13 builds AI integrations, AI agents and workflow automation that connect large language models to your tools, data and processes, shipped to production.",
   keywords: [
     "AP13",
     "Luka Bartulović",
@@ -128,6 +128,8 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
+        <div className="site-ambient" aria-hidden="true" />
+        <div className="site-grain" aria-hidden="true" />
         <Navigation />
         <main id="main">{children}</main>
         <Footer />

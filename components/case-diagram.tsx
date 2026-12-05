@@ -8,8 +8,8 @@ const box = "fill-none stroke-current";
 export function CaseDiagram() {
   const ref = useScene();
   return (
-    <div ref={ref as React.RefObject<HTMLDivElement>} className="scene border border-border p-4 sm:p-6">
-      <p className="label-caps mb-4">Flow · simplified</p>
+    <div ref={ref as React.RefObject<HTMLDivElement>} className="scene glass scanline rounded-2xl p-4 sm:p-6">
+      <p className="sys-bar mb-4 flex items-center gap-2"><span className="sys-dot" /> Agent flow · simplified</p>
       <svg viewBox="0 0 520 330" className="h-auto w-full font-mono text-[12px]" role="img" aria-label="Visitor to search agent to listings database; then qualification agent, summary, and a human agent.">
         {[
           [10, 20, "Visitor"],
@@ -20,14 +20,14 @@ export function CaseDiagram() {
           [370, 270, "Human agent"],
         ].map(([x, y, t]) => (
           <g key={t as string}>
-            <rect x={x as number} y={y as number} width="140" height="44" className={box} strokeWidth="1.5" />
+            <rect x={x as number} y={y as number} width="140" height="44" rx="8" className={box} opacity={0.7} strokeWidth="1.5" />
             <text x={(x as number) + 70} y={(y as number) + 27} textAnchor="middle" fill="currentColor">
               {t}
             </text>
           </g>
         ))}
-        <rect x="370" y="270" width="140" height="44" fill="var(--marker)" stroke="currentColor" strokeWidth="1.5" />
-        <text x="440" y="297" textAnchor="middle" fill="var(--ink)" fontWeight="700">
+        <rect x="370" y="270" width="140" height="44" rx="8" fill="rgba(34,224,242,0.18)" stroke="var(--primary)" strokeWidth="1.5" />
+        <text x="440" y="297" textAnchor="middle" fill="var(--primary)" fontWeight="700">
           Human agent
         </text>
         {[

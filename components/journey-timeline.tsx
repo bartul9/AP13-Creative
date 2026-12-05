@@ -64,8 +64,8 @@ export function JourneyTimeline() {
           const Icon = milestone.icon;
           return (
             <Reveal key={milestone.year} delay={index * 70}>
-              <div className="group relative flex gap-6 rounded-[2px] border border-transparent p-4 transition-colors duration-500 hover:border-border hover:bg-card/50">
-                <div className="relative z-10 flex size-14 flex-shrink-0 items-center justify-center rounded-[2px] border border-strong bg-background text-primary  transition-transform duration-500 group-hover:scale-105 md:size-16">
+              <div className="group relative flex gap-6 rounded-2xl border border-transparent p-4 transition-colors duration-500 hover:border-border hover:bg-card/50">
+                <div className="relative z-10 flex size-14 flex-shrink-0 items-center justify-center rounded-full border border-primary/30 bg-background text-primary shadow-[0_0_28px_-10px_rgba(34,224,242,0.7)] transition-transform duration-500 group-hover:scale-105 md:size-16">
                   <Icon className="h-5 w-5 md:h-6 md:w-6" />
                 </div>
                 <div className="pt-1">
@@ -75,7 +75,7 @@ export function JourneyTimeline() {
                   <h3 className="mt-2 text-xl font-semibold text-foreground md:text-2xl">
                     {milestone.title}
                   </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground/72 md:text-base">
                     {milestone.description}
                   </p>
                 </div>
