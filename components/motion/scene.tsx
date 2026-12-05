@@ -10,7 +10,7 @@
  *
  *   --p      0 → 1  whole journey: top enters bottom of viewport → bottom leaves top
  *   --enter  0 → 1  top travels from viewport bottom to 30% from the top
- *   --exit   0 → 1  bottom travels from viewport bottom to viewport top
+ *   --exit   0 → 1  section scrolled past the top of the viewport (0 until you scroll)
  *   --pin    0 → 1  progress while a tall section is pinned (sticky inner)
  *
  * The root element also gets --sy (scrollY in px) for global depth-0 parallax,
@@ -38,7 +38,7 @@ function measure(entry: Entry, vh: number) {
   const vars: SceneVars = {
     p: clamp((vh - r.top) / (vh + r.height)),
     enter: clamp((vh - r.top) / (vh * 0.7)),
-    exit: clamp((vh - r.bottom) / vh),
+    exit: clamp(-r.top / (r.height * 0.85)),
     pin: r.height > vh ? clamp(-r.top / (r.height - vh)) : clamp((vh - r.top) / (vh + r.height)),
   };
   const s = entry.el.style;

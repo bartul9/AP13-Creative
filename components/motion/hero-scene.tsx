@@ -71,7 +71,7 @@ export function HeroScene() {
   }, [ref]);
 
   return (
-    <section ref={ref} data-scene="hero" className="scene hero-scene relative w-full">
+    <section ref={ref} data-scene="hero" className="scene hero-scene relative flex min-h-[100svh] w-full flex-col justify-between">
       <div className="layer depth-0 absolute inset-0" data-depth="0" aria-hidden="true">
         <div className="absolute inset-0 opacity-70">
           <HeroCanvas />
@@ -85,7 +85,7 @@ export function HeroScene() {
         <div className="absolute left-[-8%] top-[42%] h-[26rem] w-[26rem] rounded-full bg-blue/15 blur-[120px]" />
       </div>
 
-      <div className="section-shell relative z-10 pt-36 pb-16 md:pt-44">
+      <div className="section-shell relative z-10 flex flex-1 flex-col justify-center pt-36 pb-16 md:pt-40">
         <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="layer depth-4" data-depth="4">
             <p className="eyebrow anim-fade mb-6">AI integration &amp; automation studio</p>
