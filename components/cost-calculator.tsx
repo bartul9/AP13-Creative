@@ -3,7 +3,6 @@
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
@@ -26,14 +25,14 @@ function Slider({
 }) {
   const id = useId();
   return (
-    <div className="py-4">
+    <div className="py-5">
       <div className="flex items-baseline justify-between gap-4">
         <label htmlFor={id} className="font-medium">
           {label}
         </label>
-        <output htmlFor={id} className="font-display text-xl font-semibold tabular-nums tracking-tight">
+        <output htmlFor={id} className="t-data text-base font-medium text-foreground">
           {value}
-          <span className="ml-1.5 font-sans text-sm font-medium text-faint">{unit}</span>
+          <span className="ml-1 text-muted-foreground">{unit}</span>
         </output>
       </div>
       <input
@@ -47,7 +46,7 @@ function Slider({
         className="range mt-1"
         style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
       />
-      <div aria-hidden="true" className="flex justify-between font-mono text-xs text-faint">
+      <div aria-hidden="true" className="t-data flex justify-between text-xs text-muted-foreground">
         <span>{min}</span>
         <span>{max}</span>
       </div>
@@ -64,40 +63,26 @@ export function CostCalculator() {
   const estimate = `${people} people × ${hours} h/week × €${rate}/h ≈ ${eur.format(yearly)} per year`;
 
   return (
-    <div className="card grid overflow-hidden lg:grid-cols-[1fr_1.05fr]">
-      <div className="flex flex-col justify-center divide-y divide-line px-6 py-4 sm:px-8 sm:py-5">
+    <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
+      <div className="divide-y divide-rule border-y border-rule lg:col-span-6">
         <Slider label="People doing this task" value={people} min={1} max={50} unit="people" onChange={setPeople} />
         <Slider label="Hours each, per week" value={hours} min={1} max={20} unit="h" onChange={setHours} />
         <Slider label="Loaded hourly cost" value={rate} min={15} max={150} step={5} unit="€/h" onChange={setRate} />
       </div>
-      <div className="theme-dark relative flex flex-col justify-between gap-8 overflow-hidden p-7 sm:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(32rem_20rem_at_100%_0%,rgba(34,211,234,0.2),transparent_70%)]" />
-        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
-        <div className="relative">
-          <p className="label">Spent on this task, per year</p>
-          <p className="text-gradient mt-3 font-display text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums" aria-live="polite">
-            {eur.format(yearly)}
-          </p>
-          <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-line pt-5">
-            <div>
-              <dt className="text-sm text-muted-foreground">Hours per week</dt>
-              <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{weekly} h</dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Hours per year</dt>
-              <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{(weekly * 48).toLocaleString("en-IE")} h</dd>
-            </div>
-          </dl>
-          <p className="mt-6 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground">
-            Your numbers, simple multiplication over 48 working weeks. How much
-            of it AI can take over is exactly what the pilot measures.
-          </p>
-        </div>
+      <div className="flex flex-col lg:col-span-6">
+        <p className="t-small">Spent on this task per year</p>
+        <p className="mt-2 font-display text-[clamp(3rem,7vw,5.25rem)] font-bold leading-none tracking-[-0.02em] tabular-nums [font-stretch:112%]" aria-live="polite">
+          {eur.format(yearly)}
+        </p>
+        <p className="t-body mt-5 max-w-md">
+          That is {weekly} hours a week, {(weekly * 48).toLocaleString("en-IE")} a year, over 48 working weeks. How much of it AI can
+          take over is exactly what the pilot measures.
+        </p>
         <Link
           href={`/contact?topic=${encodeURIComponent("Cost estimate")}&estimate=${encodeURIComponent(estimate)}`}
-          className="relative inline-flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-[0.875rem] px-6 font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform duration-200 [background:var(--btn-bg)] hover:-translate-y-px sm:w-fit"
+          className="link mt-6 w-fit"
         >
-          Send me this estimate <ArrowRight className="size-4" />
+          Send me this estimate
         </Link>
       </div>
     </div>

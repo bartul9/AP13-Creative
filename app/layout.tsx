@@ -1,13 +1,14 @@
 import type React from "react";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import "@fontsource-variable/space-grotesk";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/jetbrains-mono";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
+
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const plex = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { CardSpotlight } from "@/components/card-spotlight";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ap13.dev"),
@@ -94,7 +95,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${plex.variable} ${plexMono.variable}`}>
       <head>
         {/* reveals are only hidden once JS is known to run */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
@@ -135,7 +136,6 @@ export default function RootLayout({
         <main id="main">{children}</main>
         <Footer />
         <Analytics />
-        <CardSpotlight />
       </body>
     </html>
   );

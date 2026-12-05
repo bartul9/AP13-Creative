@@ -1,217 +1,219 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Database, GitBranch, KeyRound } from "lucide-react";
-import type { SafetyPoint } from "@/lib/ai-content";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Hero } from "@/components/hero";
-import { Reveal } from "@/components/reveal";
-import { SectionHeader } from "@/components/section-header";
-import { ServiceVignette } from "@/components/service-vignettes";
-import { serviceIcons } from "@/components/service-icons";
-import { PilotPlan } from "@/components/pilot-plan";
+import { RunDemo } from "@/components/run-demo";
+import { SecHead } from "@/components/sec-head";
 import { UseCases } from "@/components/use-cases";
 import { CaseFile } from "@/components/case-file";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
 import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
-import { cn } from "@/lib/utils";
-import {
-  aiServices,
-  approvers,
-  homeFaqs as faqs,
-  pilotSteps,
-  safetyPoints,
-  useCases,
-  workingRules,
-} from "@/lib/ai-content";
+import { aiServices, approvers, homeFaqs as faqs, pilotSteps, safetyPoints, useCases, workingRules } from "@/lib/ai-content";
 
-/** bento spans for the six services (12-column grid on large screens) */
-const spans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-12"];
+const bookingProps = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
-const ownership = [
-  {
-    icon: GitBranch,
-    label: "Code",
-    title: "Your repository, from the first commit",
-    text: "Everything lives in your GitHub, documented and readable by any future developer.",
-  },
-  {
-    icon: Database,
-    label: "Data & prompts",
-    title: "Prompts, datasets and evaluations are yours",
-    text: "The parts that make your AI good are handed over, versioned and explained.",
-  },
-  {
-    icon: KeyRound,
-    label: "Accounts",
-    title: "Your model and cloud accounts",
-    text: "API keys and infrastructure sit in your accounts, so costs are transparent. The build is model-agnostic, so you can switch provider without a rewrite.",
-  },
+/** where each pilot phase starts on the 14-day line, and what it hands you */
+const pilotStops = [
+  { at: 0, get: "A shortlist ranked by effort and impact, and one workflow picked." },
+  { at: 3 / 14, get: "A working prototype on your real data, demoed twice a week." },
+  { at: 10 / 14, get: "A measured result against the target, and a fixed-price plan." },
 ];
 
-const tiers = [
+const fares = [
   {
     name: "Pilot",
     time: "2 weeks",
     price: PILOT_PRICE ? `From ${PILOT_PRICE}` : "Fixed price",
-    note: PILOT_PRICE ? "Fixed price, agreed before I start" : "Quoted on the call, before I start",
-    features: [
-      "One workflow, mapped with your team",
-      "Working prototype on your real data",
-      "Measured against a target in numbers",
-      "You keep everything, even if you stop",
-    ],
-    featured: true,
+    note: PILOT_PRICE ? "Agreed before I start" : "Quoted on the first call",
+    features: ["One workflow, mapped with your team", "Prototype on your real data", "Measured against a target", "You keep everything, even if you stop"],
   },
   {
     name: "Production build",
     time: "4–8 weeks",
     price: "Fixed price",
-    note: "Quoted after the pilot shows what works",
-    features: [
-      "Production integration or agent",
-      "Evaluations, guardrails and monitoring",
-      "Human approval where it matters",
-      "Handover, docs and team training",
-    ],
-    featured: false,
+    note: "Quoted after the pilot",
+    features: ["The integration or agent, in production", "Tests, guardrails and monitoring", "Human approval where it matters", "Handover, docs and team training"],
   },
   {
     name: "AI partner",
     time: "Monthly",
     price: "Reserved hours",
-    note: "For teams already running AI in production",
-    features: [
-      "New automations and model upgrades",
-      "Quality reviews and cost optimisation",
-      "Monitoring and priority support",
-      "The same direct line to me",
-    ],
-    featured: false,
+    note: "For AI already in production",
+    features: ["New automations and model upgrades", "Quality and cost reviews", "Monitoring and priority fixes", "The same direct line to me"],
   },
 ];
 
-const bookingProps = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {};
+const ownership = [
+  { title: "Your repository", text: "Everything lives in your GitHub from the first commit, documented for any future developer." },
+  { title: "Your prompts and test sets", text: "The parts that make your AI good are handed over, versioned and explained." },
+  { title: "Your accounts", text: "Keys and infrastructure sit in your accounts, so costs are visible and you can switch provider without a rewrite." },
+];
 
 export default function HomePage() {
   return (
     <>
-      <Hero />
+      {/* ============================ HERO ============================ */}
+      <section className="border-b border-rule">
+        <div className="shell grid gap-x-14 gap-y-12 pb-16 pt-14 md:pt-20 lg:grid-cols-12 lg:pb-24">
+          <div className="lg:col-span-5 lg:pt-4">
+            <h1 className="t-display">I connect AI to the tools your team already uses.</h1>
+            <p className="t-lead mt-6">
+              Agents that read the email, look up the customer and draft the reply, then stop and ask a person before
+              anything important goes out.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg">
+                <Link href={BOOKING_URL} {...bookingProps}>
+                  Book a free 30-minute call
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="#pilot">How the pilot works</Link>
+              </Button>
+            </div>
+            <p className="t-small mt-6 max-w-sm">
+              Luka Bartulović, senior engineer in Split, Croatia. Working with teams in the EU and US.
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <RunDemo />
+          </div>
+        </div>
+      </section>
 
       {/* ============================ SERVICES ============================ */}
       <section id="services" className="section">
         <div className="shell">
-          <SectionHeader
-            kicker="Services"
-            title="What I build for you."
-            description="Six kinds of systems. Each one plugs into the tools you already run."
-            aside={
-              <Link href="/services" className="link-arrow">
-                All services in detail <ArrowUpRight />
+          <SecHead title="What I build" intro="Six kinds of systems. Each one plugs into the tools you already run." />
+          <div className="grid border-b border-rule md:grid-cols-2 md:gap-x-12">
+            {aiServices.map((s) => (
+              <Link key={s.id} href={`/services#${s.id}`} className="row group flex gap-4 px-1 py-6 sm:px-3">
+                <span className="station mt-1.5" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="t-h3 block font-display font-semibold [font-stretch:112%]">{s.title}</span>
+                  <span className="t-body mt-2 block">{s.plain}</span>
+                </span>
+                <ArrowRight className="go mt-1.5 size-5 flex-shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
               </Link>
-            }
-          />
-          <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
-            {aiServices.map((s, i) => {
-              const Icon = serviceIcons[s.id] ?? s.icon;
-              const wide = i === 5;
-              return (
-                <Link
-                  key={s.id}
-                  href={`/services#${s.id}`}
-                  className={cn("card card-link group flex flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
-                >
-                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && i <= 4 && "max-sm:hidden")}>
-                    <ServiceVignette id={s.id} />
-                  </div>
-                  <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-9 lg:py-6")}>
-                    <div className="flex items-center gap-3.5">
-                      <span className="icon-tile">
-                        <Icon className="size-[1.375rem]" />
-                      </span>
-                      <h3 className="h-card">{s.title}</h3>
-                    </div>
-                    <p className="copy mt-4">{s.plain}</p>
-                    <span className="link-arrow mt-auto pt-5">
-                      {wide ? "Start with an audit" : "What's included"} <ArrowUpRight />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ============================ PILOT ============================ */}
-      <section id="pilot" className="section border-t border-line bg-card">
+      <section id="pilot" className="section border-t border-rule bg-surface">
         <div className="shell">
-          <SectionHeader
-            kicker="Start here · the 2-week pilot"
+          <SecHead
             title="Start with two weeks, not a six-month project."
-            description="One workflow, your real data, a working prototype, and a number that says how well it performs. If it isn't good enough, you stop there and keep everything."
+            intro="One workflow, your real data, a working prototype and a number that says how well it performs. If it isn't good enough, you stop there and keep everything."
           />
-          <Reveal>
-            <PilotPlan steps={pilotSteps} />
-          </Reveal>
 
-          <Reveal group className="mt-6 grid gap-5 lg:grid-cols-3">
-            {tiers.map((t) => (
-              <div key={t.name} className={cn("card card-hover flex flex-col p-6 sm:p-7", t.featured && "theme-dark card-feature")}>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="h-card">{t.name}</h3>
-                  <span className={cn("badge", t.featured && "badge-ok")}>{t.time}</span>
-                </div>
-                <p className="mt-6 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">{t.price}</p>
-                <p className="mt-2 text-[0.9375rem] text-muted-foreground">{t.note}</p>
-                <ul className="check-list mt-6 space-y-3 border-t border-line pt-6 text-[0.9375rem]">
-                  {t.features.map((f) => (
-                    <li key={f}>
-                      <span className="check">
-                        <Check />
-                      </span>
-                      {f}
-                    </li>
+          {/* the 14-day line */}
+          <div className="relative">
+            <div aria-hidden="true" className="relative mb-6 hidden h-6 md:block">
+              <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-line" />
+              <span className="absolute right-0 top-1/2 h-2 w-[4%] -translate-y-1/2 rounded-full bg-human" />
+              {pilotStops.map((p, i) => (
+                <span key={i} className="station absolute top-0 size-6 border-[5px]" style={{ left: `calc(${p.at * 100}% - ${p.at === 0 ? 0 : 12}px)` }} />
+              ))}
+              <span className="station station-human absolute right-0 top-0 size-6 border-[5px]" />
+            </div>
+            <ol className="grid gap-x-10 gap-y-8 md:grid-cols-[3fr_7fr_4fr]">
+              {pilotSteps.map((s, i) => (
+                <li key={s.title} className="border-t border-rule pt-4 md:border-0 md:pt-0">
+                  <p className="t-data flex items-center gap-2 text-muted-foreground">
+                    <span className="station size-3 border-[3px] md:hidden" aria-hidden="true" />
+                    {s.days}
+                  </p>
+                  <h3 className="t-h3 mt-1">{s.title}</h3>
+                  <p className="t-body mt-2 max-w-sm">{s.text}</p>
+                  <p className="mt-4 max-w-sm text-[0.9375rem]">
+                    <span className="font-semibold">You get: </span>
+                    {pilotStops[i].get}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <p className="t-small mt-6 hidden items-center gap-2 md:flex">
+              <span className="station station-human size-3 border-[3px]" aria-hidden="true" /> Day 14: you decide whether to build it.
+            </p>
+          </div>
+
+          {/* fares */}
+          <div className="mt-16 overflow-x-auto">
+            <table className="w-full min-w-[44rem] border-collapse text-left">
+              <caption className="sr-only">Ways to work together</caption>
+              <thead>
+                <tr className="border-b-2 border-foreground">
+                  <th scope="col" className="w-[22%] pb-3 font-normal text-muted-foreground">
+                    <span className="sr-only">Detail</span>
+                  </th>
+                  {fares.map((f, i) => (
+                    <th key={f.name} scope="col" className="pb-3 pr-6 align-bottom">
+                      {i === 0 && <span className="tag mb-2">Start here</span>}
+                      <span className="block font-display text-[1.3125rem] font-semibold [font-stretch:112%]">{f.name}</span>
+                    </th>
                   ))}
-                </ul>
-              </div>
-            ))}
-          </Reveal>
+                </tr>
+              </thead>
+              <tbody className="align-top text-[0.9375rem]">
+                <tr className="border-b border-rule">
+                  <th scope="row" className="py-4 pr-6 font-medium text-muted-foreground">Length</th>
+                  {fares.map((f) => (
+                    <td key={f.name} className="t-data py-4 pr-6 text-[0.9375rem] text-foreground">
+                      {f.time}
+                    </td>
+                  ))}
+                </tr>
+                <tr className="border-b border-rule">
+                  <th scope="row" className="py-4 pr-6 font-medium text-muted-foreground">Price</th>
+                  {fares.map((f) => (
+                    <td key={f.name} className="py-4 pr-6">
+                      <span className="block font-semibold">{f.price}</span>
+                      <span className="t-small">{f.note}</span>
+                    </td>
+                  ))}
+                </tr>
+                <tr className="border-b border-rule">
+                  <th scope="row" className="py-4 pr-6 font-medium text-muted-foreground">Includes</th>
+                  {fares.map((f) => (
+                    <td key={f.name} className="py-4 pr-6">
+                      <ul className="ticks space-y-1.5">
+                        {f.features.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-          <Reveal className="mt-10 flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:items-center">
-            <Button asChild size="lg" className="w-full sm:w-auto">
+          <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <Button asChild size="lg">
               <Link href={BOOKING_URL} {...bookingProps}>
                 Book the pilot call
-                <ArrowRight />
               </Link>
             </Button>
-            <p className="max-w-md text-[0.9375rem] text-muted-foreground">
-              30 minutes. We pick the one workflow worth piloting.
-            </p>
-          </Reveal>
+            <p className="t-small">30 minutes. We pick the one workflow worth piloting.</p>
+          </div>
         </div>
       </section>
 
       {/* ============================ USE CASES ============================ */}
-      <section id="use-cases" className="section border-t border-line">
+      <section id="use-cases" className="section border-t border-rule">
         <div className="shell">
-          <SectionHeader
-            kicker="Use cases"
-            title="Where AI pays for itself first."
-            description="The most common problems I solve. Pick one to see what I build, what changes for your team, and who signs off."
-          />
-          <Reveal>
-            <UseCases items={useCases} approvers={approvers} />
-          </Reveal>
+          <SecHead title="Where AI pays for itself first" intro="Pick one to see the problem, what I build, what changes, and who signs off." />
+          <UseCases items={useCases} approvers={approvers} />
         </div>
       </section>
 
       {/* ============================ CASE FILE ============================ */}
-      <section id="work" className="theme-dark section relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_30rem_at_90%_0%,rgba(34,211,234,0.14),transparent_70%)]" />
-        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_80%_10%,#000,transparent)]" />
-        <div className="shell relative">
+      <section id="work" className="band-ink">
+        <div className="shell py-20 md:py-28">
           <CaseFile compact />
         </div>
       </section>
@@ -219,229 +221,115 @@ export default function HomePage() {
       {/* ============================ SAFETY ============================ */}
       <section id="safety" className="section">
         <div className="shell">
-          <SectionHeader
-            kicker="Safety & control"
-            title="Built so nothing is a black box."
-            description="You know which model answers, which data it sees, and what it is allowed to do."
-          />
-          <Reveal group className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {safetyPoints.map((p) => {
-              const Icon = p.icon;
-              return (
-                <div key={p.label} className="card card-hover flex flex-col p-6 sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <span className="icon-tile">
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="label">{p.label}</span>
-                  </div>
-                  <h3 className="h-card mt-6">{p.title}</h3>
-                  <p className="copy mt-3">{p.text}</p>
-                  <div aria-hidden="true" className="mt-auto pt-6">
-                    <SafetyFooter kind={p.footer} />
-                  </div>
-                </div>
-              );
-            })}
-          </Reveal>
+          <SecHead title="Built so nothing is a black box" intro="You know which model answers, which data it sees, and what it is allowed to do." />
+          <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {safetyPoints.map((p) => (
+              <div key={p.label} className="border-t-2 border-foreground pt-5">
+                <h3 className="t-h3">{p.title}</h3>
+                <p className="t-body mt-3">{p.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ============================ FOUNDER ============================ */}
-      <section id="about" className="section border-t border-line bg-card">
-        <div className="shell grid gap-12 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-16">
-          <Reveal>
-            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-[1.25rem] border border-line bg-[#05080f] shadow-e4 lg:mx-0">
-              <div className="relative aspect-[5/6] w-full">
-                <Image
-                  src="/luka-portrait.png"
-                  alt="Luka Bartulović, founder of AP13"
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 22rem, 24rem"
-                />
-              </div>
-              <figcaption className="theme-dark flex items-center justify-between gap-3 border-t border-line px-5 py-4">
-                <span>
-                  <span className="block font-display font-semibold">Luka Bartulović</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">Founder · AI &amp; full-stack engineer</span>
-                </span>
-                <span className="badge badge-ok">
-                  <span className="size-1.5 rounded-full bg-current" /> Split, EU
-                </span>
-              </figcaption>
-            </figure>
-          </Reveal>
-
-          <div>
-            <Reveal group>
-              <p className="kicker">Who builds it</p>
-              <blockquote className="mt-5 font-display text-[clamp(1.625rem,3vw,2.5rem)] font-medium leading-[1.18] tracking-[-0.028em]">
-                &ldquo;Most AI projects fail between the demo and production. That gap is{" "}
-                <span className="text-gradient">exactly where I work.</span>&rdquo;
-              </blockquote>
-              <p className="lead mt-6 max-w-2xl">
-                I&apos;m a senior full-stack engineer with 6+ years of shipping
-                production web and mobile software for clients across Europe and
-                the US. Today the focus is AI: agents that automate real
-                workflows, assistants grounded in company data, and AI features
-                inside products people use every day.
-              </p>
-            </Reveal>
-            <Reveal group className="mt-9 grid gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-2">
+      <section id="about" className="section border-t border-rule bg-surface">
+        <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-12">
+          <figure className="lg:col-span-4">
+            <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded bg-[var(--ink)]">
+              <Image src="/luka-portrait.png" alt="Luka Bartulović" fill className="object-cover" sizes="(min-width: 1024px) 22rem, 24rem" />
+            </div>
+            <figcaption className="t-small mt-3">Luka Bartulović, founder of AP13</figcaption>
+          </figure>
+          <div className="lg:col-span-8">
+            <blockquote className="font-display text-[clamp(1.5rem,2.6vw,2.125rem)] font-medium leading-[1.25] [font-stretch:108%]">
+              &ldquo;Most AI projects fail between the demo and production. That gap is where I work.&rdquo;
+            </blockquote>
+            <p className="t-body mt-6 max-w-2xl text-[1.0625rem]">
+              I&apos;m a senior full-stack engineer with 6+ years of shipping production web and mobile software for
+              clients across Europe and the US. Today the focus is AI: agents that automate real workflows, assistants
+              that answer from company data, and AI features inside products people use every day.
+            </p>
+            <dl className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2">
               {workingRules.map((r) => (
-                <div key={r.title} className="flex gap-3.5">
-                  <span className="check mt-1">
-                    <Check />
-                  </span>
-                  <div>
-                    <h3 className="font-sans text-base font-semibold tracking-normal">{r.title}</h3>
-                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.text}</p>
-                  </div>
+                <div key={r.title} className="border-t border-rule pt-4">
+                  <dt className="font-semibold">{r.title}</dt>
+                  <dd className="t-body mt-1">{r.text}</dd>
                 </div>
               ))}
-            </Reveal>
-            <Reveal className="mt-9">
-              <Link href="/about" className="link-arrow">
-                More about me and AP13 <ArrowUpRight />
-              </Link>
-            </Reveal>
+            </dl>
+            <Link href="/about" className="link mt-8 inline-block">
+              More about me and AP13
+            </Link>
           </div>
         </div>
       </section>
 
       {/* ============================ OWNERSHIP ============================ */}
-      <section className="section border-t border-line">
+      <section className="section border-t border-rule">
         <div className="shell">
-          <SectionHeader
-            kicker="Ownership"
-            title="Everything I build belongs to you."
-            description="No black-box platform, no per-seat licence, no hostage situation. Just software you own and understand."
-          />
-          <Reveal group className="grid gap-5 md:grid-cols-3">
-            {ownership.map((o) => {
-              const Icon = o.icon;
-              return (
-                <div key={o.label} className="card card-hover p-6 sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <span className="icon-tile">
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="label">{o.label}</span>
-                  </div>
-                  <h3 className="h-card mt-6">{o.title}</h3>
-                  <p className="copy mt-3">{o.text}</p>
-                </div>
-              );
-            })}
-          </Reveal>
+          <SecHead title="Everything I build belongs to you" intro="No platform to rent, no per-seat licence. Software you own and understand." />
+          <div className="grid gap-x-12 gap-y-8 md:grid-cols-3">
+            {ownership.map((o) => (
+              <div key={o.title} className="border-t border-rule pt-5">
+                <h3 className="t-h3">{o.title}</h3>
+                <p className="t-body mt-3">{o.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ============================ CALCULATOR ============================ */}
-      <section id="estimate" className="section border-t border-line bg-card">
+      <section id="estimate" className="section border-t border-rule bg-surface">
         <div className="shell">
-          <SectionHeader
-            kicker="Estimate"
-            title="What is the manual version costing you?"
-            description="Move the sliders to match one repetitive task in your team."
-          />
-          <Reveal>
-            <CostCalculator />
-          </Reveal>
+          <SecHead title="What is the manual version costing you?" intro="Move the sliders to match one repetitive task in your team." />
+          <CostCalculator />
         </div>
       </section>
 
       {/* ============================ FAQ ============================ */}
-      <section id="faq" className="section border-t border-line">
-        <div className="shell grid gap-x-16 gap-y-4 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeader
-            className="lg:sticky lg:top-28 lg:self-start"
-            kicker="FAQ"
-            title="Questions I hear every week."
-            description="Something else? Ask it on the call."
-          />
-          <Reveal>
-            <Accordion type="single" collapsible defaultValue="faq-0" className="card divide-y divide-line px-6 sm:px-8">
-              {faqs.map((f, i) => (
-                <AccordionItem key={f.q} value={`faq-${i}`} className="border-0">
-                  <AccordionTrigger className="ctl-row min-h-16 items-center py-5 font-display text-lg font-semibold tracking-tight hover:no-underline data-[state=open]:text-primary">
-                    <span className="ctl-q transition-colors duration-200">{f.q}</span>
-                  </AccordionTrigger>
-                  <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-muted-foreground">
-                    {f.a}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </Reveal>
+      <section id="faq" className="section border-t border-rule">
+        <div className="shell grid gap-x-16 gap-y-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="t-h2">Questions I hear every week</h2>
+            <p className="t-body mt-4">Something else? Ask it on the call.</p>
+          </div>
+          <Accordion type="single" collapsible defaultValue="faq-0" className="border-b border-rule lg:col-span-8">
+            {faqs.map((f, i) => (
+              <AccordionItem key={f.q} value={`faq-${i}`} className="border-0 border-t border-rule">
+                <AccordionTrigger className="min-h-16 items-center rounded-none py-5 text-[1.125rem] font-semibold hover:no-underline hover:text-primary data-[state=open]:text-primary">
+                  {f.q}
+                </AccordionTrigger>
+                <AccordionContent className="t-body max-w-2xl pb-6 text-base">{f.a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
 
       {/* ============================ CONTACT ============================ */}
-      <section id="contact" className="shell pb-24">
-        <Reveal>
-          <div className="theme-dark panel-dark grid lg:grid-cols-[1.05fr_0.95fr]">
-            <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_70%_at_0%_0%,#000,transparent)]" />
-            <div className="relative p-7 sm:p-10 lg:p-14">
-              <p className="kicker">Let&apos;s talk</p>
-              <h2 className="h-section mt-5">Find out where AI saves you the most time.</h2>
-              <p className="lead mt-5 max-w-lg">
-                Tell me which task eats your team&apos;s week, or book a free
-                30-minute call. You&apos;ll leave knowing what&apos;s worth
-                automating and what isn&apos;t.
-              </p>
-              <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
-                <Link href={BOOKING_URL} {...bookingProps}>
-                  Book a free call
-                  <ArrowRight />
-                </Link>
-              </Button>
-            </div>
-            <div className="relative border-t border-line bg-black/20 p-7 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
-              <h3 className="h-card mb-6">Or write to me</h3>
-              <LeadForm compact />
-            </div>
+      <section id="contact" className="section border-t border-rule bg-surface">
+        <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 className="t-h2">Find out where AI saves you the most time.</h2>
+            <p className="t-body mt-5 max-w-md text-[1.0625rem]">
+              Tell me which task eats your team&apos;s week, or book a free 30-minute call. You&apos;ll leave knowing
+              what&apos;s worth automating and what isn&apos;t.
+            </p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href={BOOKING_URL} {...bookingProps}>
+                Book a free call
+              </Link>
+            </Button>
           </div>
-        </Reveal>
+          <div className="panel p-6 sm:p-8 lg:col-span-7">
+            <h3 className="t-h3 mb-6">Or write to me</h3>
+            <LeadForm compact />
+          </div>
+        </div>
       </section>
     </>
-  );
-}
-
-/** decorative strip at the foot of each safety card */
-function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
-  if (kind === "approval") {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="badge badge-warn">Pending</span>
-        <ArrowRight className="size-3.5 text-faint" />
-        <span className="badge badge-ok">
-          <Check className="size-3" strokeWidth={3} /> Approved
-        </span>
-      </div>
-    );
-  }
-  if (kind === "accuracy") {
-    return (
-      <div>
-        <div className="flex items-center justify-between font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-faint">
-          <span>Test set · your examples</span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
-          <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: 0.9 }} />
-        </div>
-      </div>
-    );
-  }
-  const chips = kind === "chips-data" ? ["EU region", "No training"] : ["Spend cap", "Alerts"];
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {chips.map((c) => (
-        <span key={c} className="chip">
-          {c}
-        </span>
-      ))}
-    </div>
   );
 }

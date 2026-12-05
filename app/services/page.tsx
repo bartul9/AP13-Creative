@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import { Check, Database, Shield, Zap } from "lucide-react";
 import { aiServices } from "@/lib/ai-content";
-import { serviceIcons } from "@/components/service-icons";
-import { ServiceVignette } from "@/components/service-vignettes";
 import { PageHero } from "@/components/page-hero";
-import { Reveal } from "@/components/reveal";
-import { SectionHeader } from "@/components/section-header";
 import { CtaSection } from "@/components/cta-section";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -16,118 +10,73 @@ export const metadata: Metadata = {
 };
 
 const existingSystems = [
-  {
-    icon: Shield,
-    label: "Security",
-    title: "AI security review",
-    description: "An audit for prompt injection, data leakage, access control and unsafe tool use.",
-  },
-  {
-    icon: Zap,
-    label: "Performance",
-    title: "Cost & speed tuning",
-    description: "Caching, model routing and prompt tuning that cut latency and the monthly model bill.",
-  },
-  {
-    icon: Database,
-    label: "Data",
-    title: "Data groundwork",
-    description: "Clean APIs, databases and pipelines, the part every reliable AI system depends on.",
-  },
+  { title: "AI security review", text: "An audit for prompt injection, data leakage, access control and unsafe tool use." },
+  { title: "Cost and speed tuning", text: "Caching, model routing and prompt tuning that cut latency and the monthly model bill." },
+  { title: "Data groundwork", text: "Clean APIs, databases and pipelines, the part every reliable AI system depends on." },
 ];
 
 export default function ServicesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Services"
-        title={
-          <>
-            AI integrations and automation, <span className="text-gradient">built for production.</span>
-          </>
-        }
+        title="AI integrations and automation, built for production."
         description="Six services, from a first audit to agents running in production. Each one lists what's included and what a good first pilot looks like."
       >
-        <nav aria-label="Services on this page" className="flex flex-wrap gap-2">
+        <nav aria-label="Services on this page" className="mt-2 flex flex-wrap gap-2">
           {aiServices.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="chip jump-chip h-9 px-3.5 font-sans text-sm hover:border-[var(--c-500)] hover:text-foreground focus-visible:border-[var(--c-500)]">
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:border-foreground"
+            >
+              <span className="station size-2.5 border-[2.5px]" aria-hidden="true" />
               {s.title}
             </a>
           ))}
         </nav>
       </PageHero>
 
-      <section className="section">
-        <div className="shell space-y-6">
-          {aiServices.map((service, index) => {
-            const Icon = serviceIcons[service.id] ?? service.icon;
-            return (
-              <Reveal key={service.id} id={service.id} as="article" className="card card-hover scroll-mt-28 grid gap-x-10 gap-y-8 p-3 lg:grid-cols-[1.05fr_0.95fr]">
-                <div className="flex flex-col p-4 sm:p-6 lg:justify-center lg:p-8">
-                  <div className="flex items-center gap-4">
-                    <span className="icon-tile size-12 rounded-[0.875rem]">
-                      <Icon className="size-6" />
-                    </span>
-                    <span className="label">
-                      0{index + 1} / 0{aiServices.length}
-                    </span>
-                  </div>
-                  <h2 className="mt-6 text-[1.75rem] md:text-[2rem]">{service.title}</h2>
-                  <p className="lead mt-4">{service.summary}</p>
-                  <div className="card-inset mt-6 p-4 sm:p-5">
-                    <p className="label">{service.pilotLabel ?? "A good first pilot"}</p>
-                    <p className="mt-2 leading-relaxed">{service.pilot}</p>
-                  </div>
-                </div>
-                <div className={cn("flex flex-col gap-3", index % 2 === 1 && "lg:order-first")}>
-                  <ServiceVignette id={service.id} />
-                  <div className="card-inset flex flex-1 flex-col p-5 sm:p-6">
-                    <h3 className="label">What&apos;s included</h3>
-                    <ul className="check-list mb-6 mt-4 space-y-3">
-                      {service.deliverables.map((detail) => (
-                        <li key={detail}>
-                          <span className="check">
-                            <Check />
-                          </span>
-                          {detail}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
-                      {service.stack.split(" · ").map((t) => (
-                        <span key={t} className="chip">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
+      <div className="shell">
+        {aiServices.map((service) => (
+          <article key={service.id} id={service.id} className="grid scroll-mt-20 gap-x-16 gap-y-8 border-b border-rule py-16 md:py-20 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <h2 className="t-h2">{service.title}</h2>
+              <p className="t-lead mt-5">{service.summary}</p>
+              <div className="mt-8 rounded border border-[var(--line)] bg-[var(--line-soft)] p-5">
+                <p className="flex items-center gap-2.5 font-semibold text-primary">
+                  <span className="station station-fill size-3 border-[3px]" aria-hidden="true" />
+                  {service.pilotLabel ?? "A good first pilot"}
+                </p>
+                <p className="mt-2">{service.pilot}</p>
+              </div>
+            </div>
+            <div className="lg:col-span-6 lg:col-start-7">
+              <h3 className="text-[0.9375rem] font-semibold">What&apos;s included</h3>
+              <ul className="mt-3 border-b border-rule">
+                {service.deliverables.map((d) => (
+                  <li key={d} className="flex items-center gap-3 border-t border-rule py-3.5">
+                    <span className="station size-3 border-[3px]" aria-hidden="true" />
+                    {d}
+                  </li>
+                ))}
+              </ul>
+              <p className="t-small mt-5">Built with {service.stack.split(" · ").join(", ")}.</p>
+            </div>
+          </article>
+        ))}
+      </div>
 
-      <section className="section border-t border-line bg-card">
+      <section className="section">
         <div className="shell">
-          <SectionHeader kicker="Already running AI?" title="Three things I fix in existing systems." />
-          <Reveal group className="grid gap-5 md:grid-cols-3">
-            {existingSystems.map((f) => {
-              const Icon = f.icon;
-              return (
-                <div key={f.title} className="card card-hover p-6 sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <span className="icon-tile">
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="label">{f.label}</span>
-                  </div>
-                  <h3 className="h-card mt-6">{f.title}</h3>
-                  <p className="copy mt-2.5">{f.description}</p>
-                </div>
-              );
-            })}
-          </Reveal>
+          <h2 className="t-h2 max-w-2xl">Already running AI? Three things I fix in existing systems.</h2>
+          <div className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-3">
+            {existingSystems.map((f) => (
+              <div key={f.title} className="border-t-2 border-foreground pt-5">
+                <h3 className="t-h3">{f.title}</h3>
+                <p className="t-body mt-3">{f.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
