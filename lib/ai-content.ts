@@ -288,3 +288,117 @@ export const faqs = [
     a: "We design for it: confidence thresholds, validation rules, human approval for important actions, and logs of every decision. We also measure accuracy against real examples before and after launch.",
   },
 ];
+
+/* ============================================================
+   Homepage ("The Run Log") content
+   ============================================================ */
+
+export const facts = [
+  {
+    label: "Experience",
+    text: "6 years shipping production software for clients in Europe and the US.",
+  },
+  {
+    label: "Now building",
+    text: "AI search and lead-qualification agents for an Austrian real-estate platform.",
+  },
+  {
+    label: "Ownership",
+    text: "Your repo, your accounts, your prompts, from the first commit.",
+  },
+  {
+    label: "Response",
+    text: "A reply from me within one business day.",
+  },
+];
+
+/** who signs off each use case, shown in the ledger */
+export const approvers: Record<string, string> = {
+  "Inbox & ticket triage": "Support lead, one click",
+  "Lead qualification agent": "Sales rep, before outreach",
+  "Document processing": "Ops, only low-confidence docs",
+  "Company knowledge assistant": "Nobody: answers cite sources",
+  "Property search & lead agent": "Agent, on handoff",
+  "Automated reports & insights": "Manager, before sending",
+};
+
+export const pilotSteps = [
+  {
+    days: "Day 1–3",
+    title: "Audit",
+    text: "I map the workflow with your team and we agree a success target in numbers.",
+  },
+  {
+    days: "Day 4–10",
+    title: "Prototype",
+    text: "Built on your real data. You see a demo twice a week, not a slide deck.",
+  },
+  {
+    days: "Day 11–14",
+    title: "Verdict",
+    text: "Measured on real examples, plus a fixed-price plan for production.",
+  },
+];
+
+export const terms = [
+  "Code lives in your GitHub from the first commit",
+  "Prompts, datasets and evaluations handed over",
+  "Runs on your model and cloud accounts",
+  "Human approval on anything that matters",
+  "No training on your data · EU hosting when needed",
+  "Model-agnostic: swap providers without a rewrite",
+];
+
+export const workingRules = [
+  { title: "Fixed, written scope", text: "You know what you get and what it costs before I start." },
+  { title: "A demo every week", text: "Working software on your data, never just status updates." },
+  { title: "Tested AI", text: "Every AI feature ships with a test set that measures accuracy." },
+  { title: "A direct line", text: "You talk to me, the person writing the code. No account managers." },
+];
+
+export const caseFile = {
+  title: "Property search you can talk to.",
+  meta: [
+    ["Client", "Austrian real-estate platform (under NDA)"],
+    ["Role", "Front-end lead, AI features"],
+    ["Status", "In progress"],
+    ["Stack", "Next.js · TypeScript · AI SDK · agents"],
+  ] as [string, string][],
+  blocks: [
+    {
+      label: "Problem",
+      text: "Buyers couldn't express what they wanted through filters, and agents spent their days chasing leads that weren't ready to buy.",
+    },
+    {
+      label: "Built",
+      text: "Natural-language property search, a conversational agent that qualifies leads, and a handoff that gives the human agent a summary of every conversation.",
+    },
+    {
+      label: "Kept safe",
+      text: "The agents search and summarise; a person still owns every client conversation that leads to a viewing or an offer.",
+    },
+  ],
+};
+
+export const homeFaqs = [
+  {
+    q: "We have no AI experience. Where do we start?",
+    a: "With the 2-week pilot. I map one workflow, build a working prototype on your data and measure it, so you see the value before committing to a full build.",
+  },
+  {
+    q: "Is our data safe? Will it be used to train models?",
+    a: "I use business API tiers where providers don't train on your data, apply access control to every data source, and can host in the EU or use self-hosted open-source models when compliance requires it.",
+  },
+  {
+    q: "Can you integrate AI into our existing software?",
+    a: "Yes, that's most of my work. I connect to your CRM, helpdesk, ERP, database or custom app through APIs and webhooks, so your team keeps using the tools it already knows.",
+  },
+  {
+    q: "What does it cost and how long does it take?",
+    a: "The pilot takes two weeks at a fixed price. A production integration or agent typically takes four to eight weeks, quoted as a fixed price once the pilot has shown what works.",
+  },
+  {
+    q: "What happens when the AI gets something wrong?",
+    a: "I design for it: confidence thresholds, validation rules, human approval for important actions, and a log of every decision. Accuracy is measured on real examples before and after launch.",
+  },
+];

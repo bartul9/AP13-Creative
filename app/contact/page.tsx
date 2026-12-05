@@ -1,189 +1,75 @@
-"use client";
-
-import type React from "react";
-import { useState } from "react";
-import { Clock, Linkedin, Mail, MapPin, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
-import { Reveal } from "@/components/reveal";
+import { LeadForm } from "@/components/lead-form";
+import { Button } from "@/components/ui/button";
+import { BOOKING_EXTERNAL, BOOKING_URL, EMAIL } from "@/lib/site";
 
-const contactItems = [
-  {
-    icon: MapPin,
-    title: "Location",
-    value: "Split, Croatia",
-    note: "Working remotely with clients across time zones.",
-  },
-  {
-    icon: Mail,
-    title: "Email",
-    value: "projects@ap13.dev",
-    href: "mailto:projects@ap13.dev",
-    note: "Send project scope, timelines, or questions.",
-  },
-  {
-    icon: Linkedin,
-    title: "LinkedIn",
-    value: "AP13",
-    href: "https://www.linkedin.com/company/ap13-dev",
-    note: "Follow project updates and new work.",
-  },
-  {
-    icon: Clock,
-    title: "Response",
-    value: "Within 24 hours",
-    note: "We respond fastest when scope and deadline are included.",
-  },
-];
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Tell AP13 which task eats your team's week. A reply within one business day.",
+};
+
+const details = [
+  ["Email", EMAIL, `mailto:${EMAIL}`],
+  ["LinkedIn", "AP13", "https://www.linkedin.com/company/ap13-dev"],
+  ["Location", "Split, Croatia · remote with EU & US teams", null],
+  ["Response", "Within one business day", null],
+] as const;
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-
-    const subject = encodeURIComponent(`Project inquiry from ${formData.name}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
-    );
-
-    window.location.href = `mailto:projects@ap13.dev?subject=${subject}&body=${body}`;
-  };
-
   return (
-    <div className="overflow-hidden">
+    <div>
       <PageHero
         eyebrow="Contact"
         title={
           <>
-            Tell us what you{" "}
-            <span className="text-gradient">want to automate.</span>
+            Tell me what you <span className="mark mark-load">want to automate.</span>
           </>
         }
-        description="Describe the workflow, tool or product where you want AI to help. We'll reply within 24 hours to book a free 30-minute call."
+        description="Two sentences about the task is enough. I'll reply within one business day with whether AI is a fit and what a 2-week pilot would look like."
       />
 
-      <section className="section-shell py-24">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <Reveal>
-            <div className="panel p-7 md:p-9">
-              <p className="eyebrow mb-3">Project inquiry</p>
-              <h2 className="text-3xl font-semibold text-foreground">
-                Send a message.
-              </h2>
-              <p className="mt-3 text-sm text-foreground/68">
-                The form opens your email client with the message prepared.
-              </p>
+      <section className="section-shell pb-24">
+        <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+          <div className="border border-strong bg-card p-5 shadow-[8px_8px_0_var(--ink)] sm:p-8">
+            <p className="label-caps mb-6">Project inquiry</p>
+            <LeadForm />
+          </div>
 
-              <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="label-caps">
-                      Name
-                    </label>
-                    <Input
-                      id="name"
-                      placeholder="Your full name"
-                      value={formData.name}
-                      onChange={(event) =>
-                        setFormData({ ...formData, name: event.target.value })
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="label-caps">
-                      Email
-                    </label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={formData.email}
-                      onChange={(event) =>
-                        setFormData({ ...formData, email: event.target.value })
-                      }
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="message" className="label-caps">
-                    Message
-                  </label>
-                  <Textarea
-                    id="message"
-                    placeholder="Which process or product should AI improve? Which tools do you use today?"
-                    value={formData.message}
-                    onChange={(event) =>
-                      setFormData({ ...formData, message: event.target.value })
-                    }
-                    required
-                    rows={7}
-                  />
-                </div>
-
-                <Button type="submit" size="lg" className="w-full">
-                  Send message
-                  <Send className="h-4 w-4" />
+          <div>
+            {BOOKING_EXTERNAL && (
+              <div className="mb-10 border-b border-strong pb-10">
+                <p className="label-caps">Prefer to talk?</p>
+                <p className="mt-3 text-[17px]">Pick a 30-minute slot directly in my calendar.</p>
+                <Button asChild size="lg" className="mt-6">
+                  <Link href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+                    Book a 30-minute call <ArrowRight className="size-4" />
+                  </Link>
                 </Button>
-              </form>
-            </div>
-          </Reveal>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            {contactItems.map((item, index) => {
-              const Icon = item.icon;
-              const content = (
-                <>
-                  <div className="flex size-11 flex-shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="label-caps">{item.title}</h3>
-                    <div className="mt-1.5 text-base font-semibold text-foreground">
-                      {item.value}
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/68">
-                      {item.note}
-                    </p>
-                  </div>
-                </>
-              );
-
-              return (
-                <Reveal key={item.title} delay={index * 80}>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target={
-                        item.href.startsWith("http") ? "_blank" : undefined
-                      }
-                      rel={
-                        item.href.startsWith("http")
-                          ? "noopener noreferrer"
-                          : undefined
-                      }
-                      className="panel panel-hover flex h-full items-start gap-4 p-6"
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    <div className="panel flex h-full items-start gap-4 p-6">
-                      {content}
-                    </div>
-                  )}
-                </Reveal>
-              );
-            })}
+              </div>
+            )}
+            <dl className="border-t border-strong">
+              {details.map(([k, v, href]) => (
+                <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-border py-4">
+                  <dt className="font-mono text-[12px] uppercase tracking-[0.08em] text-muted-foreground">{k}</dt>
+                  <dd className="text-[16px]">
+                    {href ? (
+                      <a
+                        href={href}
+                        className="link-underline break-all"
+                        {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      >
+                        {v}
+                      </a>
+                    ) : (
+                      v
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
