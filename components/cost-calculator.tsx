@@ -65,7 +65,7 @@ export function CostCalculator() {
 
   return (
     <div className="card grid overflow-hidden lg:grid-cols-[1fr_1.05fr]">
-      <div className="divide-y divide-line px-6 py-4 sm:px-8 sm:py-5">
+      <div className="flex flex-col justify-center divide-y divide-line px-6 py-4 sm:px-8 sm:py-5">
         <Slider label="People doing this task" value={people} min={1} max={50} unit="people" onChange={setPeople} />
         <Slider label="Hours each, per week" value={hours} min={1} max={20} unit="h" onChange={setHours} />
         <Slider label="Loaded hourly cost" value={rate} min={15} max={150} step={5} unit="€/h" onChange={setRate} />

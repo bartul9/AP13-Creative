@@ -1,46 +1,13 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
-import { ProjectsGrid, type Project } from "@/components/projects-grid";
 import { CaseFile } from "@/components/case-file";
-import { SectionHeader } from "@/components/section-header";
 import { CtaSection } from "@/components/cta-section";
 
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Current AI work and the kinds of web, SaaS and commerce products AP13 designs, builds and launches.",
+    "A current AI project in detail: natural-language property search and lead qualification for an Austrian real-estate platform.",
 };
-
-const projects: Project[] = [
-  {
-    title: "E-Commerce Platform",
-    category: "Web",
-    description: "A modern commerce platform with live inventory, payment flows, and an analytics dashboard.",
-    image: "/modern-ecommerce-platform-dark-theme.jpg",
-    tags: ["Next.js", "Stripe", "PostgreSQL"],
-  },
-  {
-    title: "SaaS Analytics Dashboard",
-    category: "Web",
-    description: "Real-time analytics, reporting tools, and collaboration workflows for operational teams.",
-    image: "/saas-analytics-dashboard-dark-ui.jpg",
-    tags: ["React", "Charts", "WebSocket"],
-  },
-  {
-    title: "AI Chatbot Platform",
-    category: "AI",
-    description: "An intelligent chatbot platform with natural-language workflows and multi-channel support.",
-    image: "/ai-chatbot-interface-futuristic.jpg",
-    tags: ["OpenAI", "Node.js", "MongoDB"],
-  },
-  {
-    title: "Real Estate Portal",
-    category: "Web",
-    description: "A listing platform with search, property detail pages, virtual-tour support, and lead capture.",
-    image: "/real-estate-property-portal-modern.jpg",
-    tags: ["Next.js", "Maps API", "3D Tours"],
-  },
-];
 
 export default function ProjectsPage() {
   return (
@@ -49,10 +16,10 @@ export default function ProjectsPage() {
         eyebrow="Work"
         title={
           <>
-            Real systems, <span className="text-gradient">shipped to production.</span>
+            One real project, <span className="text-gradient">in detail.</span>
           </>
         }
-        description="One current project in detail, then the kinds of products I design, build, launch and improve."
+        description="No wall of logos. One current project, explained properly: the problem, what I built, and where a person stays in charge."
       />
 
       <section className="theme-dark section relative overflow-hidden">
@@ -63,19 +30,7 @@ export default function ProjectsPage() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="shell">
-          <SectionHeader
-            kicker="Product engineering"
-            title="The kinds of products I build."
-            description="A representative view of the web, SaaS and AI product work behind AP13. Images are illustrative."
-          />
-          <ProjectsGrid projects={projects} />
-        </div>
-      </section>
-
       <CtaSection
-        eyebrow="Your project"
         title="Want your workflow to be the next case file?"
         description="Start with a 2-week pilot: one workflow, your real data, a measured result."
         secondaryLabel="See the pilot"

@@ -13,19 +13,7 @@ const facts = [
 
 const connected = ["Inbox", "CRM", "Billing", "Calendar", "Docs", "Slack"];
 
-const tools = [
-  "OpenAI",
-  "Anthropic Claude",
-  "Google Gemini",
-  "Vercel AI SDK",
-  "LangGraph",
-  "MCP",
-  "pgvector",
-  "Supabase",
-  "n8n",
-  "Next.js",
-  "Python",
-];
+const tools = ["OpenAI", "Anthropic Claude", "Google Gemini", "MCP", "n8n", "pgvector", "Supabase", "Next.js"];
 
 export function Hero() {
   return (

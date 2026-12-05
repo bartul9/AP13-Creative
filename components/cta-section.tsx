@@ -5,7 +5,6 @@ import { Reveal } from "@/components/reveal";
 import { BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
 
 type CtaSectionProps = {
-  eyebrow?: string;
   title: string;
   description?: string;
   primaryLabel?: string;
@@ -15,7 +14,6 @@ type CtaSectionProps = {
 
 /** Closing call to action: one dark panel, booking first. */
 export function CtaSection({
-  eyebrow = "Next step",
   title,
   description,
   primaryLabel = "Book a free 30-minute call",
@@ -28,8 +26,7 @@ export function CtaSection({
         <div className="theme-dark panel-dark px-6 py-14 text-center sm:px-12 md:py-20">
           <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_70%_at_50%_0%,#000,transparent)]" />
           <div className="relative">
-            <p className="kicker">{eyebrow}</p>
-            <h2 className="h-section mx-auto mt-5 max-w-3xl">{title}</h2>
+            <h2 className="h-section mx-auto max-w-3xl">{title}</h2>
             {description && <p className="lead mx-auto mt-5 max-w-xl">{description}</p>}
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button asChild size="lg" className="w-full sm:w-auto">

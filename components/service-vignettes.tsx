@@ -18,7 +18,7 @@ const mini = "rounded-lg border border-line bg-card shadow-e1";
 
 function Integrations() {
   const left = ["Inbox", "CRM", "ERP"];
-  const right = ["Summary", "Routed ticket", "Filled form"];
+  const right = ["Summary", "Routed", "Filled form"];
   return (
     <Stage>
       <div className="mx-auto grid max-w-md grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0">
@@ -36,7 +36,7 @@ function Integrations() {
               <path key={d} d={d} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="dash-flow" opacity="0.7" />
             ))}
           </svg>
-          <div className="relative my-9 flex size-11 items-center justify-center rounded-xl bg-[var(--n-900)] text-[var(--c-300)] shadow-glow">
+          <div className="v-pop relative my-9 flex size-11 items-center justify-center rounded-xl bg-[var(--n-900)] text-[var(--c-300)] shadow-glow">
             <Sparkles className="size-5" />
           </div>
         </div>
@@ -68,7 +68,7 @@ function Automation() {
         ))}
         <div className="flex h-11 items-center justify-between gap-2 bg-warn-soft px-3 text-[0.8125rem] font-semibold text-warn">
           Post to ERP?
-          <span className="rounded-md bg-[var(--n-900)] px-2.5 py-1 text-xs font-semibold text-white">Approve</span>
+          <span className="v-pop inline-block rounded-md bg-[var(--n-900)] px-2.5 py-1 text-xs font-semibold text-white">Approve</span>
         </div>
       </div>
     </Stage>
@@ -85,7 +85,7 @@ function Knowledge() {
         </div>
         <div className={cn(mini, "p-3 text-[0.8125rem] leading-relaxed")}>
           30 days from delivery, 14 for opened items.
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="v-pop mt-2.5 flex flex-wrap gap-1.5">
             {["policy.pdf · p.4", "faq.md"].map((c, i) => (
               <span key={c} className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium text-accent-foreground">
                 <FileText className="size-3" />[{i + 1}] {c}
@@ -103,7 +103,7 @@ function Assistants() {
     <Stage>
       <div className="mx-auto max-w-xs space-y-2.5 text-[0.8125rem]">
         <div className={cn(mini, "mr-10 rounded-bl-sm px-3 py-2")}>Can I move my booking to Friday?</div>
-        <div className="ml-10 rounded-lg rounded-br-sm bg-[var(--n-900)] px-3 py-2 text-white shadow-e2">
+        <div className="v-pop ml-10 rounded-lg rounded-br-sm bg-[var(--n-900)] px-3 py-2 text-white shadow-e2">
           Yes. 10:00 or 14:30 are free. Which one?
         </div>
         <div className="flex items-center gap-2.5 pl-1 text-primary">
@@ -136,7 +136,7 @@ function Products() {
             <div className="h-2 w-4/5 rounded bg-[var(--n-100)]" />
           </div>
           <div className="space-y-2 p-2.5">
-            <div className="flex items-center gap-1.5 text-[0.75rem] font-semibold text-primary">
+            <div className="v-pop flex w-fit items-center gap-1.5 text-[0.75rem] font-semibold text-primary">
               <Sparkles className="size-3.5" /> Generating
             </div>
             <div className="h-2 rounded bg-[var(--n-100)]" />
@@ -163,7 +163,7 @@ function Strategy() {
           <div key={label}>
             <div className="flex items-center justify-between text-[0.8125rem]">
               <span>{label}</span>
-              <span className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-primary">{v}</span>
+              <span className={cn("font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-primary", i === 0 && "v-pop inline-block")}>{v}</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
               <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: w, ["--i" as string]: i }} />

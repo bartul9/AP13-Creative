@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clock, Linkedin, Mail, MapPin } from "lucide-react";
+import { ArrowRight, Linkedin, Mail } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { LeadForm } from "@/components/lead-form";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,11 @@ export const metadata: Metadata = {
 const details = [
   { icon: Mail, k: "Email", v: EMAIL, href: `mailto:${EMAIL}` },
   { icon: Linkedin, k: "LinkedIn", v: "AP13 on LinkedIn", href: "https://www.linkedin.com/company/ap13-dev" },
-  { icon: MapPin, k: "Location", v: "Split, Croatia · remote with EU & US teams", href: null },
-  { icon: Clock, k: "Response", v: "Within one business day", href: null },
 ] as const;
 
 const next = [
   ["I read it myself", "No sales team. Your message lands in my inbox."],
-  ["You get an honest answer", "Whether AI is a fit, and what I'd automate first."],
+  ["You get a straight answer", "Within one business day: whether AI fits, and what I'd automate first."],
   ["We scope a pilot", "If it makes sense: two weeks, one workflow, a fixed price."],
 ];
 
@@ -34,19 +32,19 @@ export default function ContactPage() {
             Tell me what you <span className="text-gradient">want to automate.</span>
           </>
         }
-        description="Two sentences about the task is enough. I'll reply within one business day with whether AI is a fit and what a 2-week pilot would look like."
+        description="Two sentences about the task is enough."
       />
 
       <section className="shell pb-24 pt-14">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-10">
           <div className="card p-6 sm:p-10">
-            <h2 className="h-card mb-7">Project details</h2>
+            <h2 className="sr-only">Your message</h2>
             <LeadForm />
           </div>
 
           <aside className="space-y-6">
             {BOOKING_EXTERNAL && (
-              <div className="theme-dark panel-dark !rounded-[1.25rem] p-7">
+              <div className="theme-dark panel-dark p-7">
                 <p className="kicker">Prefer to talk?</p>
                 <p className="mt-4 text-[1.0625rem] leading-relaxed">Pick a 30-minute slot directly in my calendar.</p>
                 <Button asChild size="lg" className="mt-6 w-full">
@@ -57,6 +55,20 @@ export default function ContactPage() {
               </div>
             )}
 
+            <div className="card-inset rounded-[var(--card-r)] p-6">
+              <h2 className="label">What happens next</h2>
+              <ol className="mt-5 space-y-5">
+                {next.map(([t, d], i) => (
+                  <li key={t} className="flex gap-4">
+                    <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-full bg-accent font-mono text-xs font-semibold text-primary">{i + 1}</span>
+                    <div>
+                      <p className="font-semibold">{t}</p>
+                      <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">{d}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
             <dl className="card divide-y divide-line px-6">
               {details.map(({ icon: Icon, k, v, href }) => (
                 <div key={k} className="flex items-start gap-4 py-5">
@@ -80,21 +92,6 @@ export default function ContactPage() {
                 </div>
               ))}
             </dl>
-
-            <div className="rounded-[1.25rem] border border-line bg-well p-6">
-              <h2 className="label">What happens next</h2>
-              <ol className="mt-5 space-y-5">
-                {next.map(([t, d], i) => (
-                  <li key={t} className="flex gap-4">
-                    <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-full bg-accent font-mono text-xs font-semibold text-primary">{i + 1}</span>
-                    <div>
-                      <p className="font-semibold">{t}</p>
-                      <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">{d}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
           </aside>
         </div>
       </section>

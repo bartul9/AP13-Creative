@@ -7,6 +7,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
+import { CardSpotlight } from "@/components/card-spotlight";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ap13.dev"),
@@ -134,6 +135,7 @@ export default function RootLayout({
         <main id="main">{children}</main>
         <Footer />
         <Analytics />
+        <CardSpotlight />
       </body>
     </html>
   );

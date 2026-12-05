@@ -1,15 +1,13 @@
 import {
-  Bot,
   BrainCircuit,
-  Database,
   FileSearch,
   Gauge,
-  Layers,
   MessagesSquare,
   Plug,
-  Server,
   ShieldCheck,
   Sparkles,
+  UserCheck,
+  Wallet,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -22,6 +20,10 @@ export type AiService = {
   stack: string;
   summary: string;
   plain: string;
+  /** what a good first pilot looks like (services page) */
+  pilot: string;
+  /** box label for `pilot`, defaults to "A good first pilot" */
+  pilotLabel?: string;
   deliverables: string[];
 };
 
@@ -35,10 +37,11 @@ export const aiServices: AiService[] = [
       "Wire large language models into the software you already run: your CRM, helpdesk, ERP, web app, or internal tools.",
     plain:
       "Your existing tools get a brain. Emails get summarised, tickets get routed, forms fill themselves, and nobody has to switch apps.",
+    pilot: "Every inbound support email summarised and routed inside the helpdesk you already use.",
     deliverables: [
-      "LLM features inside existing products",
+      "AI features inside the products you already have",
       "CRM, helpdesk and ERP connectors",
-      "Structured output & function calling",
+      "Structured results your systems can rely on",
       "Cost, latency and quality monitoring",
     ],
   },
@@ -51,6 +54,7 @@ export const aiServices: AiService[] = [
       "Agents that take multi-step actions across your systems, with guardrails and a human approving anything that matters.",
     plain:
       "Repetitive back-office work runs on its own. Your team reviews and approves instead of copying data between tabs.",
+    pilot: "Order emails read, matched to the customer in your CRM and drafted into the ERP, with one click to approve.",
     deliverables: [
       "Custom agents with tool access",
       "Workflow automation (n8n, Make, code)",
@@ -67,9 +71,10 @@ export const aiServices: AiService[] = [
       "Private assistants that answer from your documents, policies and data, and cite the source for every answer.",
     plain:
       "Ask a question in plain language and get the answer from your own files, with a link to where it came from.",
+    pilot: "An assistant over your policies and product docs that answers staff questions in Slack, with the source linked.",
     deliverables: [
-      "Document ingestion & chunking pipelines",
-      "Vector + keyword hybrid search",
+      "Your documents imported and kept in sync",
+      "Search that finds the right passage, not just keywords",
       "Answer citations and access control",
       "Evaluation sets to measure accuracy",
     ],
@@ -83,6 +88,7 @@ export const aiServices: AiService[] = [
       "Customer-facing assistants for your website, app or phone line that know your business and hand off to humans cleanly.",
     plain:
       "Customers get instant, accurate answers day and night, and your team only steps in when it really needs a person.",
+    pilot: "A website assistant that answers your most common questions and books appointments into your calendar.",
     deliverables: [
       "Branded chat widgets and in-app copilots",
       "WhatsApp, email and voice channels",
@@ -99,10 +105,11 @@ export const aiServices: AiService[] = [
       "New products designed around AI from day one, from first prototype to App Store and production launch.",
     plain:
       "If AI is the product, I design and build the whole thing: interface, backend, models, and launch.",
+    pilot: "A working prototype of the one AI feature your product depends on, running on real data.",
     deliverables: [
       "Product & UX design for AI experiences",
       "Full-stack web and mobile builds",
-      "Streaming UIs, generative interfaces",
+      "Interfaces that show answers as they are written",
       "Auth, billing and analytics",
     ],
   },
@@ -115,6 +122,8 @@ export const aiServices: AiService[] = [
       "A focused audit of where AI saves real time or money in your company, backed by a working prototype, not a slide deck.",
     plain:
       "You learn exactly which tasks are worth automating first, what it costs, and you see it working before you commit.",
+    pilotLabel: "What you leave with",
+    pilot: "A ranked shortlist of workflows with effort, impact and a recommended first pilot.",
     deliverables: [
       "Process and data audit",
       "Prioritised use-case shortlist",
@@ -182,20 +191,6 @@ export const useCases: UseCase[] = [
     stack: ["RAG", "pgvector", "Slack"],
   },
   {
-    area: "Real estate",
-    title: "Property search & lead agent",
-    problem:
-      "Buyers struggle to filter listings, and agents spend time on leads that are not ready.",
-    build: [
-      "Natural-language property search",
-      "Conversational lead qualification",
-      "Handoff to agents with a summary",
-    ],
-    outcome:
-      "Visitors describe what they want in their own words and agents receive warmer, pre-qualified leads.",
-    stack: ["Next.js", "AI SDK", "Agents"],
-  },
-  {
     area: "Reporting",
     title: "Automated reports & insights",
     problem:
@@ -211,54 +206,42 @@ export const useCases: UseCase[] = [
   },
 ];
 
-export const stackLayers: { icon: LucideIcon; name: string; detail: string }[] = [
-  {
-    icon: Layers,
-    name: "Interface",
-    detail: "Web, mobile, chat, Slack, WhatsApp, voice: wherever your users already are.",
-  },
-  {
-    icon: Bot,
-    name: "Agents & orchestration",
-    detail: "Tool calling, multi-step workflows, MCP servers, queues and retries.",
-  },
-  {
-    icon: BrainCircuit,
-    name: "Models",
-    detail: "OpenAI, Anthropic Claude, Google Gemini or open-source, picked per task on cost and quality.",
-  },
-  {
-    icon: Database,
-    name: "Data & retrieval",
-    detail: "Your documents and databases, embedded and searchable with access control.",
-  },
-  {
-    icon: Server,
-    name: "Infrastructure & guardrails",
-    detail: "EU hosting options, logging, evaluations, rate limits and spend caps.",
-  },
-];
+export type SafetyPoint = {
+  icon: LucideIcon;
+  label: string;
+  title: string;
+  text: string;
+  footer: "chips-data" | "approval" | "accuracy" | "chips-cost";
+};
 
-export const trustPoints: { icon: LucideIcon; title: string; text: string }[] = [
+export const safetyPoints: SafetyPoint[] = [
   {
     icon: ShieldCheck,
-    title: "Privacy first",
-    text: "GDPR-aware design, no training on your data, EU hosting when you need it.",
+    label: "Data",
+    title: "Your data stays yours",
+    text: "Business API tiers that don't train on your data, role-based access to every source, and EU hosting or self-hosted models when compliance needs it.",
+    footer: "chips-data",
+  },
+  {
+    icon: UserCheck,
+    label: "Approval",
+    title: "A person approves what matters",
+    text: "Anything important waits for a click, like in the demo above. When the model is unsure, it flags the item for review instead of guessing.",
+    footer: "approval",
   },
   {
     icon: Gauge,
-    title: "Measured quality",
-    text: "Evaluation sets and dashboards, so accuracy is a number, not a feeling.",
+    label: "Accuracy",
+    title: "Accuracy is a number",
+    text: "Every AI feature ships with a test set built from your real examples, measured before launch and after every change.",
+    footer: "accuracy",
   },
   {
-    icon: Bot,
-    title: "Human-in-the-loop",
-    text: "People approve the actions that matter. Agents handle the rest.",
-  },
-  {
-    icon: Plug,
-    title: "No lock-in",
-    text: "Model-agnostic architecture. Swap providers without rewriting your product.",
+    icon: Wallet,
+    label: "Cost",
+    title: "Costs are capped",
+    text: "Spend caps, rate limits and alerts on your own model account, plus a log of every decision the system makes.",
+    footer: "chips-cost",
   },
 ];
 
@@ -272,7 +255,6 @@ export const approvers: Record<string, string> = {
   "Lead qualification agent": "Sales rep, before outreach",
   "Document processing": "Ops, only low-confidence docs",
   "Company knowledge assistant": "Nobody: answers cite sources",
-  "Property search & lead agent": "Agent, on handoff",
   "Automated reports & insights": "Manager, before sending",
 };
 
@@ -296,9 +278,9 @@ export const pilotSteps = [
 
 export const workingRules = [
   { title: "Fixed, written scope", text: "You know what you get and what it costs before I start." },
-  { title: "A demo every week", text: "Working software on your data, never just status updates." },
-  { title: "Tested AI", text: "Every AI feature ships with a test set that measures accuracy." },
+  { title: "Demos, not status updates", text: "Working software on your data every week, twice a week during the pilot." },
   { title: "A direct line", text: "You talk to me, the person writing the code. No account managers." },
+  { title: "An honest no", text: "If AI is the wrong tool for the task, I say so on the first call." },
 ];
 
 export const caseFile = {
@@ -309,6 +291,8 @@ export const caseFile = {
     ["Status", "In progress"],
     ["Stack", "Next.js · TypeScript · AI SDK · agents"],
   ] as [string, string][],
+  summary:
+    "Buyers describe the home they want in their own words. One agent searches the listings, a second qualifies the lead, and a human agent gets a summary and owns the client from there.",
   blocks: [
     {
       label: "Problem",
@@ -331,19 +315,19 @@ export const homeFaqs = [
     a: "With the 2-week pilot. I map one workflow, build a working prototype on your data and measure it, so you see the value before committing to a full build.",
   },
   {
-    q: "Is our data safe? Will it be used to train models?",
-    a: "I use business API tiers where providers don't train on your data, apply access control to every data source, and can host in the EU or use self-hosted open-source models when compliance requires it.",
-  },
-  {
-    q: "Can you integrate AI into our existing software?",
-    a: "Yes, that's most of my work. I connect to your CRM, helpdesk, ERP, database or custom app through APIs and webhooks, so your team keeps using the tools it already knows.",
-  },
-  {
     q: "What does it cost and how long does it take?",
     a: "The pilot takes two weeks at a fixed price. A production integration or agent typically takes four to eight weeks, quoted as a fixed price once the pilot has shown what works.",
   },
   {
-    q: "What happens when the AI gets something wrong?",
-    a: "I design for it: confidence thresholds, validation rules, human approval for important actions, and a log of every decision. Accuracy is measured on real examples before and after launch.",
+    q: "What will it cost to run after launch?",
+    a: "Model usage is billed by the provider straight to your own account, at their prices, with a spend cap set. The pilot verdict includes an estimate of the monthly running cost, so you see it before you commit to a production build.",
+  },
+  {
+    q: "You're one person. What if you're unavailable?",
+    a: "Everything is built so it doesn't depend on me. The code is in your repository, the accounts and keys are yours, and every build ends with documentation and a handover to your team, so another developer can pick it up.",
+  },
+  {
+    q: "What do you need from us?",
+    a: "One person who knows the workflow, for the audit and the twice-weekly demos, and real examples of the task: emails, documents, tickets. You don't need AI experience in-house.",
   },
 ];

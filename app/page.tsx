@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Database, GitBranch, KeyRound } from "lucide-react";
+import type { SafetyPoint } from "@/lib/ai-content";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Hero } from "@/components/hero";
@@ -20,25 +21,13 @@ import {
   approvers,
   homeFaqs as faqs,
   pilotSteps,
-  stackLayers,
-  trustPoints,
+  safetyPoints,
   useCases,
   workingRules,
 } from "@/lib/ai-content";
 
-const statement =
-  "Your team already has the tools. What it lacks is time. I connect AI to the software you use every day, so the repetitive work runs itself and people get back to the work that needs a human.";
-const statementAccent = ["time", "runs", "itself", "human"];
-
 /** bento spans for the six services (12-column grid on large screens) */
 const spans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-12"];
-
-const guardrails = [
-  "Role-based access to every data source",
-  "Prompt-injection and output validation",
-  "Spend caps, rate limits and logging",
-  "EU hosting and open-source model options",
-];
 
 const ownership = [
   {
@@ -57,7 +46,7 @@ const ownership = [
     icon: KeyRound,
     label: "Accounts",
     title: "Your model and cloud accounts",
-    text: "API keys and infrastructure sit in your accounts, so costs are transparent and you can leave any time.",
+    text: "API keys and infrastructure sit in your accounts, so costs are transparent. The build is model-agnostic, so you can switch provider without a rewrite.",
   },
 ];
 
@@ -97,7 +86,7 @@ const tiers = [
       "New automations and model upgrades",
       "Quality reviews and cost optimisation",
       "Monitoring and priority support",
-      "Reserved engineering time each month",
+      "The same direct line to me",
     ],
     featured: false,
   },
@@ -110,34 +99,13 @@ export default function HomePage() {
     <>
       <Hero />
 
-      {/* ============================ STATEMENT ============================ */}
-      <section className="section-tight">
-        <Reveal bare className="shell">
-          <p className="kicker mb-6">Why AI, why now</p>
-          <p className="max-w-5xl font-display text-[clamp(1.625rem,3.3vw,2.75rem)] font-medium leading-[1.2] tracking-[-0.028em]">
-            {statement.split(" ").map((w, i) => {
-              const key = w.toLowerCase().replace(/[^a-z]/g, "");
-              return (
-                <span
-                  key={i}
-                  className={cn("statement-word", statementAccent.includes(key) && "text-primary")}
-                  style={{ ["--i" as string]: i }}
-                >
-                  {w}{" "}
-                </span>
-              );
-            })}
-          </p>
-        </Reveal>
-      </section>
-
       {/* ============================ SERVICES ============================ */}
-      <section id="services" className="section border-t border-line">
+      <section id="services" className="section">
         <div className="shell">
           <SectionHeader
             kicker="Services"
             title="What I build for you."
-            description="Six kinds of systems, each one connected to the tools you already run and checked by a person where it matters."
+            description="Six kinds of systems. Each one plugs into the tools you already run."
             aside={
               <Link href="/services" className="link-arrow">
                 All services in detail <ArrowUpRight />
@@ -152,7 +120,7 @@ export default function HomePage() {
                 <Link
                   key={s.id}
                   href={`/services#${s.id}`}
-                  className={cn("card card-lift group flex flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
+                  className={cn("card card-link group flex flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
                   <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0")}>
                     <ServiceVignette id={s.id} />
@@ -190,10 +158,10 @@ export default function HomePage() {
 
           <Reveal group className="mt-6 grid gap-5 lg:grid-cols-3">
             {tiers.map((t) => (
-              <div key={t.name} className={cn("flex flex-col p-7", t.featured ? "theme-dark panel-dark !rounded-[1.25rem]" : "card")}>
+              <div key={t.name} className={cn("card card-hover flex flex-col p-6 sm:p-7", t.featured && "theme-dark card-feature")}>
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="h-card">{t.name}</h3>
-                  <span className={cn("badge", t.featured && "badge-ok")}>{t.featured ? "Start here · " : ""}{t.time}</span>
+                  <span className={cn("badge", t.featured && "badge-ok")}>{t.time}</span>
                 </div>
                 <p className="mt-6 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">{t.price}</p>
                 <p className="mt-2 text-[0.9375rem] text-muted-foreground">{t.note}</p>
@@ -219,7 +187,7 @@ export default function HomePage() {
               </Link>
             </Button>
             <p className="max-w-md text-[0.9375rem] text-muted-foreground">
-              30 minutes. We pick the workflow together and I tell you honestly whether AI is a fit.
+              30 minutes. We pick the one workflow worth piloting.
             </p>
           </Reveal>
         </div>
@@ -244,67 +212,34 @@ export default function HomePage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_30rem_at_90%_0%,rgba(34,211,234,0.14),transparent_70%)]" />
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_80%_10%,#000,transparent)]" />
         <div className="shell relative">
-          <CaseFile />
-          <Reveal className="mt-10">
-            <Link href="/projects" className="link-arrow">
-              More about the work <ArrowUpRight />
-            </Link>
-          </Reveal>
+          <CaseFile compact />
         </div>
       </section>
 
-      {/* ============================ ARCHITECTURE ============================ */}
-      <section id="technology" className="section">
+      {/* ============================ SAFETY ============================ */}
+      <section id="safety" className="section">
         <div className="shell">
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <SectionHeader
-                className="!mb-0"
-                kicker="How it's built"
-                title="Built in layers, so nothing is a black box."
-                description="Every system I ship has the same clear architecture. You know which model answers, which data it sees, and what it is allowed to do."
-              />
-              <Reveal>
-                <ul className="check-list mt-8 space-y-3">
-                  {guardrails.map((t) => (
-                    <li key={t}>
-                      <span className="check">
-                        <Check />
-                      </span>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
-
-            <Reveal group as="ol" className="relative space-y-3">
-              {stackLayers.map((l, i) => {
-                const Icon = l.icon;
-                return (
-                  <li key={l.name} className="card flex items-start gap-4 p-5 sm:items-center sm:gap-5 sm:p-6">
-                    <span className="hidden w-7 flex-shrink-0 font-mono text-xs text-faint sm:block">L{i + 1}</span>
+          <SectionHeader
+            kicker="Safety & control"
+            title="Built so nothing is a black box."
+            description="You know which model answers, which data it sees, and what it is allowed to do."
+          />
+          <Reveal group className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {safetyPoints.map((p) => {
+              const Icon = p.icon;
+              return (
+                <div key={p.label} className="card card-hover flex flex-col p-6 sm:p-7">
+                  <div className="flex items-center justify-between">
                     <span className="icon-tile">
                       <Icon className="size-5" />
                     </span>
-                    <div>
-                      <h3 className="font-display text-lg font-semibold tracking-tight">{l.name}</h3>
-                      <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{l.detail}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </Reveal>
-          </div>
-
-          <Reveal group className="mt-14 grid gap-px overflow-hidden rounded-[1.25rem] border border-line bg-[var(--line)] shadow-e2 sm:grid-cols-2 lg:grid-cols-4">
-            {trustPoints.map((t) => {
-              const Icon = t.icon;
-              return (
-                <div key={t.title} className="bg-card p-6">
-                  <Icon className="size-5 text-primary" />
-                  <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">{t.title}</h3>
-                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{t.text}</p>
+                    <span className="label">{p.label}</span>
+                  </div>
+                  <h3 className="h-card mt-6">{p.title}</h3>
+                  <p className="copy mt-3">{p.text}</p>
+                  <div aria-hidden="true" className="mt-auto pt-6">
+                    <SafetyFooter kind={p.footer} />
+                  </div>
                 </div>
               );
             })}
@@ -387,7 +322,7 @@ export default function HomePage() {
             {ownership.map((o) => {
               const Icon = o.icon;
               return (
-                <div key={o.label} className="card p-7">
+                <div key={o.label} className="card card-hover p-6 sm:p-7">
                   <div className="flex items-center justify-between">
                     <span className="icon-tile">
                       <Icon className="size-5" />
@@ -424,14 +359,14 @@ export default function HomePage() {
             className="lg:sticky lg:top-28 lg:self-start"
             kicker="FAQ"
             title="Questions I hear every week."
-            description="Something else on your mind? Ask it on the call. There are no bad questions about AI."
+            description="Something else? Ask it on the call."
           />
           <Reveal>
             <Accordion type="single" collapsible defaultValue="faq-0" className="card divide-y divide-line px-6 sm:px-8">
               {faqs.map((f, i) => (
                 <AccordionItem key={f.q} value={`faq-${i}`} className="border-0">
-                  <AccordionTrigger className="min-h-16 items-center py-5 font-display text-lg font-semibold tracking-tight hover:no-underline data-[state=open]:text-primary">
-                    {f.q}
+                  <AccordionTrigger className="ctl-row min-h-16 items-center py-5 font-display text-lg font-semibold tracking-tight hover:no-underline data-[state=open]:text-primary">
+                    <span className="ctl-q transition-colors duration-200">{f.q}</span>
                   </AccordionTrigger>
                   <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-muted-foreground">
                     {f.a}
@@ -453,8 +388,8 @@ export default function HomePage() {
               <h2 className="h-section mt-5">Find out where AI saves you the most time.</h2>
               <p className="lead mt-5 max-w-lg">
                 Tell me which task eats your team&apos;s week, or book a free
-                30-minute call. I&apos;ll tell you honestly what&apos;s worth
-                automating, and what isn&apos;t.
+                30-minute call. You&apos;ll leave knowing what&apos;s worth
+                automating and what isn&apos;t.
               </p>
               <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
                 <Link href={BOOKING_URL} {...bookingProps}>
@@ -462,16 +397,6 @@ export default function HomePage() {
                   <ArrowRight />
                 </Link>
               </Button>
-              <ul className="check-list mt-10 space-y-3 border-t border-line pt-8 text-[0.9375rem] text-muted-foreground">
-                {["A reply from me within one business day", "No sales team, you talk to the engineer", "An honest answer, even if it's “don't automate this”"].map((t) => (
-                  <li key={t}>
-                    <span className="check">
-                      <Check />
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
             </div>
             <div className="relative border-t border-line bg-black/20 p-7 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
               <h3 className="h-card mb-6">Or write to me</h3>
@@ -481,5 +406,42 @@ export default function HomePage() {
         </Reveal>
       </section>
     </>
+  );
+}
+
+/** decorative strip at the foot of each safety card */
+function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
+  if (kind === "approval") {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="badge badge-warn">Needs approval</span>
+        <ArrowRight className="size-3.5 text-faint" />
+        <span className="badge badge-ok">
+          <Check className="size-3" strokeWidth={3} /> Approved
+        </span>
+      </div>
+    );
+  }
+  if (kind === "accuracy") {
+    return (
+      <div>
+        <div className="flex items-center justify-between font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-faint">
+          <span>Test set · your examples</span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
+          <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: 0.9 }} />
+        </div>
+      </div>
+    );
+  }
+  const chips = kind === "chips-data" ? ["EU region", "No training"] : ["Spend cap", "Rate limit", "Alerts"];
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {chips.map((c) => (
+        <span key={c} className="chip">
+          {c}
+        </span>
+      ))}
+    </div>
   );
 }

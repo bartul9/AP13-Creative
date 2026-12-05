@@ -82,17 +82,17 @@ export function PilotPlan({ steps }: { steps: PilotStep[] }) {
               aria-pressed={i === active}
               onClick={() => setActive(i)}
               className={cn(
-                "flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-[background,border-color,box-shadow] duration-200",
+                "ctl-row ctl-phase flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-[background,border-color,box-shadow] duration-200",
                 i === active
                   ? "border-[var(--c-500)] bg-accent shadow-[0_0_0_3px_rgba(34,211,234,0.16)]"
-                  : "border-line bg-card hover:border-[var(--c-300)]",
+                  : "border-line bg-card",
               )}
             >
               <span>
                 <span className="block font-mono text-xs font-medium uppercase tracking-[0.08em] text-primary">{s.days}</span>
                 <span className="mt-0.5 block font-display text-lg font-semibold tracking-tight">{s.title}</span>
               </span>
-              <span className="font-mono text-xs text-faint">0{i + 1}</span>
+              <span className="ctl-num font-mono text-xs text-faint transition-colors duration-200">0{i + 1}</span>
             </button>
           ))}
         </div>
@@ -106,7 +106,7 @@ export function PilotPlan({ steps }: { steps: PilotStep[] }) {
           </p>
           <h3 className="mt-3 text-[1.75rem]">{steps[active].title}</h3>
           <p className="copy mt-3 max-w-md text-[1.0625rem]">{steps[active].text}</p>
-          <div className="mt-6 rounded-xl border border-line bg-well p-4">
+          <div className="card-inset mt-6 p-4">
             <p className="label">You get</p>
             <p className="mt-1.5 font-medium">{d.output}</p>
           </div>

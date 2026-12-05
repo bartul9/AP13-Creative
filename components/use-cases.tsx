@@ -34,7 +34,7 @@ function Detail({ item, approver }: { item: UseCase; approver?: string }) {
           </ul>
         </div>
       </div>
-      <div className="mt-6 rounded-xl border border-line bg-well p-4 sm:p-5">
+      <div className="card-inset mt-6 p-4 sm:p-5">
         <p className="label">What changes</p>
         <p className="mt-2 text-[1.0625rem] font-medium leading-relaxed">{item.outcome}</p>
       </div>
@@ -78,16 +78,16 @@ export function UseCases({ items, approvers = {} }: { items: UseCase[]; approver
                 aria-controls="use-case-panel"
                 onClick={() => setActive(i)}
                 className={cn(
-                  "flex w-full items-center gap-4 px-5 py-4 text-left transition-[background,box-shadow] duration-200 lg:rounded-xl lg:px-4 lg:py-3.5",
+                  "ctl-row flex w-full items-center gap-4 px-5 py-4 text-left transition-[background,box-shadow] duration-200 lg:rounded-xl lg:px-4 lg:py-3.5",
                   on ? "lg:bg-card lg:shadow-e2" : "lg:hover:bg-card/70",
                 )}
               >
-                <span className={cn("font-mono text-xs tabular-nums", on ? "text-primary" : "text-faint")}>0{i + 1}</span>
+                <span className={cn("ctl-num font-mono text-xs tabular-nums transition-colors duration-200", on ? "text-primary" : "text-faint")}>0{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="label block !text-[0.6875rem]">{u.area}</span>
                   <span className="mt-1 block font-display text-[1.0625rem] font-semibold leading-snug tracking-tight">{u.title}</span>
                 </span>
-                <ChevronDown className={cn("size-4 flex-shrink-0 text-faint transition-transform duration-200 lg:-rotate-90", on && "rotate-180 text-primary lg:-rotate-90")} />
+                <ChevronDown className={cn("ctl-chevron-x size-4 flex-shrink-0 text-faint transition-transform duration-200 lg:-rotate-90", on && "rotate-180 text-primary lg:-rotate-90")} />
               </button>
               {on && (
                 <div className="px-5 pb-6 pt-1 lg:hidden">
@@ -99,7 +99,7 @@ export function UseCases({ items, approvers = {} }: { items: UseCase[]; approver
         })}
       </div>
 
-      <div id="use-case-panel" className="hidden p-8 lg:block xl:p-10">
+      <div id="use-case-panel" className="hidden p-8 lg:block lg:min-h-[30rem] xl:p-10">
         <p className="kicker">{item.area}</p>
         <h3 className="mb-7 mt-4 text-[1.75rem]">{item.title}</h3>
         <Detail key={item.title} item={item} approver={approvers[item.title]} />
