@@ -289,7 +289,7 @@ export const caseFile = {
     ["Client", "Austrian real-estate platform (under NDA)"],
     ["Role", "Front-end lead, AI features"],
     ["Status", "In progress"],
-    ["Stack", "Next.js · TypeScript · AI SDK · agents"],
+    ["Stack", "Next.js, TypeScript, AI SDK, agents"],
   ] as [string, string][],
   summary:
     "Buyers describe the home they want in their own words. One agent searches the listings, a second qualifies the lead, and a human agent gets a summary and owns the client from there.",

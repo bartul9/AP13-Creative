@@ -47,10 +47,10 @@ export function Footer() {
         {groups.map((g) => (
           <nav key={g.title} aria-label={g.title} className="md:col-span-3">
             <h2 className="text-[0.9375rem] font-semibold">{g.title}</h2>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 space-y-1">
               {g.links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
+                  <Link href={l.href} className="inline-block py-1 text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground">
                     {l.label}
                   </Link>
                 </li>
@@ -59,11 +59,13 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="shell flex flex-col justify-between gap-2 border-t border-rule py-6 text-sm text-muted-foreground sm:flex-row">
+      <div className="shell">
+        <div className="flex flex-col justify-between gap-2 border-t border-rule py-6 text-sm text-muted-foreground sm:flex-row">
         <p>© {new Date().getFullYear()} AP13</p>
         <a href="https://www.linkedin.com/company/ap13-dev" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
           LinkedIn
         </a>
+        </div>
       </div>
     </footer>
   );

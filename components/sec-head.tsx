@@ -8,7 +8,7 @@ export function SecHead({ title, intro, className, id }: { title: ReactNode; int
       <h2 id={id} className="t-h2">
         {title}
       </h2>
-      {intro && <p className="t-body max-w-md lg:justify-self-end">{intro}</p>}
+      {intro && <p className="t-body max-w-md">{intro}</p>}
     </div>
   );
 }

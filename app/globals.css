@@ -202,8 +202,7 @@
     color: var(--muted-foreground);
   }
   .t-data {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -411,6 +410,50 @@
   .range:focus-visible::-webkit-slider-thumb {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  /* the home page backbone: one continuous route down the left gutter, a station per section */
+  .route > section > .shell > .stop {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .route > section {
+      --gutter: calc(max(0px, (100% - 1200px) / 2) + 2rem + 1.5rem);
+      position: relative;
+    }
+    .route > section::before {
+      content: "";
+      position: absolute;
+      left: var(--gutter);
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: var(--line);
+    }
+    .route > section:last-child::before {
+      bottom: auto;
+      height: calc(7rem + 0.4rem + 0.875rem);
+      background: var(--human);
+    }
+    .route > section > .shell {
+      position: relative;
+      padding-left: 6rem;
+    }
+    .route > section > .shell > .stop {
+      display: block;
+      position: absolute;
+      left: calc(3.5rem + 3px - 0.875rem);
+      top: 0.4rem;
+      z-index: 1;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 999px;
+      border: 6px solid var(--line);
+      background: var(--background);
+    }
+    .route > section > .shell > .stop-human {
+      border-color: var(--human);
+    }
   }
 
   /* hero route: the one orchestrated motion moment */

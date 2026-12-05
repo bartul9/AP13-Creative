@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { CtaSection } from "@/components/cta-section";
+import { workingRules } from "@/lib/ai-content";
 
 export const metadata: Metadata = {
   title: "About",
@@ -29,7 +30,7 @@ export default function AboutPage() {
         <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-12">
           <figure className="lg:col-span-4">
             <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded bg-[var(--ink)]">
-              <Image src="/luka-portrait.png" alt="Luka Bartulović" fill className="object-cover" sizes="(min-width: 1024px) 22rem, 24rem" priority />
+              <Image src="/luka-portrait.png" alt="Luka Bartulović" fill className="object-cover grayscale contrast-[1.08]" sizes="(min-width: 1024px) 22rem, 24rem" priority />
             </div>
             <figcaption className="t-small mt-3">Luka Bartulović, Split, Croatia</figcaption>
           </figure>
@@ -84,6 +85,14 @@ export default function AboutPage() {
               repository and your accounts, documented, and handed over to your team at the end.
             </p>
           </div>
+          <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+            {workingRules.map((r) => (
+              <div key={r.title} className="border-t border-rule pt-4">
+                <dt className="font-semibold">{r.title}</dt>
+                <dd className="t-body mt-1">{r.text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

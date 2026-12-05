@@ -13,7 +13,7 @@ import { Footer } from "@/components/footer";
 export const metadata: Metadata = {
   metadataBase: new URL("https://ap13.dev"),
   title: {
-    default: "AP13 — AI Integrations & Automation Studio",
+    default: "AP13: AI Integrations & Automation Studio",
     template: "%s | AP13",
   },
   description:
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://ap13.dev/",
-    title: "AP13 — AI Integrations & Automation Studio",
+    title: "AP13: AI Integrations & Automation Studio",
     description:
       "AI integrations, agents and automation that work inside your business. Built and shipped by AP13.",
     siteName: "AP13",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AP13 — AI Integrations & Automation Studio",
+    title: "AP13: AI Integrations & Automation Studio",
     description:
       "AI integrations, agents and automation that work inside your business.",
     images: ["https://ap13.dev/ap13-cyber-wide.png"],

@@ -10,7 +10,7 @@ import { CaseFile } from "@/components/case-file";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
 import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
-import { aiServices, approvers, homeFaqs as faqs, pilotSteps, safetyPoints, useCases, workingRules } from "@/lib/ai-content";
+import { aiServices, approvers, homeFaqs as faqs, pilotSteps, safetyPoints, useCases } from "@/lib/ai-content";
 
 const bookingProps = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
@@ -45,12 +45,6 @@ const fares = [
   },
 ];
 
-const ownership = [
-  { title: "Your repository", text: "Everything lives in your GitHub from the first commit, documented for any future developer." },
-  { title: "Your prompts and test sets", text: "The parts that make your AI good are handed over, versioned and explained." },
-  { title: "Your accounts", text: "Keys and infrastructure sit in your accounts, so costs are visible and you can switch provider without a rewrite." },
-];
-
 export default function HomePage() {
   return (
     <>
@@ -83,9 +77,11 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="route">
       {/* ============================ SERVICES ============================ */}
       <section id="services" className="section">
         <div className="shell">
+          <span className="stop" aria-hidden="true" />
           <SecHead title="What I build" intro="Six kinds of systems. Each one plugs into the tools you already run." />
           <div className="grid border-b border-rule md:grid-cols-2 md:gap-x-12">
             {aiServices.map((s) => (
@@ -105,6 +101,7 @@ export default function HomePage() {
       {/* ============================ PILOT ============================ */}
       <section id="pilot" className="section border-t border-rule bg-surface">
         <div className="shell">
+          <span className="stop" aria-hidden="true" />
           <SecHead
             title="Start with two weeks, not a six-month project."
             intro="One workflow, your real data, a working prototype and a number that says how well it performs. If it isn't good enough, you stop there and keep everything."
@@ -115,9 +112,13 @@ export default function HomePage() {
             <div aria-hidden="true" className="relative mb-6 hidden h-6 md:block">
               <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-line" />
               <span className="absolute right-0 top-1/2 h-2 w-[4%] -translate-y-1/2 rounded-full bg-human" />
-              {pilotStops.map((p, i) => (
-                <span key={i} className="station absolute top-0 size-6 border-[5px]" style={{ left: `calc(${p.at * 100}% - ${p.at === 0 ? 0 : 12}px)` }} />
-              ))}
+              <span className="absolute inset-0 grid grid-cols-[3fr_7fr_4fr] gap-x-10">
+                {pilotStops.map((_, i) => (
+                  <span key={i} className="relative">
+                    <span className="station absolute left-0 top-0 size-6 border-[5px]" />
+                  </span>
+                ))}
+              </span>
               <span className="station station-human absolute right-0 top-0 size-6 border-[5px]" />
             </div>
             <ol className="grid gap-x-10 gap-y-8 md:grid-cols-[3fr_7fr_4fr]">
@@ -142,8 +143,25 @@ export default function HomePage() {
           </div>
 
           {/* fares */}
-          <div className="mt-16 overflow-x-auto">
-            <table className="w-full min-w-[44rem] border-collapse text-left">
+          <div className="mt-16 md:hidden">
+            {fares.map((f, i) => (
+              <div key={f.name} className="border-t-2 border-foreground py-5">
+                {i === 0 && <span className="tag mb-2">Start here</span>}
+                <h3 className="t-h3">{f.name}</h3>
+                <p className="mt-1 font-semibold">{f.price}</p>
+                <p className="t-small">
+                  {f.time}. {f.note}.
+                </p>
+                <ul className="ticks mt-3 space-y-1.5 text-[0.9375rem]">
+                  {f.features.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-16 hidden md:block">
+            <table className="w-full border-collapse text-left">
               <caption className="sr-only">Ways to work together</caption>
               <thead>
                 <tr className="border-b-2 border-foreground">
@@ -206,6 +224,7 @@ export default function HomePage() {
       {/* ============================ USE CASES ============================ */}
       <section id="use-cases" className="section border-t border-rule">
         <div className="shell">
+          <span className="stop" aria-hidden="true" />
           <SecHead title="Where AI pays for itself first" intro="Pick one to see the problem, what I build, what changes, and who signs off." />
           <UseCases items={useCases} approvers={approvers} />
         </div>
@@ -214,6 +233,7 @@ export default function HomePage() {
       {/* ============================ CASE FILE ============================ */}
       <section id="work" className="band-ink">
         <div className="shell py-20 md:py-28">
+          <span className="stop lg:top-[7.4rem]" aria-hidden="true" />
           <CaseFile compact />
         </div>
       </section>
@@ -221,6 +241,7 @@ export default function HomePage() {
       {/* ============================ SAFETY ============================ */}
       <section id="safety" className="section">
         <div className="shell">
+          <span className="stop" aria-hidden="true" />
           <SecHead title="Built so nothing is a black box" intro="You know which model answers, which data it sees, and what it is allowed to do." />
           <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {safetyPoints.map((p) => (
@@ -230,15 +251,23 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          <p className="mt-14 max-w-3xl border-t border-rule pt-6 text-[1.0625rem]">
+            <span className="font-semibold">And everything I build belongs to you:</span>{" "}
+            <span className="text-muted-foreground">
+              the code lives in your repository from the first commit, the prompts and test sets are handed over, and the
+              keys sit in your own accounts. No platform to rent, no per-seat licence.
+            </span>
+          </p>
         </div>
       </section>
 
       {/* ============================ FOUNDER ============================ */}
       <section id="about" className="section border-t border-rule bg-surface">
         <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-12">
+          <span className="stop" aria-hidden="true" />
           <figure className="lg:col-span-4">
             <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded bg-[var(--ink)]">
-              <Image src="/luka-portrait.png" alt="Luka Bartulović" fill className="object-cover" sizes="(min-width: 1024px) 22rem, 24rem" />
+              <Image src="/luka-portrait.png" alt="Luka Bartulović" fill className="object-cover grayscale contrast-[1.08]" sizes="(min-width: 1024px) 22rem, 24rem" />
             </div>
             <figcaption className="t-small mt-3">Luka Bartulović, founder of AP13</figcaption>
           </figure>
@@ -251,14 +280,6 @@ export default function HomePage() {
               clients across Europe and the US. Today the focus is AI: agents that automate real workflows, assistants
               that answer from company data, and AI features inside products people use every day.
             </p>
-            <dl className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-              {workingRules.map((r) => (
-                <div key={r.title} className="border-t border-rule pt-4">
-                  <dt className="font-semibold">{r.title}</dt>
-                  <dd className="t-body mt-1">{r.text}</dd>
-                </div>
-              ))}
-            </dl>
             <Link href="/about" className="link mt-8 inline-block">
               More about me and AP13
             </Link>
@@ -266,24 +287,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ============================ OWNERSHIP ============================ */}
-      <section className="section border-t border-rule">
-        <div className="shell">
-          <SecHead title="Everything I build belongs to you" intro="No platform to rent, no per-seat licence. Software you own and understand." />
-          <div className="grid gap-x-12 gap-y-8 md:grid-cols-3">
-            {ownership.map((o) => (
-              <div key={o.title} className="border-t border-rule pt-5">
-                <h3 className="t-h3">{o.title}</h3>
-                <p className="t-body mt-3">{o.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ============================ CALCULATOR ============================ */}
       <section id="estimate" className="section border-t border-rule bg-surface">
         <div className="shell">
+          <span className="stop" aria-hidden="true" />
           <SecHead title="What is the manual version costing you?" intro="Move the sliders to match one repetitive task in your team." />
           <CostCalculator />
         </div>
@@ -292,6 +299,7 @@ export default function HomePage() {
       {/* ============================ FAQ ============================ */}
       <section id="faq" className="section border-t border-rule">
         <div className="shell grid gap-x-16 gap-y-6 lg:grid-cols-12">
+          <span className="stop" aria-hidden="true" />
           <div className="lg:col-span-4">
             <h2 className="t-h2">Questions I hear every week</h2>
             <p className="t-body mt-4">Something else? Ask it on the call.</p>
@@ -312,6 +320,7 @@ export default function HomePage() {
       {/* ============================ CONTACT ============================ */}
       <section id="contact" className="section border-t border-rule bg-surface">
         <div className="shell grid gap-x-16 gap-y-10 lg:grid-cols-12">
+          <span className="stop stop-human" aria-hidden="true" />
           <div className="lg:col-span-5">
             <h2 className="t-h2">Find out where AI saves you the most time.</h2>
             <p className="t-body mt-5 max-w-md text-[1.0625rem]">
@@ -330,6 +339,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </div>
     </>
   );
 }

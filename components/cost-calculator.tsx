@@ -71,7 +71,7 @@ export function CostCalculator() {
       </div>
       <div className="flex flex-col lg:col-span-6">
         <p className="t-small">Spent on this task per year</p>
-        <p className="mt-2 font-display text-[clamp(3rem,7vw,5.25rem)] font-bold leading-none tracking-[-0.02em] tabular-nums [font-stretch:112%]" aria-live="polite">
+        <p className="mt-2 font-display text-[clamp(2.25rem,4vw,3rem)] font-bold leading-none tracking-[-0.02em] tabular-nums [font-stretch:112%]" aria-live="polite">
           {eur.format(yearly)}
         </p>
         <p className="t-body mt-5 max-w-md">
