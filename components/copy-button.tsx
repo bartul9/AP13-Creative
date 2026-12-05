@@ -19,7 +19,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
           /* clipboard unavailable */
         }
       }}
-      className="inline-flex size-8 items-center justify-center rounded-full border border-border text-foreground/60 transition-colors hover:border-primary/60 hover:text-primary"
+      className="inline-flex size-8 items-center justify-center rounded-full border border-border text-foreground/72 transition-colors hover:border-primary/60 hover:text-primary"
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
     </button>

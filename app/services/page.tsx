@@ -98,7 +98,7 @@ export default function ServicesPage() {
                       {service.summary}
                     </p>
                     <div className="mt-6 rounded-lg border border-border/70 bg-background/40 p-4">
-                      <p className="label-caps mb-1.5 text-foreground/45">
+                      <p className="label-caps mb-1.5 text-foreground/60">
                         In plain terms
                       </p>
                       <p className="text-sm leading-relaxed text-foreground/75">
@@ -113,7 +113,7 @@ export default function ServicesPage() {
                       {service.deliverables.map((detail) => (
                         <li
                           key={detail}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/70"
+                          className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/80"
                         >
                           <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary/70" />
                           {detail}
@@ -158,7 +158,7 @@ export default function ServicesPage() {
                     <h3 className="text-lg font-semibold text-foreground">
                       {service.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+                    <p className="mt-3 text-sm leading-relaxed text-foreground/72">
                       {service.description}
                     </p>
                   </Spotlight>

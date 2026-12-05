@@ -75,7 +75,7 @@ export function JourneyTimeline() {
                   <h3 className="mt-2 text-xl font-semibold text-foreground md:text-2xl">
                     {milestone.title}
                   </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground/60 md:text-base">
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground/72 md:text-base">
                     {milestone.description}
                   </p>
                 </div>

@@ -91,7 +91,7 @@ export function Navigation() {
                       "relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-300",
                       active
                         ? "text-primary"
-                        : "text-foreground/70 hover:text-foreground",
+                        : "text-foreground/80 hover:text-foreground",
                     )}
                   >
                     {active && (

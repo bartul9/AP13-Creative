@@ -77,7 +77,7 @@ export default function ContactPage() {
               <h2 className="text-3xl font-semibold text-foreground">
                 Send a message.
               </h2>
-              <p className="mt-3 text-sm text-foreground/55">
+              <p className="mt-3 text-sm text-foreground/68">
                 The form opens your email client with the message prepared.
               </p>
 
@@ -152,7 +152,7 @@ export default function ContactPage() {
                     <div className="mt-1.5 text-base font-semibold text-foreground">
                       {item.value}
                     </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/55">
+                    <p className="mt-1.5 text-sm leading-relaxed text-foreground/68">
                       {item.note}
                     </p>
                   </div>

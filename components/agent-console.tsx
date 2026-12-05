@@ -77,10 +77,10 @@ export function AgentConsole({ className }: { className?: string }) {
             <Bot className="h-4 w-4" />
           </span>
           <span className="font-mono text-xs text-foreground/80">
-            ap13-agent<span className="text-foreground/40">/run-{1042 + run}</span>
+            ap13-agent<span className="text-foreground/55">/run-{1042 + run}</span>
           </span>
         </div>
-        <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/50">
+        <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/62">
           <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
@@ -92,7 +92,7 @@ export function AgentConsole({ className }: { className?: string }) {
       <div className="space-y-3 p-5 font-mono text-[12.5px] leading-relaxed">
         <div className="rounded-lg border border-border/70 bg-background/50 px-3.5 py-2.5 text-foreground/80">
           <span className="text-violet">trigger</span>{" "}
-          <span className="text-foreground/40">→</span> {current.trigger}
+          <span className="text-foreground/55">→</span> {current.trigger}
         </div>
 
         <ul className="space-y-2">
@@ -111,7 +111,7 @@ export function AgentConsole({ className }: { className?: string }) {
                     "mt-0.5 flex size-4 flex-shrink-0 items-center justify-center rounded-full border",
                     state === "done"
                       ? "border-primary/60 bg-primary/15 text-primary"
-                      : "border-border text-foreground/50",
+                      : "border-border text-foreground/62",
                   )}
                 >
                   {state === "done" ? (
@@ -122,8 +122,8 @@ export function AgentConsole({ className }: { className?: string }) {
                 </span>
                 <span>
                   <span className="text-cyan">{s.tool}</span>
-                  <span className="text-foreground/40">()</span>{" "}
-                  <span className="text-foreground/65">{s.text}</span>
+                  <span className="text-foreground/55">()</span>{" "}
+                  <span className="text-foreground/75">{s.text}</span>
                 </span>
               </li>
             );
@@ -140,7 +140,7 @@ export function AgentConsole({ className }: { className?: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 border-t border-border/70 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/45">
+      <div className="grid grid-cols-3 border-t border-border/70 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/60">
         <span className="border-r border-border/70 py-2.5">Tools</span>
         <span className="border-r border-border/70 py-2.5">Guardrails</span>
         <span className="py-2.5">Human-in-loop</span>

@@ -33,7 +33,7 @@ export function CtaSection({
             {title}
           </h2>
           {description && (
-            <p className="mx-auto mt-6 max-w-xl text-lg text-foreground/65">
+            <p className="mx-auto mt-6 max-w-xl text-lg text-foreground/75">
               {description}
             </p>
           )}

@@ -44,7 +44,7 @@ export function PinnedSteps({ steps }: { steps: Step[] }) {
                 >
                   <div className="flex items-center gap-3">
                     <span className="pinned-dot" aria-hidden="true">{i + 1}</span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/45">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/60">
                       {s.time}
                     </span>
                   </div>
@@ -53,7 +53,7 @@ export function PinnedSteps({ steps }: { steps: Step[] }) {
                   </h3>
                   <div className="pinned-body">
                     <div className="overflow-hidden">
-                      <p className="mt-3 max-w-md text-base leading-relaxed text-foreground/65">
+                      <p className="mt-3 max-w-md text-base leading-relaxed text-foreground/75">
                         {s.text}
                       </p>
                       <p className="mt-4 text-sm">
@@ -78,7 +78,7 @@ export function PinnedSteps({ steps }: { steps: Step[] }) {
                   aria-hidden={i !== active}
                 >
                   <div className="flex items-center justify-between border-b border-border/70 px-6 py-4">
-                    <span className="font-mono text-xs text-foreground/70">
+                    <span className="font-mono text-xs text-foreground/80">
                       step-{i + 1}/{s.step.toLowerCase()}
                     </span>
                     <span className="label-caps">{s.time}</span>

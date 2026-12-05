@@ -12,7 +12,7 @@ type Chip = {
 const kw = "text-violet";
 const str = "text-primary";
 const fn = "text-cyan";
-const mut = "text-foreground/45";
+const mut = "text-foreground/60";
 
 const chips: Chip[] = [
   {
@@ -47,7 +47,7 @@ const chips: Chip[] = [
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
         </span>
-        <span className="text-foreground/70">build</span>{" "}
+        <span className="text-foreground/80">build</span>{" "}
         <span className={fn}>passing</span>
       </span>
     ),

@@ -29,7 +29,7 @@ export function UseCases({ items }: { items: UseCase[] }) {
               onClick={() => setOpen(isOpen ? null : i)}
               className="group grid w-full grid-cols-[3rem_1fr_auto] items-center gap-4 py-6 text-left md:grid-cols-[4rem_12rem_1fr_auto] md:py-7"
             >
-              <span className="font-mono text-sm text-foreground/35">
+              <span className="font-mono text-sm text-foreground/50">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className="label-caps hidden md:block">{item.area}</span>
@@ -46,7 +46,7 @@ export function UseCases({ items }: { items: UseCase[] }) {
                   "flex size-9 items-center justify-center rounded-full border transition-all duration-300",
                   isOpen
                     ? "rotate-45 border-primary/60 bg-primary/10 text-primary"
-                    : "border-border text-foreground/60",
+                    : "border-border text-foreground/72",
                 )}
               >
                 <Plus className="h-4 w-4" />
@@ -62,14 +62,14 @@ export function UseCases({ items }: { items: UseCase[] }) {
               <div className="overflow-hidden">
                 <div className="grid gap-6 pb-8 md:grid-cols-3 md:pl-[18rem]">
                   <div>
-                    <p className="label-caps mb-2 text-foreground/50">The problem</p>
-                    <p className="text-sm leading-relaxed text-foreground/70">
+                    <p className="label-caps mb-2 text-foreground/62">The problem</p>
+                    <p className="text-sm leading-relaxed text-foreground/80">
                       {item.problem}
                     </p>
                   </div>
                   <div>
-                    <p className="label-caps mb-2 text-foreground/50">What we build</p>
-                    <ul className="space-y-1.5 text-sm text-foreground/70">
+                    <p className="label-caps mb-2 text-foreground/62">What we build</p>
+                    <ul className="space-y-1.5 text-sm text-foreground/80">
                       {item.build.map((b) => (
                         <li key={b} className="flex gap-2">
                           <span className="text-primary">›</span>
@@ -79,8 +79,8 @@ export function UseCases({ items }: { items: UseCase[] }) {
                     </ul>
                   </div>
                   <div>
-                    <p className="label-caps mb-2 text-foreground/50">The outcome</p>
-                    <p className="text-sm leading-relaxed text-foreground/70">
+                    <p className="label-caps mb-2 text-foreground/62">The outcome</p>
+                    <p className="text-sm leading-relaxed text-foreground/80">
                       {item.outcome}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-1.5">

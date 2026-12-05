@@ -77,8 +77,8 @@ export function HeroScene() {
           <HeroCanvas />
         </div>
       </div>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-background/20 to-background" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/90 via-background/40 to-transparent" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/20 via-transparent to-background" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/70 via-background/25 to-transparent" aria-hidden="true" />
 
       <div className="layer depth-1 pointer-events-none absolute inset-0" data-depth="1" aria-hidden="true">
         <div className="absolute right-[6%] top-[18%] h-[30rem] w-[30rem] rounded-full bg-primary/15 blur-[110px]" />
@@ -101,7 +101,7 @@ export function HeroScene() {
               ]}
             />
             <p
-              className="anim-rise mt-7 max-w-xl text-lg leading-relaxed text-foreground/70"
+              className="anim-rise mt-7 max-w-xl text-lg leading-relaxed text-foreground/80"
               style={{ animationDelay: "420ms" }}
             >
               AP13 connects large language models to your tools, data and
@@ -156,11 +156,11 @@ export function HeroScene() {
           style={{ animationDelay: "700ms" }}
         >
           {stats.map((s) => (
-            <div key={s.label} className="bg-background/80 p-5 backdrop-blur md:p-6">
+            <div key={s.label} className="bg-card/70 p-5 backdrop-blur md:p-6">
               <div className="font-display text-3xl font-semibold tracking-tight text-gradient md:text-4xl">
                 {s.value}
               </div>
-              <div className="mt-2 text-xs leading-snug text-foreground/55 md:text-sm">
+              <div className="mt-2 text-xs leading-snug text-foreground/68 md:text-sm">
                 {s.label}
               </div>
             </div>

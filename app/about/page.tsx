@@ -108,7 +108,7 @@ export default function AboutPage() {
                     </p>
                     <p className="label-caps mt-0.5">Founder · Developer</p>
                   </div>
-                  <span className="flex items-center gap-2 whitespace-nowrap text-xs text-foreground/60">
+                  <span className="flex items-center gap-2 whitespace-nowrap text-xs text-foreground/72">
                     <span className="relative flex h-2 w-2">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
@@ -127,7 +127,7 @@ export default function AboutPage() {
               The developer behind{" "}
               <span className="text-gradient">AP13.</span>
             </h2>
-            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-foreground/60">
+            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-foreground/72">
               <span className="font-mono text-primary">Luka Bartulović</span>
               <span className="hidden h-3 w-px bg-border sm:block" />
               <span>Senior Full-Stack Developer</span>
@@ -138,7 +138,7 @@ export default function AboutPage() {
               </span>
             </p>
 
-            <div className="mt-7 space-y-5 text-lg leading-relaxed text-foreground/70">
+            <div className="mt-7 space-y-5 text-lg leading-relaxed text-foreground/80">
               <p>
                 Luka is a senior full-stack developer with 6 years of experience
                 designing and delivering scalable, high-performance web
@@ -170,7 +170,7 @@ export default function AboutPage() {
               </span>
               <div>
                 <p className="label-caps mb-1.5">Currently</p>
-                <p className="text-sm leading-relaxed text-foreground/70">
+                <p className="text-sm leading-relaxed text-foreground/80">
                   Architecting and leading front-end for an Austrian real-estate
                   platform in Next.js &amp; TypeScript, with custom AI agents
                   for property search and lead qualification.
@@ -210,7 +210,7 @@ export default function AboutPage() {
           </Reveal>
 
           <Reveal delay={120}>
-            <div className="panel space-y-6 p-7 text-lg leading-relaxed text-foreground/70 md:p-9">
+            <div className="panel space-y-6 p-7 text-lg leading-relaxed text-foreground/80 md:p-9">
               <p>
                 We work remotely from Croatia, helping founders, operators, and
                 growing teams turn product ideas into working software. Our
@@ -266,7 +266,7 @@ export default function AboutPage() {
                     <h3 className="text-lg font-semibold text-foreground">
                       {principle.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/60">
+                    <p className="mt-3 text-sm leading-relaxed text-foreground/72">
                       {principle.description}
                     </p>
                   </Spotlight>

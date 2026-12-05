@@ -24,7 +24,7 @@ export function TechMarquee() {
         {row.map((tool, i) => (
           <span
             key={`${tool}-${i}`}
-            className="glass inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 font-mono text-sm text-foreground/70 transition-colors hover:text-foreground"
+            className="glass inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 font-mono text-sm text-foreground/80 transition-colors hover:text-foreground"
           >
             <span className="text-primary/70">&lt;/&gt;</span>
             {tool}

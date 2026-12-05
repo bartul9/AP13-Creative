@@ -57,7 +57,7 @@ export function StatsShowcase() {
           <div className="mt-5 text-sm font-semibold text-foreground">
             {stat.label}
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-foreground/55">
+          <p className="mt-2 text-sm leading-relaxed text-foreground/68">
             {stat.description}
           </p>
         </Reveal>

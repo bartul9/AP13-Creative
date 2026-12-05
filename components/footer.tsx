@@ -43,7 +43,7 @@ export function Footer() {
                 AP13
               </span>
             </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-foreground/60">
+            <p className="max-w-xs text-sm leading-relaxed text-foreground/72">
               An AI integration and automation studio. We connect AI to your
               tools, data and workflows, and ship it to production.
             </p>
@@ -66,7 +66,7 @@ export function Footer() {
                   <li key={`${group.title}-${item.label}`}>
                     <Link
                       href={item.href}
-                      className="link-underline text-sm text-foreground/65 transition-colors hover:text-foreground"
+                      className="link-underline text-sm text-foreground/75 transition-colors hover:text-foreground"
                     >
                       {item.label}
                     </Link>
@@ -79,7 +79,7 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="label-caps">Get in touch</h3>
             <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2.5 text-foreground/65">
+              <li className="flex items-start gap-2.5 text-foreground/75">
                 <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
                 <span>Split, Croatia — working worldwide</span>
               </li>
@@ -87,7 +87,7 @@ export function Footer() {
                 <Mail className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
                 <a
                   href="mailto:projects@ap13.dev"
-                  className="link-underline break-all text-foreground/65 transition-colors hover:text-foreground"
+                  className="link-underline break-all text-foreground/75 transition-colors hover:text-foreground"
                 >
                   projects@ap13.dev
                 </a>
@@ -114,10 +114,10 @@ export function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-8 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-foreground/45">
+          <p className="text-xs text-foreground/60">
             © {new Date().getFullYear()} AP13. All rights reserved.
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/40">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/55">
             Designed &amp; built in Croatia
           </p>
         </div>

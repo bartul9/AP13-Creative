@@ -215,7 +215,7 @@ export default function HomePage() {
                     <h3 className="text-3xl font-semibold text-foreground">
                       {p.title}
                     </h3>
-                    <p className="mt-3 text-foreground/65">{p.lead}</p>
+                    <p className="mt-3 text-foreground/75">{p.lead}</p>
                     <ul className="mt-7 space-y-3">
                       {p.points.map((pt) => (
                         <li
@@ -227,7 +227,7 @@ export default function HomePage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-8 border-t border-border/70 pt-5 font-mono text-xs text-foreground/45">
+                    <p className="mt-8 border-t border-border/70 pt-5 font-mono text-xs text-foreground/60">
                       {p.examples}
                     </p>
                   </Spotlight>
@@ -288,7 +288,7 @@ export default function HomePage() {
                       <span className="flex size-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary">
                         <Icon className="h-5 w-5" />
                       </span>
-                      <span className="font-mono text-sm text-foreground/35">
+                      <span className="font-mono text-sm text-foreground/50">
                         {String(i + 1).padStart(2, "0")} / {String(aiServices.length).padStart(2, "0")}
                       </span>
                     </div>
@@ -296,7 +296,7 @@ export default function HomePage() {
                     <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-primary/80">
                       {s.stack}
                     </p>
-                    <p className="mt-4 max-w-lg text-base leading-relaxed text-foreground/65">
+                    <p className="mt-4 max-w-lg text-base leading-relaxed text-foreground/75">
                       {s.summary}
                     </p>
                     <Link
@@ -309,12 +309,12 @@ export default function HomePage() {
                   </div>
                   <div className="relative space-y-4 md:border-l md:border-border/70 md:pl-8">
                     <div className="rounded-lg border border-border/70 bg-background/40 p-4">
-                      <p className="label-caps mb-1.5 text-foreground/45">In plain terms</p>
+                      <p className="label-caps mb-1.5 text-foreground/60">In plain terms</p>
                       <p className="text-sm leading-relaxed text-foreground/75">{s.plain}</p>
                     </div>
                     <ul className="space-y-2.5">
                       {s.deliverables.map((d) => (
-                        <li key={d} className="flex items-start gap-2.5 text-sm text-foreground/70">
+                        <li key={d} className="flex items-start gap-2.5 text-sm text-foreground/80">
                           <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
                           {d}
                         </li>
@@ -412,7 +412,7 @@ export default function HomePage() {
               gap is{" "}
               <span className="text-gradient">exactly where we work.</span>&rdquo;
             </blockquote>
-            <div className="mt-8 space-y-4 text-base leading-relaxed text-foreground/65">
+            <div className="mt-8 space-y-4 text-base leading-relaxed text-foreground/75">
               <p>
                 AP13 is led by Luka Bartulović, a senior full-stack engineer with
                 6+ years of shipping production web and mobile software for
@@ -451,7 +451,7 @@ export default function HomePage() {
                 <div className="h-full border-l border-primary/40 pl-5">
                   <p className="label-caps mb-3">{w.label}</p>
                   <h3 className="text-lg font-semibold text-foreground">{w.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground/60">
+                  <p className="mt-2 text-sm leading-relaxed text-foreground/72">
                     {w.text}
                   </p>
                 </div>
@@ -492,13 +492,13 @@ export default function HomePage() {
                 <div className="grid gap-3 py-7 md:grid-cols-[12rem_1fr_1fr] md:gap-8">
                   <p className="label-caps pt-1">{o.label}</p>
                   <h3 className="text-xl font-semibold text-foreground">{o.title}</h3>
-                  <p className="text-sm leading-relaxed text-foreground/60">{o.text}</p>
+                  <p className="text-sm leading-relaxed text-foreground/72">{o.text}</p>
                 </div>
               </Reveal>
             ))}
           </div>
           <Reveal>
-            <p className="mt-10 max-w-2xl font-display text-xl italic text-foreground/70">
+            <p className="mt-10 max-w-2xl font-display text-xl italic text-foreground/80">
               No black-box platform, no per-seat licence, no hostage situation.
               Just software you own and understand.
             </p>
@@ -542,7 +542,7 @@ export default function HomePage() {
                     <p className="mt-6 font-display text-4xl font-semibold text-gradient">
                       {e.price}
                     </p>
-                    <p className="mt-2 text-sm text-foreground/55">{e.note}</p>
+                    <p className="mt-2 text-sm text-foreground/68">{e.note}</p>
                     <ul className="mt-8 space-y-3">
                       {e.features.map((f) => (
                         <li key={f} className="flex items-start gap-3 text-sm text-foreground/75">
@@ -567,7 +567,7 @@ export default function HomePage() {
               </Reveal>
             ))}
           </div>
-          <p className="mt-6 text-xs text-foreground/45">
+          <p className="mt-6 text-xs text-foreground/60">
             Every project starts with a free 30-minute call and a written,
             fixed-price proposal. Model and hosting costs are billed directly by
             the providers to your accounts.
@@ -597,7 +597,7 @@ export default function HomePage() {
                   <AccordionTrigger className="py-5 font-display text-lg font-medium text-foreground hover:no-underline data-[state=open]:text-primary">
                     {f.q}
                   </AccordionTrigger>
-                  <AccordionContent className="pb-6 text-base leading-relaxed text-foreground/65">
+                  <AccordionContent className="pb-6 text-base leading-relaxed text-foreground/75">
                     {f.a}
                   </AccordionContent>
                 </AccordionItem>
@@ -615,7 +615,7 @@ export default function HomePage() {
             <div className="relative p-8 md:p-12">
               <p className="eyebrow mb-5">Let&apos;s talk</p>
               <SplitText className="text-balance text-4xl text-foreground md:text-5xl" segments={["Find out where AI saves you the most time."]} />
-              <p className="mt-5 max-w-lg text-lg text-foreground/65">
+              <p className="mt-5 max-w-lg text-lg text-foreground/75">
                 Book a free 30-minute call. We&apos;ll look at your workflows
                 together and tell you honestly what&apos;s worth automating, and
                 what isn&apos;t.
@@ -632,7 +632,7 @@ export default function HomePage() {
                 <div className="flex items-center gap-3">
                   <Mail className="h-4 w-4 text-primary" />
                   <div>
-                    <p className="label-caps text-foreground/45">Email</p>
+                    <p className="label-caps text-foreground/60">Email</p>
                     <a
                       href="mailto:projects@ap13.dev"
                       className="mt-1 block text-base font-medium text-foreground hover:text-primary"
@@ -646,7 +646,7 @@ export default function HomePage() {
               <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-background/50 p-5">
                 <MapPin className="h-4 w-4 text-primary" />
                 <div>
-                  <p className="label-caps text-foreground/45">Studio</p>
+                  <p className="label-caps text-foreground/60">Studio</p>
                   <p className="mt-1 text-base font-medium text-foreground">
                     Split, Croatia · working worldwide
                   </p>
@@ -656,7 +656,7 @@ export default function HomePage() {
                 {trustPoints.map((t) => {
                   const Icon = t.icon;
                   return (
-                    <div key={t.title} className="flex items-center gap-2 text-sm text-foreground/65">
+                    <div key={t.title} className="flex items-center gap-2 text-sm text-foreground/75">
                       <Icon className="h-4 w-4 flex-shrink-0 text-primary" />
                       {t.title}
                     </div>

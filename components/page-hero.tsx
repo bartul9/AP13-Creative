@@ -37,7 +37,7 @@ export function PageHero({ eyebrow, title, description, children }: PageHeroProp
           </h1>
           {description && (
             <p
-              className="anim-rise mt-6 max-w-2xl text-lg leading-relaxed text-foreground/65"
+              className="anim-rise mt-6 max-w-2xl text-lg leading-relaxed text-foreground/75"
               style={{ animationDelay: "120ms" }}
             >
               {description}

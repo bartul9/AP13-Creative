@@ -49,13 +49,13 @@ export function LayerStack({
             className="layer-plate panel"
             style={{ ["--i" as string]: i, ["--n" as string]: layers.length }}
           >
-            <span className="font-mono text-xs text-foreground/35">L{i + 1}</span>
+            <span className="font-mono text-xs text-foreground/50">L{i + 1}</span>
             <span className="flex size-10 flex-shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/[0.06] text-primary">
               {l.icon}
             </span>
             <div>
               <h3 className="text-base font-semibold text-foreground">{l.name}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-foreground/60">{l.detail}</p>
+              <p className="mt-1 text-sm leading-relaxed text-foreground/72">{l.detail}</p>
             </div>
           </div>
         ))}
