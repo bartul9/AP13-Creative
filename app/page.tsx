@@ -122,7 +122,7 @@ export default function HomePage() {
                   href={`/services#${s.id}`}
                   className={cn("card card-link group flex flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
-                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0")}>
+                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && i <= 4 && "max-sm:hidden")}>
                     <ServiceVignette id={s.id} />
                   </div>
                   <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-9 lg:py-6")}>
@@ -224,7 +224,7 @@ export default function HomePage() {
             title="Built so nothing is a black box."
             description="You know which model answers, which data it sees, and what it is allowed to do."
           />
-          <Reveal group className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal group className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {safetyPoints.map((p) => {
               const Icon = p.icon;
               return (
@@ -414,7 +414,7 @@ function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
   if (kind === "approval") {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="badge badge-warn">Needs approval</span>
+        <span className="badge badge-warn">Pending</span>
         <ArrowRight className="size-3.5 text-faint" />
         <span className="badge badge-ok">
           <Check className="size-3" strokeWidth={3} /> Approved
@@ -434,7 +434,7 @@ function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
       </div>
     );
   }
-  const chips = kind === "chips-data" ? ["EU region", "No training"] : ["Spend cap", "Rate limit", "Alerts"];
+  const chips = kind === "chips-data" ? ["EU region", "No training"] : ["Spend cap", "Alerts"];
   return (
     <div className="flex flex-wrap gap-1.5">
       {chips.map((c) => (

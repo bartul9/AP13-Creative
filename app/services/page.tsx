@@ -18,16 +18,19 @@ export const metadata: Metadata = {
 const existingSystems = [
   {
     icon: Shield,
+    label: "Security",
     title: "AI security review",
     description: "An audit for prompt injection, data leakage, access control and unsafe tool use.",
   },
   {
     icon: Zap,
+    label: "Performance",
     title: "Cost & speed tuning",
     description: "Caching, model routing and prompt tuning that cut latency and the monthly model bill.",
   },
   {
     icon: Database,
+    label: "Data",
     title: "Data groundwork",
     description: "Clean APIs, databases and pipelines, the part every reliable AI system depends on.",
   },
@@ -60,7 +63,7 @@ export default function ServicesPage() {
             const Icon = serviceIcons[service.id] ?? service.icon;
             return (
               <Reveal key={service.id} id={service.id} as="article" className="card card-hover scroll-mt-28 grid gap-x-10 gap-y-8 p-3 lg:grid-cols-[1.05fr_0.95fr]">
-                <div className="flex flex-col p-4 sm:p-6 lg:p-8">
+                <div className="flex flex-col p-4 sm:p-6 lg:justify-center lg:p-8">
                   <div className="flex items-center gap-4">
                     <span className="icon-tile size-12 rounded-[0.875rem]">
                       <Icon className="size-6" />
@@ -113,10 +116,13 @@ export default function ServicesPage() {
               const Icon = f.icon;
               return (
                 <div key={f.title} className="card card-hover p-6 sm:p-7">
-                  <span className="icon-tile">
-                    <Icon className="size-5" />
-                  </span>
-                  <h3 className="h-card mt-5">{f.title}</h3>
+                  <div className="flex items-center justify-between">
+                    <span className="icon-tile">
+                      <Icon className="size-5" />
+                    </span>
+                    <span className="label">{f.label}</span>
+                  </div>
+                  <h3 className="h-card mt-6">{f.title}</h3>
                   <p className="copy mt-2.5">{f.description}</p>
                 </div>
               );

@@ -100,7 +100,7 @@ export function PilotPlan({ steps }: { steps: PilotStep[] }) {
 
       {/* detail */}
       <div className="grid lg:grid-cols-[1fr_1.05fr]">
-        <div key={active} className="log-line p-6 sm:p-8">
+        <div key={active} className="log-line p-6 sm:p-8 lg:flex lg:flex-col lg:justify-center">
           <p className="label">
             Phase {active + 1} of {steps.length}
           </p>

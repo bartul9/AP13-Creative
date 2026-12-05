@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const facts = [
-  { k: "Based in", v: "Split, Croatia · CET" },
+  { k: "Based in", v: "Split, Croatia (CET)" },
   { k: "Works with", v: "EU & US teams, remote" },
   { k: "Experience", v: "6+ years in production" },
   { k: "Pricing", v: "Fixed price, written scope" },
@@ -77,10 +77,7 @@ export default function AboutPage() {
             </Reveal>
 
             <Reveal className="mt-8">
-              <div className="card card-hover flex items-start gap-4 p-5 sm:p-6">
-                <span className="icon-tile">
-                  <Sparkles className="size-5" />
-                </span>
+              <div className="card card-hover p-5 sm:p-6">
                 <div>
                   <p className="label flex items-center gap-2.5">
                     <span className="status-dot" /> Currently
@@ -97,7 +94,7 @@ export default function AboutPage() {
               </div>
             </Reveal>
 
-            <Reveal group as="dl" className="card mt-8 grid grid-cols-2 gap-px overflow-hidden bg-[var(--line)] md:grid-cols-4">
+            <Reveal group as="dl" className="card mt-8 grid grid-cols-2 gap-px overflow-hidden bg-[var(--n-100)] bg-none md:grid-cols-4">
               {facts.map((f) => (
                 <div key={f.k} className="bg-card p-5">
                   <dt className="label">{f.k}</dt>

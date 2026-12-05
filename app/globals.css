@@ -131,7 +131,7 @@
 .theme-dark {
   --card-hi: rgba(255, 255, 255, 0.07);
   --card-ring: rgba(79, 225, 243, 0.42);
-  --card-spot: rgba(79, 225, 243, 0.1);
+  --card-spot: rgba(79, 225, 243, 0.16);
   --elev-hover: 0 2px 4px rgba(0, 0, 0, 0.4), 0 28px 60px -28px rgba(0, 0, 0, 0.75),
     0 0 44px -18px rgba(34, 211, 234, 0.45);
   --background: #0a141e;
