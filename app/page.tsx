@@ -35,18 +35,21 @@ const ownership = [
     label: "Code",
     title: "Your repository, from the first commit",
     text: "Everything lives in your GitHub, documented and readable by any future developer.",
+    chips: ["Your GitHub", "Documented"],
   },
   {
     icon: Database,
     label: "Data & prompts",
     title: "Prompts, datasets and evaluations are yours",
     text: "The parts that make your AI good are handed over, versioned and explained.",
+    chips: ["Versioned", "Handed over"],
   },
   {
     icon: KeyRound,
     label: "Accounts",
     title: "Your model and cloud accounts",
     text: "API keys and infrastructure sit in your accounts, so costs are transparent. The build is model-agnostic, so you can switch provider without a rewrite.",
+    chips: ["Your keys", "Model-agnostic"],
   },
 ];
 
@@ -322,7 +325,7 @@ export default function HomePage() {
             {ownership.map((o) => {
               const Icon = o.icon;
               return (
-                <div key={o.label} className="card card-hover p-6 sm:p-7">
+                <div key={o.label} className="card card-hover flex flex-col p-6 sm:p-7">
                   <div className="flex items-center justify-between">
                     <span className="icon-tile">
                       <Icon className="size-5" />
@@ -331,6 +334,13 @@ export default function HomePage() {
                   </div>
                   <h3 className="h-card mt-6">{o.title}</h3>
                   <p className="copy mt-3">{o.text}</p>
+                  <div aria-hidden="true" className="mt-auto flex flex-wrap gap-1.5 pt-6">
+                    {o.chips.map((c) => (
+                      <span key={c} className="chip">
+                        {c}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               );
             })}

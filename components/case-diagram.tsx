@@ -80,6 +80,14 @@ export function CaseDiagram() {
         <text x="450" y="226" fill="#a9bdca" fontSize="11" fontFamily="var(--font-mono)">
           handoff
         </text>
+        <g aria-hidden="true" fontFamily="var(--font-mono)" fontSize="11" fill="#a9bdca">
+          <rect x="10" y="236" width="12" height="12" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(160,210,228,0.4)" />
+          <text x="30" y="246">AI step</text>
+          <rect x="10" y="262" width="12" height="12" rx="3" fill="rgba(79,225,243,0.14)" stroke="var(--primary)" strokeWidth="1.5" />
+          <text x="30" y="272">person decides</text>
+          <line x1="10" y1="294" x2="22" y2="294" stroke="var(--primary)" strokeOpacity="0.55" strokeWidth="1.5" />
+          <text x="30" y="298">data path</text>
+        </g>
       </svg>
     </div>
   );
