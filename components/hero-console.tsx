@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUp, Check, FileText, Inbox, LifeBuoy, MousePointerClick, Sparkles, BookOpen, UserRound, type LucideIcon } from "lucide-react";
 import { AgentCore } from "@/components/agent-core";
+import { openAgent } from "@/components/agent-dock";
 import { cn } from "@/lib/utils";
 
 type Task = {
@@ -14,6 +15,8 @@ type Task = {
   result: string;
   /** minutes of manual work it replaces */
   saved: number;
+  /** the real work product, when the live agent did the task */
+  draft?: string;
 };
 
 /** sample work only: what a week of an AP13 agent looks like */
@@ -120,6 +123,8 @@ export function HeroConsole() {
   const [approved, setApproved] = useState<Record<number, boolean>>({});
   const [hold, setHold] = useState<number | null>(null); // a visitor's result waiting for their click
   const [draft, setDraft] = useState("");
+  const [thinking, setThinking] = useState<string | null>(null); // a visitor's task the live agent is working on
+  const [shownDraft, setShownDraft] = useState<Task | null>(null);
   const [wires, setWires] = useState<Wires>({ w: 0, h: 0, inp: [], out: [] });
   const ref = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -168,7 +173,7 @@ export function HeroConsole() {
     let visible = true;
     const run = () => {
       window.clearInterval(id);
-      if (visible && !document.hidden && hold === null) id = window.setInterval(() => setN((v) => v + 1), STEP);
+      if (visible && !document.hidden && hold === null && thinking === null) id = window.setInterval(() => setN((v) => v + 1), STEP);
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -181,17 +186,45 @@ export function HeroConsole() {
       io.disconnect();
       document.removeEventListener("visibilitychange", run);
     };
-  }, [hold]);
+  }, [hold, thinking]);
 
-  // a visitor's task goes straight into the agent
-  const submit = (text: string, e?: FormEvent) => {
-    e?.preventDefault();
-    if (!text.trim() || hold !== null) return;
-    const k = n;
-    setCustom((c) => ({ ...c, [k]: makeTask(text) }));
-    setDraft("");
+  // a visitor's task goes to the live agent; it really does the work and returns its steps,
+  // the result and a draft. If the live agent is offline, the demo carries on with a sample.
+  const place = (k: number, task: Task) => {
+    setCustom((c) => ({ ...c, [k]: task }));
     setN(k + 1);
     setHold(k);
+  };
+  const submit = async (text: string, e?: FormEvent) => {
+    e?.preventDefault();
+    const t = text.trim();
+    if (!t || hold !== null || thinking !== null) return;
+    const k = n;
+    setDraft("");
+    setShownDraft(null);
+    setThinking(t);
+    try {
+      const res = await fetch("/api/agent/task", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ task: t }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const run = (await res.json()) as { source: string; steps: string[]; result: string; draft: string };
+      const base = makeTask(t);
+      place(k, {
+        ...base,
+        src: run.source || "You",
+        from: "your task",
+        work: [run.steps[0] ?? base.work[0], run.steps[1] ?? base.work[1], run.steps[2] ?? base.work[2]],
+        result: run.result || base.result,
+        draft: run.draft || undefined,
+      });
+    } catch {
+      place(k, makeTask(t));
+    } finally {
+      setThinking(null);
+    }
   };
   // if nobody clicks, carry on after a while
   useEffect(() => {
@@ -201,6 +234,8 @@ export function HeroConsole() {
   }, [hold]);
   const approve = (k: number) => {
     setApproved((a) => ({ ...a, [k]: true }));
+    const t = custom[k];
+    if (t?.draft) setShownDraft(t);
     window.setTimeout(() => setHold(null), 1400);
   };
 
@@ -214,7 +249,7 @@ export function HeroConsole() {
   const incoming = [n - 1, n, n + 1, n + 2, n + 3];
   // done: k = n-1 is the newest (waits for approval), older ones are approved
   const done = [n - 1, n - 2, n - 3, n - 4];
-  const mine = hold !== null;
+  const mine = hold !== null || thinking !== null;
 
   return (
     <div ref={ref} aria-label="A sample AI agent handling incoming work; each result waits for a person to approve" role="region" className="hf">
@@ -291,9 +326,24 @@ export function HeroConsole() {
               <AgentCore pulse={n} busy={!still} />
             </span>
           </div>
+          {thinking !== null ? (
+            <div key="thinking" className="hf-trace">
+              <p className="hf-status">
+                <span className="hf-status-dot" /> Live AI · reading your task
+              </p>
+              <ol className="hf-work hf-work-live">
+                <li>
+                  <span className="hf-tick" aria-hidden="true">
+                    <span className="hf-spin" />
+                  </span>
+                  <span className="hf-step">&ldquo;{thinking}&rdquo;</span>
+                </li>
+              </ol>
+            </div>
+          ) : (
           <div key={`t${n}`} className="hf-trace">
             <p className="hf-status">
-              <span className="hf-status-dot" /> {custom[n - 1] ? "Working on your task" : "Working"}
+              <span className="hf-status-dot" /> {custom[n - 1]?.draft ? "Live AI · working on your task" : custom[n - 1] ? "Working on your task" : "Working"}
             </p>
             <ol className="hf-work">
               {current.work.map((w, i) => (
@@ -308,6 +358,7 @@ export function HeroConsole() {
               ))}
             </ol>
           </div>
+          )}
         </div>
 
         {/* ready for you */}
@@ -357,9 +408,15 @@ export function HeroConsole() {
           id="hf-task"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          maxLength={70}
+          maxLength={160}
           autoComplete="off"
-          placeholder={mine ? (approved[hold!] ? "Approved. That's the whole loop." : "Your result is on the right. Approve it.") : "Give the agent a task, e.g. reply to a refund request"}
+          placeholder={
+            thinking !== null
+              ? "The agent is on it…"
+              : hold !== null
+                ? approved[hold] ? "Approved. That's the whole loop." : "Your result is on the right. Approve it."
+                : "Give the agent a real task, e.g. reply to a refund request"
+          }
           disabled={mine}
         />
         <button type="submit" aria-label="Send task" disabled={mine || !draft.trim()} className="hf-ask-send">
@@ -373,6 +430,29 @@ export function HeroConsole() {
           </button>
         ))}
       </div>
+
+      {shownDraft?.draft ? (
+        <div className="hf-draft" role="status">
+          <div className="hf-draft-head">
+            <span className="hf-draft-tag">
+              <Check strokeWidth={3} /> Approved by you
+            </span>
+            <span className="hf-draft-src">
+              {shownDraft.src} · {shownDraft.result}
+            </span>
+            <button type="button" className="hf-draft-x" onClick={() => setShownDraft(null)} aria-label="Close the draft">
+              ×
+            </button>
+          </div>
+          <p className="hf-draft-body">{shownDraft.draft}</p>
+          <div className="hf-draft-foot">
+            <span>Written by real AI just now. Sample details are invented.</span>
+            <button type="button" onClick={() => openAgent(`How would an agent like this work for our team? The task was: ${shownDraft.text}`)} className="hf-draft-cta">
+              <Sparkles className="size-3.5" /> Ask how this works for your team
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <dl className="hf-stats">
         <div>

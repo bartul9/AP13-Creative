@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { ESTIMATE_EVENT, type EstimateInput } from "@/lib/agent/actions";
 import type { CSSProperties } from "react";
 import { prefillContact } from "@/lib/contact";
 import { ArrowRight } from "lucide-react";
@@ -60,6 +61,17 @@ export function CostCalculator() {
   const [people, setPeople] = useState(4);
   const [hours, setHours] = useState(6);
   const [rate, setRate] = useState(40);
+  // the site's agent can fill in the visitor's numbers
+  useEffect(() => {
+    const on = (e: Event) => {
+      const v = (e as CustomEvent<EstimateInput>).detail;
+      setPeople(Math.min(50, Math.max(1, Math.round(v.people))));
+      setHours(Math.min(20, Math.max(1, Math.round(v.hours))));
+      setRate(Math.min(150, Math.max(15, Math.round(v.rate / 5) * 5)));
+    };
+    window.addEventListener(ESTIMATE_EVENT, on);
+    return () => window.removeEventListener(ESTIMATE_EVENT, on);
+  }, []);
   const weekly = people * hours;
   const yearly = weekly * rate * 48;
   const [figRef, shown] = useCountUp<HTMLParagraphElement>(yearly);

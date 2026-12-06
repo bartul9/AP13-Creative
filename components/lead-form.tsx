@@ -1,6 +1,7 @@
 "use client";
 
 import { PREFILL_EVENT } from "@/lib/contact";
+import { CONTACT_EVENT, type ContactInput } from "@/lib/agent/actions";
 
 import type React from "react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -40,8 +41,25 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
       const { topic, estimate } = (e as CustomEvent<{ topic: string; estimate?: string }>).detail;
       apply(topic, estimate);
     };
+    // the site's agent drafts the message; the visitor checks it and presses Send
+    const onAgent = (e: Event) => {
+      const v = (e as CustomEvent<ContactInput>).detail;
+      setData((d) => ({
+        ...d,
+        message: v.message || d.message,
+        name: v.name || d.name,
+        email: v.email || d.email,
+        topic: d.topic || "Via the AP13 agent",
+      }));
+      setErrors({});
+      setState("idle");
+    };
     window.addEventListener(PREFILL_EVENT, onPrefill);
-    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
+    window.addEventListener(CONTACT_EVENT, onAgent);
+    return () => {
+      window.removeEventListener(PREFILL_EVENT, onPrefill);
+      window.removeEventListener(CONTACT_EVENT, onAgent);
+    };
   }, []);
 
   const set = (key: keyof Data) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

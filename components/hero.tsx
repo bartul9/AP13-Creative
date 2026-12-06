@@ -10,7 +10,7 @@ import { Words } from "@/components/words";
 
 export function Hero() {
   return (
-    <section className="relative overflow-x-clip">
+    <section id="top" className="relative overflow-x-clip">
       <div className="hero-bg" aria-hidden="true">
         <div className="aurora aurora-a" />
         <div className="aurora aurora-b" />
