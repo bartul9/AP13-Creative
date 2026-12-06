@@ -11,7 +11,6 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
-import type { UseCase } from "@/components/use-cases";
 
 export type AiService = {
   id: string;
@@ -25,6 +24,8 @@ export type AiService = {
   /** box label for `pilot`, defaults to "A good first pilot" */
   pilotLabel?: string;
   deliverables: string[];
+  /** one short line for the services hub */
+  line: string;
 };
 
 export const aiServices: AiService[] = [
@@ -38,6 +39,7 @@ export const aiServices: AiService[] = [
     plain:
       "Your existing tools get a brain. Emails get summarised, tickets get routed, forms fill themselves, and nobody has to switch apps.",
     pilot: "Every inbound support email summarised and routed inside the helpdesk you already use.",
+    line: "AI inside the CRM, helpdesk and ERP you already run.",
     deliverables: [
       "AI features inside the products you already have",
       "CRM, helpdesk and ERP connectors",
@@ -55,6 +57,7 @@ export const aiServices: AiService[] = [
     plain:
       "Repetitive back-office work runs on its own. Your team reviews and approves instead of copying data between tabs.",
     pilot: "Order emails read, matched to the customer in your CRM and drafted into the ERP, with one click to approve.",
+    line: "Multi-step back-office work, with a person approving.",
     deliverables: [
       "Custom agents with tool access",
       "Workflow automation (n8n, Make, code)",
@@ -72,6 +75,7 @@ export const aiServices: AiService[] = [
     plain:
       "Ask a question in plain language and get the answer from your own files, with a link to where it came from.",
     pilot: "An assistant over your policies and product docs that answers staff questions in Slack, with the source linked.",
+    line: "Answers from your own documents, with the source.",
     deliverables: [
       "Your documents imported and kept in sync",
       "Search that finds the right passage, not just keywords",
@@ -89,6 +93,7 @@ export const aiServices: AiService[] = [
     plain:
       "Customers get instant, accurate answers day and night, and your team only steps in when it really needs a person.",
     pilot: "A website assistant that answers your most common questions and books appointments into your calendar.",
+    line: "Answers for customers day and night, on any channel.",
     deliverables: [
       "Branded chat widgets and in-app copilots",
       "WhatsApp, email and voice channels",
@@ -106,6 +111,7 @@ export const aiServices: AiService[] = [
     plain:
       "If AI is the product, I design and build the whole thing: interface, backend, models, and launch.",
     pilot: "A working prototype of the one AI feature your product depends on, running on real data.",
+    line: "Products where AI is the core, designed and shipped.",
     deliverables: [
       "Product & UX design for AI experiences",
       "Full-stack web and mobile builds",
@@ -124,6 +130,7 @@ export const aiServices: AiService[] = [
       "You learn exactly which tasks are worth automating first, what it costs, and you see it working before you commit.",
     pilotLabel: "What you leave with",
     pilot: "A ranked shortlist of workflows with effort, impact and a recommended first pilot.",
+    line: "What to automate first, and proof that it works.",
     deliverables: [
       "Process and data audit",
       "Prioritised use-case shortlist",
@@ -133,78 +140,6 @@ export const aiServices: AiService[] = [
   },
 ];
 
-export const useCases: UseCase[] = [
-  {
-    area: "Customer support",
-    title: "Inbox & ticket triage",
-    problem:
-      "Support teams lose hours reading, tagging and routing repetitive emails and tickets before anyone writes a reply.",
-    build: [
-      "Classifier for intent, urgency and language",
-      "Agent that pulls order or account context",
-      "Draft replies queued for one-click approval",
-    ],
-    outcome:
-      "Faster first responses and a team that spends its time on the conversations that actually need a human.",
-    stack: ["Claude", "Helpdesk API", "n8n"],
-  },
-  {
-    area: "Sales",
-    title: "Lead qualification agent",
-    problem:
-      "Inbound leads wait in a form inbox while sales reps research companies by hand.",
-    build: [
-      "Enrichment from public company data",
-      "Fit scoring against your ideal customer",
-      "Automatic CRM records and meeting proposals",
-    ],
-    outcome:
-      "Every lead is researched and scored within seconds, and good ones get a meeting slot while they are still interested.",
-    stack: ["OpenAI", "CRM", "Calendar API"],
-  },
-  {
-    area: "Operations",
-    title: "Document processing",
-    problem:
-      "Invoices, contracts and forms arrive as PDFs and scans, and someone retypes them into spreadsheets or an ERP.",
-    build: [
-      "OCR and layout-aware extraction",
-      "Validation rules and confidence thresholds",
-      "Export to ERP, sheets or database",
-    ],
-    outcome:
-      "Structured, validated data without manual retyping, and humans only review the documents the model is unsure about.",
-    stack: ["Vision models", "Python", "PostgreSQL"],
-  },
-  {
-    area: "Internal tools",
-    title: "Company knowledge assistant",
-    problem:
-      "Answers live in wikis, drives and old chat threads, so the same questions get asked again and again.",
-    build: [
-      "Connectors for Drive, Notion, Confluence or files",
-      "Permission-aware retrieval with citations",
-      "Slack or Teams interface",
-    ],
-    outcome:
-      "New and existing staff find answers in seconds, with a source link they can trust.",
-    stack: ["RAG", "pgvector", "Slack"],
-  },
-  {
-    area: "Reporting",
-    title: "Automated reports & insights",
-    problem:
-      "Weekly reports are assembled by hand from five dashboards and rarely explain why numbers moved.",
-    build: [
-      "Scheduled data pulls from your sources",
-      "AI-written summaries and anomaly notes",
-      "Delivery by email, Slack or PDF",
-    ],
-    outcome:
-      "Reports arrive on time, every time, with the context leadership actually asks for.",
-    stack: ["SQL", "LLM", "Cron"],
-  },
-];
 
 export type SafetyPoint = {
   icon: LucideIcon;
@@ -250,13 +185,6 @@ export const safetyPoints: SafetyPoint[] = [
    ============================================================ */
 
 /** who signs off each use case */
-export const approvers: Record<string, string> = {
-  "Inbox & ticket triage": "Support lead, one click",
-  "Lead qualification agent": "Sales rep, before outreach",
-  "Document processing": "Ops, only low-confidence docs",
-  "Company knowledge assistant": "Nobody: answers cite sources",
-  "Automated reports & insights": "Manager, before sending",
-};
 
 export const pilotSteps = [
   {

@@ -7,9 +7,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
-import { ServiceVignette, serviceTint } from "@/components/service-vignettes";
+import { ServiceModules } from "@/components/service-modules";
 import { PilotPlan } from "@/components/pilot-plan";
-import { UseCases } from "@/components/use-cases";
+import { UseCaseApp } from "@/components/use-case-app";
 import { CaseFile } from "@/components/case-file";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
@@ -18,17 +18,11 @@ import { Words } from "@/components/words";
 import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import {
-  aiServices,
-  approvers,
   homeFaqs as faqs,
   pilotSteps,
   safetyPoints,
-  useCases,
   workingRules,
 } from "@/lib/ai-content";
-
-/** bento spans for the six services (12-column grid on large screens) */
-const spans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-12"];
 
 const ownership = [
   {
@@ -110,34 +104,10 @@ export default function HomePage() {
             index="01"
             kicker="Services"
             title="What I build for you."
-            description="Six kinds of systems. Each one plugs into the tools you already run."
+            description="Six modules. Pick the ones you need; each plugs into the tools you already run."
           />
-          <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
-            {aiServices.map((s, i) => {
-              const wide = i === 5;
-              return (
-                <article
-                  key={s.id}
-                  id={s.id}
-                  style={serviceTint(s.id)}
-                  className={cn("theme-dark svc-card flex scroll-mt-28 flex-col", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
-                >
-                  <ServiceVignette id={s.id} className={cn(i >= 2 && "max-md:hidden", wide && "lg:order-2 lg:h-auto lg:min-h-72 lg:w-[52%] lg:flex-shrink-0 lg:pb-6")} />
-                  <div className={cn("relative flex flex-1 flex-col px-7 pb-8 sm:px-8", i >= 2 ? "pt-8 md:pt-3" : "pt-3", wide && "lg:justify-center lg:p-12")}>
-                    <div className="flex items-baseline justify-between gap-4">
-                      <h3 className="h-card">{s.title}</h3>
-                      <span className="svc-num">{String(i + 1).padStart(2, "0")}</span>
-                    </div>
-                    <p className="copy mt-3 text-muted-foreground">{s.plain}</p>
-                    {wide && (
-                      <a href="#pilot" className="link-arrow mt-7">
-                        Not sure where to start? Start with the audit <ArrowUpRight />
-                      </a>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+          <Reveal>
+            <ServiceModules />
           </Reveal>
         </div>
       </section>
@@ -165,10 +135,10 @@ export default function HomePage() {
             index="03"
             kicker="Use cases"
             title="Where AI pays for itself first."
-            description="The most common problems I solve. Pick one to see what I build, what changes for your team, and who signs off."
+            description="Click through a sample workspace: something comes in, the AI prepares it, you approve."
           />
           <Reveal>
-            <UseCases items={useCases} approvers={approvers} />
+            <UseCaseApp />
           </Reveal>
         </div>
       </section>
