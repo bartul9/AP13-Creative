@@ -1,12 +1,16 @@
 import type React from "react";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { CardSpotlight } from "@/components/card-spotlight";
 import { AIBackground, SignalField } from "@/components/ai-background";
+
+// AP13 assistant widget (served by the ap13-core console). Set to "off" to hide it.
+const assistantUrl = process.env.NEXT_PUBLIC_ASSISTANT_URL ?? "https://ap13-console.vercel.app";
 
 const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
@@ -142,6 +146,9 @@ export default function RootLayout({
         <Footer />
         <Analytics />
         <CardSpotlight />
+        {assistantUrl !== "off" && (
+          <Script src={`${assistantUrl}/widget.js`} strategy="lazyOnload" data-color="#0a7f99" />
+        )}
       </body>
     </html>
   );
