@@ -211,40 +211,27 @@ const map: Record<string, () => ReactNode> = {
   strategy: Strategy,
 };
 
-/** per-service HUD label and the two light colours its stage glows in */
-const meta: Record<string, { label: string; a: string; b: string }> = {
-  integrations: { label: "Integrations", a: "34 211 234", b: "63 123 255" },
-  automation: { label: "Agents", a: "63 123 255", b: "34 211 234" },
-  knowledge: { label: "Knowledge", a: "139 107 255", b: "34 211 234" },
-  assistants: { label: "Assistants", a: "34 211 234", b: "139 107 255" },
-  products: { label: "Products", a: "63 123 255", b: "139 107 255" },
-  strategy: { label: "Strategy", a: "34 211 234", b: "18 161 80" },
+/** the two light colours (r g b) each service card glows in */
+const tints: Record<string, [string, string]> = {
+  integrations: ["34 211 234", "63 123 255"],
+  automation: ["63 123 255", "34 211 234"],
+  knowledge: ["139 107 255", "34 211 234"],
+  assistants: ["34 211 234", "139 107 255"],
+  products: ["63 123 255", "139 107 255"],
+  strategy: ["34 211 234", "18 161 80"],
 };
 
-export function ServiceVignette({ id, index, className }: { id: string; index: number; className?: string }) {
+export function serviceTint(id: string) {
+  const [a, b] = tints[id] ?? ["34 211 234", "63 123 255"];
+  return { ["--sa" as string]: a, ["--sb" as string]: b };
+}
+
+/** the glass window a service's little UI floats in */
+export function ServiceVignette({ id, className }: { id: string; className?: string }) {
   const V = map[id] ?? Fallback;
-  const m = meta[id] ?? { label: id, a: "34 211 234", b: "63 123 255" };
   return (
-    <div
-      aria-hidden="true"
-      className={cn("well stage flex h-56 items-center justify-center px-5 pb-5 pt-11", className)}
-      style={{ ["--sa" as string]: m.a, ["--sb" as string]: m.b, ["--si" as string]: index }}
-    >
-      <span className="stage-aura" />
-      <span className="stage-scan" />
-      <span className="stage-corners" />
-      <span className="stage-hud">
-        <span>
-          <b>{String(index + 1).padStart(2, "0")}</b>
-          {m.label}
-        </span>
-        <span className="stage-live">
-          <i />
-          Running
-        </span>
-      </span>
+    <div aria-hidden="true" className={cn("glass-window flex h-56 items-center justify-center p-5", className)}>
       <V />
-      <span className="stage-shine" />
     </div>
   );
 }

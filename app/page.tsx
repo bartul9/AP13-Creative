@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
-import { ServiceVignette } from "@/components/service-vignettes";
+import { ServiceVignette, serviceTint } from "@/components/service-vignettes";
 import { PilotPlan } from "@/components/pilot-plan";
 import { UseCases } from "@/components/use-cases";
 import { CaseFile } from "@/components/case-file";
@@ -112,7 +112,7 @@ export default function HomePage() {
             title="What I build for you."
             description="Six kinds of systems. Each one plugs into the tools you already run."
           />
-          <Reveal group className="svc-grid grid gap-5 md:grid-cols-2 lg:grid-cols-12">
+          <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
             {aiServices.map((s, i) => {
               const wide = i === 5;
               const Icon = s.icon;
@@ -120,32 +120,37 @@ export default function HomePage() {
                 <article
                   key={s.id}
                   id={s.id}
-                  className={cn("card card-hover card-tilt svc-card group flex scroll-mt-28 flex-col p-2.5", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
+                  style={serviceTint(s.id)}
+                  className={cn("glass-card group flex scroll-mt-28 flex-col p-6 sm:p-7", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-center lg:gap-12 lg:p-8")}
                 >
-                  <div className={cn(wide && "lg:w-[44%] lg:flex-shrink-0", i >= 2 && "max-md:hidden")}>
-                    <ServiceVignette id={s.id} index={i} className={wide ? "lg:h-full lg:min-h-64" : undefined} />
-                  </div>
-                  <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-10 lg:py-6")}>
-                    <div className="flex items-center gap-3.5">
-                      <span className="svc-icon">
+                  <span aria-hidden="true" className="glass-orb" />
+                  <div className={cn("flex flex-col", wide && "lg:flex-1")}>
+                    <div className="flex items-center justify-between">
+                      <span className="glass-icon">
                         <Icon />
                       </span>
-                      <h3 className="h-card">{s.title}</h3>
+                      <span className="glass-num">
+                        {String(i + 1).padStart(2, "0")}
+                        <span> / {String(aiServices.length).padStart(2, "0")}</span>
+                      </span>
                     </div>
-                    <p className="copy mt-4 text-muted-foreground">{s.plain}</p>
-                    <ul className={cn("svc-list mt-5 max-md:hidden", wide && "lg:grid-cols-2")}>
-                      {s.deliverables.slice(0, wide ? 4 : 3).map((d) => (
-                        <li key={d}>
-                          <Check strokeWidth={3} />
-                          {d}
+                    <h3 className="h-card mt-6">{s.title}</h3>
+                    <p className="copy mt-3 text-muted-foreground">{s.plain}</p>
+                    <ul className="mt-5 flex flex-wrap gap-2">
+                      {s.tags.map((t) => (
+                        <li key={t} className="glass-tag">
+                          {t}
                         </li>
                       ))}
                     </ul>
                     {wide && (
-                      <a href="#pilot" className="link-arrow mt-auto pt-6">
+                      <a href="#pilot" className="link-arrow mt-7">
                         Not sure where to start? Start with the audit <ArrowUpRight />
                       </a>
                     )}
+                  </div>
+                  <div className={cn("mt-7 md:mt-auto md:pt-7", wide ? "lg:w-[46%] lg:flex-shrink-0 lg:pt-0" : "", i >= 2 && "max-md:hidden")}>
+                    <ServiceVignette id={s.id} />
                   </div>
                 </article>
               );

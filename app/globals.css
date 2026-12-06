@@ -1443,15 +1443,15 @@
 }
 
 /* service vignettes play once as their card arrives: ticks land, then the result pops */
-.js .rv-group[data-in] .well .v-tick {
+.js .rv-group[data-in] :is(.well, .glass-window) .v-tick {
   animation: v-tick 420ms var(--ease-spring) both;
   animation-delay: calc(var(--rv-d, 0ms) + 500ms + var(--k, 0) * 180ms);
 }
-.js .rv-group[data-in] .well .v-pop {
+.js .rv-group[data-in] :is(.well, .glass-window) .v-pop {
   animation: v-arrive 600ms var(--ease-out) both;
   animation-delay: calc(var(--rv-d, 0ms) + 1050ms);
 }
-.js .rv-group:not([data-in]) .well :is(.v-tick, .v-pop) {
+.js .rv-group:not([data-in]) :is(.well, .glass-window) :is(.v-tick, .v-pop) {
   opacity: 0;
 }
 @keyframes v-tick {
@@ -1668,7 +1668,7 @@
   background:
     radial-gradient(50% 50% at 50% 50%, rgba(34, 211, 234, 0.16), rgba(63, 123, 255, 0.06) 45%, transparent 72%),
     radial-gradient(22% 9% at 50% 50%, rgba(255, 255, 255, 0.9), transparent 100%);
-  animation: sun-breathe 9s var(--ease-in-out) infinite alternate;
+  animation: sun-breathe 16s var(--ease-in-out) infinite alternate;
 }
 .ai-bg-sun::after {
   content: "";
@@ -1785,265 +1785,180 @@
 }
 
 /* ============================================================
-   Service cards: glass stages with a HUD, light that drifts,
-   a scan line, corner brackets, tilt and parallax on hover
+   Service cards: frosted glass over the signal field.
+   A gradient hairline edge, a soft colour orb inside, a glass
+   window for the little UI. Hover only lifts and brightens.
    ============================================================ */
-.stage {
-  perspective: 900px;
-  border-color: rgba(8, 145, 168, 0.14);
-  background: linear-gradient(180deg, #ffffff 0%, #f2fafc 100%);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -24px 40px -30px rgba(8, 145, 168, 0.18);
-}
-.stage::before {
-  background-image:
-    linear-gradient(rgba(8, 145, 168, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(8, 145, 168, 0.075) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: center;
-  -webkit-mask-image: radial-gradient(75% 85% at 50% 50%, #000 25%, transparent 85%);
-  mask-image: radial-gradient(75% 85% at 50% 50%, #000 25%, transparent 85%);
-}
-.stage-aura {
-  position: absolute;
-  inset: -35%;
-  pointer-events: none;
-  background:
-    radial-gradient(26% 30% at 32% 42%, rgb(var(--sa) / 0.26), transparent 70%),
-    radial-gradient(24% 28% at 70% 60%, rgb(var(--sb) / 0.2), transparent 70%);
-  opacity: 0.8;
-  animation: aura-drift 14s var(--ease-in-out) infinite alternate;
-  animation-delay: calc(var(--si, 0) * -2.3s);
-  transition: opacity 500ms ease;
-}
-@keyframes aura-drift {
-  from {
-    translate: -7% -5%;
-    rotate: -8deg;
-  }
-  to {
-    translate: 7% 6%;
-    rotate: 18deg;
-  }
-}
-.stage-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 38%;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(var(--sa) / 0.08) 80%, rgb(var(--sa) / 0.5) 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
-  translate: 0 -100%;
-  animation: stage-scan 7s var(--ease-in-out) infinite;
-  animation-delay: calc(var(--si, 0) * -1.1s);
-}
-@keyframes stage-scan {
-  0% {
-    translate: 0 -100%;
-  }
-  55%,
-  100% {
-    translate: 0 270%;
-  }
-}
-.stage-corners {
-  --cc: rgba(8, 145, 168, 0.5);
-  position: absolute;
-  inset: 9px;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--cc), var(--cc)) top left / 12px 1.5px no-repeat,
-    linear-gradient(var(--cc), var(--cc)) top left / 1.5px 12px no-repeat,
-    linear-gradient(var(--cc), var(--cc)) top right / 12px 1.5px no-repeat,
-    linear-gradient(var(--cc), var(--cc)) top right / 1.5px 12px no-repeat,
-    linear-gradient(var(--cc), var(--cc)) bottom left / 12px 1.5px no-repeat,
-    linear-gradient(var(--cc), var(--cc)) bottom left / 1.5px 12px no-repeat,
-    linear-gradient(var(--cc), var(--cc)) bottom right / 12px 1.5px no-repeat,
-    linear-gradient(var(--cc), var(--cc)) bottom right / 1.5px 12px no-repeat;
-  transition:
-    inset 500ms var(--ease-spring),
-    --cc 400ms ease;
-}
-.stage-hud {
-  position: absolute;
-  top: 15px;
-  left: 22px;
-  right: 22px;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--faint);
-  pointer-events: none;
-}
-.stage-hud b {
-  margin-right: 0.625rem;
-  font-weight: 600;
-  color: var(--primary);
-}
-.stage-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-.stage-live i {
+.glass-card {
   position: relative;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--success);
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 50%, rgba(244, 251, 253, 0.6) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 26, 38, 0.04),
+    0 24px 48px -30px rgba(8, 80, 100, 0.38);
+  transition:
+    opacity 700ms var(--ease-out) var(--rv-d, 0ms),
+    transform 900ms var(--ease-out) var(--rv-d, 0ms),
+    filter 700ms var(--ease-out) var(--rv-d, 0ms),
+    translate 600ms var(--ease-out),
+    box-shadow 600ms var(--ease-out);
 }
-.stage-live i::after {
+/* gradient hairline edge: white at the top-left, a hint of the card's colours elsewhere */
+.glass-card::before {
   content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  border: 1px solid var(--success);
-  animation: live-ping 2.2s var(--ease-out) infinite;
-}
-@keyframes live-ping {
-  from {
-    opacity: 0.8;
-    scale: 0.6;
-  }
-  to {
-    opacity: 0;
-    scale: 1.9;
-  }
-}
-.card .stage > .stage-shine {
   position: absolute;
   inset: 0;
   z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.7) 48%, rgb(var(--sa) / 0.16) 52%, transparent 62%);
-  translate: -110% 0;
-  transition: translate 0ms linear;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 1) 0%, rgb(var(--sa) / 0.35) 35%, rgba(15, 26, 38, 0.07) 60%, rgb(var(--sb) / 0.3) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.85;
+  transition: opacity 600ms var(--ease-out);
 }
-.card .stage > .stage-inner {
+.glass-orb {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 88% 4%, rgb(var(--sa) / 0.26), transparent 70%),
+    radial-gradient(40% 36% at 6% 100%, rgb(var(--sb) / 0.18), transparent 70%);
+  opacity: 0.9;
   transition:
-    scale 520ms var(--ease-out),
-    translate 400ms var(--ease-out),
-    rotate 600ms var(--ease-out);
+    opacity 700ms var(--ease-out),
+    scale 900ms var(--ease-out);
+}
+.glass-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  color: var(--primary);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgb(var(--sa) / 0.2),
+    0 10px 22px -10px rgb(var(--sa) / 0.75);
+  transition:
+    translate 600ms var(--ease-out),
+    box-shadow 600ms var(--ease-out);
+}
+.glass-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.glass-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+.glass-num span {
+  color: var(--faint);
+  opacity: 0.7;
+}
+.glass-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 1.875rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--n-700);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(15, 26, 38, 0.07);
+}
+/* the window the little UI floats in: a pane of clearer glass with a faint grid */
+.glass-window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background:
+    radial-gradient(70% 80% at 50% 0%, rgb(var(--sa, 34 211 234) / 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(15, 26, 38, 0.05);
+}
+.glass-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(8, 145, 168, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8, 145, 168, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(70% 80% at 50% 50%, #000 20%, transparent 85%);
+  mask-image: radial-gradient(70% 80% at 50% 50%, #000 20%, transparent 85%);
+}
+.glass-window > * {
+  transition: translate 700ms var(--ease-out);
 }
 
-/* frosted glass for the little UIs on the stages */
+/* frosted glass for the little UIs inside the windows */
 .glass {
-  background: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(10px) saturate(1.4);
-  backdrop-filter: blur(10px) saturate(1.4);
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
     0 0 0 1px rgba(8, 145, 168, 0.1),
-    0 12px 26px -16px rgba(8, 113, 134, 0.5),
+    0 12px 26px -16px rgba(8, 113, 134, 0.45),
     inset 0 1px 0 #fff;
 }
 
-/* the service's mark next to its title */
-.svc-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.75rem;
-  color: var(--c-300);
-  background:
-    radial-gradient(80% 80% at 30% 20%, rgba(34, 211, 234, 0.35), transparent 70%),
-    linear-gradient(160deg, #173a4b 0%, #0b1620 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 0 0 1px rgba(8, 145, 168, 0.28),
-    0 10px 20px -10px rgba(8, 145, 168, 0.7);
-  transition:
-    scale 420ms var(--ease-spring),
-    rotate 420ms var(--ease-spring),
-    box-shadow 420ms ease;
-}
-.svc-icon svg {
-  width: 1.15rem;
-  height: 1.15rem;
-  filter: drop-shadow(0 0 6px rgba(34, 211, 234, 0.7));
-}
-
-/* what you get: a hairline that fades out, then small check rows */
-.svc-list {
-  display: grid;
-  gap: 0.7rem 1.5rem;
-  padding-top: 1.25rem;
-  font-size: 0.9375rem;
-  background: linear-gradient(90deg, rgba(8, 145, 168, 0.35), rgba(8, 145, 168, 0.08) 60%, transparent) top / 100% 1px no-repeat;
-}
-.svc-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
-}
-.svc-list svg {
-  flex-shrink: 0;
-  width: 1.125rem;
-  height: 1.125rem;
-  margin-top: 0.15rem;
-  padding: 0.22rem;
-  border-radius: 999px;
-  color: var(--primary);
-  background: var(--accent);
-  box-shadow: 0 0 0 1px rgba(8, 145, 168, 0.18);
-}
-
-/* hover: the little UI on the stage tilts toward the cursor and floats */
-@property --cc {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: rgba(8, 145, 168, 0.5);
-}
 @media (hover: hover) and (pointer: fine) {
-  .svc-card:hover .stage-aura {
+  .glass-card:hover {
+    translate: 0 -4px;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 1px 2px rgba(15, 26, 38, 0.04),
+      0 32px 60px -30px rgb(var(--sa) / 0.45);
+  }
+  .glass-card:hover::before {
     opacity: 1;
   }
-  .svc-card:hover .stage-corners {
-    inset: 6px;
-    --cc: rgba(6, 179, 204, 0.95);
-  }
-  .card.svc-card:hover .stage > .stage-inner {
-    translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 8px);
-    rotate: var(--tilt, none);
-    transition:
-      scale 520ms var(--ease-out),
-      translate 400ms var(--ease-out),
-      rotate 220ms linear;
-  }
-  .card.svc-card:hover .stage > .stage-shine {
-    translate: 110% 0;
-    transition: translate 1100ms var(--ease-out);
-  }
-  .svc-card:hover .svc-icon {
+  .glass-card:hover .glass-orb {
+    opacity: 1;
     scale: 1.08;
-    rotate: -6deg;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 0 0 1px rgba(34, 211, 234, 0.55),
-      0 12px 26px -8px rgba(6, 179, 204, 0.75);
+  }
+  .glass-card:hover .glass-icon {
+    translate: 0 -2px;
+  }
+  .glass-card:hover .glass-window > * {
+    translate: 0 -3px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .stage-aura,
-  .stage-scan,
-  .stage-live i::after {
-    animation: none;
-  }
-  .stage-scan,
-  .card .stage > .stage-shine {
-    display: none;
+.glass-card:focus-within {
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 2px var(--ring),
+    0 24px 48px -30px rgba(8, 80, 100, 0.38);
+}
+/* no blur support: keep the card readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.94);
   }
 }
