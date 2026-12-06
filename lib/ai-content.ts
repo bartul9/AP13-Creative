@@ -25,8 +25,6 @@ export type AiService = {
   /** box label for `pilot`, defaults to "A good first pilot" */
   pilotLabel?: string;
   deliverables: string[];
-  /** three or four short tags shown on the service card */
-  tags: string[];
 };
 
 export const aiServices: AiService[] = [
@@ -40,7 +38,6 @@ export const aiServices: AiService[] = [
     plain:
       "Your existing tools get a brain. Emails get summarised, tickets get routed, forms fill themselves, and nobody has to switch apps.",
     pilot: "Every inbound support email summarised and routed inside the helpdesk you already use.",
-    tags: ["CRM · Helpdesk · ERP", "Structured output", "Cost monitoring"],
     deliverables: [
       "AI features inside the products you already have",
       "CRM, helpdesk and ERP connectors",
@@ -58,7 +55,6 @@ export const aiServices: AiService[] = [
     plain:
       "Repetitive back-office work runs on its own. Your team reviews and approves instead of copying data between tabs.",
     pilot: "Order emails read, matched to the customer in your CRM and drafted into the ERP, with one click to approve.",
-    tags: ["Tool-using agents", "n8n · Make · code", "Human approval"],
     deliverables: [
       "Custom agents with tool access",
       "Workflow automation (n8n, Make, code)",
@@ -76,7 +72,6 @@ export const aiServices: AiService[] = [
     plain:
       "Ask a question in plain language and get the answer from your own files, with a link to where it came from.",
     pilot: "An assistant over your policies and product docs that answers staff questions in Slack, with the source linked.",
-    tags: ["Synced documents", "Cited answers", "Access control"],
     deliverables: [
       "Your documents imported and kept in sync",
       "Search that finds the right passage, not just keywords",
@@ -94,7 +89,6 @@ export const aiServices: AiService[] = [
     plain:
       "Customers get instant, accurate answers day and night, and your team only steps in when it really needs a person.",
     pilot: "A website assistant that answers your most common questions and books appointments into your calendar.",
-    tags: ["Web chat", "WhatsApp · email · voice", "Bookings & leads"],
     deliverables: [
       "Branded chat widgets and in-app copilots",
       "WhatsApp, email and voice channels",
@@ -112,7 +106,6 @@ export const aiServices: AiService[] = [
     plain:
       "If AI is the product, I design and build the whole thing: interface, backend, models, and launch.",
     pilot: "A working prototype of the one AI feature your product depends on, running on real data.",
-    tags: ["Product & UX", "Web + mobile", "Live answers"],
     deliverables: [
       "Product & UX design for AI experiences",
       "Full-stack web and mobile builds",
@@ -131,7 +124,6 @@ export const aiServices: AiService[] = [
       "You learn exactly which tasks are worth automating first, what it costs, and you see it working before you commit.",
     pilotLabel: "What you leave with",
     pilot: "A ranked shortlist of workflows with effort, impact and a recommended first pilot.",
-    tags: ["Process audit", "Ranked shortlist", "Working prototype", "Costed plan"],
     deliverables: [
       "Process and data audit",
       "Prioritised use-case shortlist",

@@ -115,42 +115,25 @@ export default function HomePage() {
           <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
             {aiServices.map((s, i) => {
               const wide = i === 5;
-              const Icon = s.icon;
               return (
                 <article
                   key={s.id}
                   id={s.id}
                   style={serviceTint(s.id)}
-                  className={cn("glass-card group flex scroll-mt-28 flex-col p-6 sm:p-7", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-center lg:gap-12 lg:p-8")}
+                  className={cn("theme-dark svc-card flex scroll-mt-28 flex-col", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
-                  <span aria-hidden="true" className="glass-orb" />
-                  <div className={cn("flex flex-col", wide && "lg:flex-1")}>
-                    <div className="flex items-center justify-between">
-                      <span className="glass-icon">
-                        <Icon />
-                      </span>
-                      <span className="glass-num">
-                        {String(i + 1).padStart(2, "0")}
-                        <span> / {String(aiServices.length).padStart(2, "0")}</span>
-                      </span>
+                  <ServiceVignette id={s.id} className={cn(i >= 2 && "max-md:hidden", wide && "lg:order-2 lg:h-auto lg:min-h-72 lg:w-[52%] lg:flex-shrink-0 lg:pb-6")} />
+                  <div className={cn("relative flex flex-1 flex-col px-7 pb-8 sm:px-8", i >= 2 ? "pt-8 md:pt-3" : "pt-3", wide && "lg:justify-center lg:p-12")}>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="h-card">{s.title}</h3>
+                      <span className="svc-num">{String(i + 1).padStart(2, "0")}</span>
                     </div>
-                    <h3 className="h-card mt-6">{s.title}</h3>
                     <p className="copy mt-3 text-muted-foreground">{s.plain}</p>
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {s.tags.map((t) => (
-                        <li key={t} className="glass-tag">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
                     {wide && (
                       <a href="#pilot" className="link-arrow mt-7">
                         Not sure where to start? Start with the audit <ArrowUpRight />
                       </a>
                     )}
-                  </div>
-                  <div className={cn("mt-7 md:mt-auto md:pt-7", wide ? "lg:w-[46%] lg:flex-shrink-0 lg:pt-0" : "", i >= 2 && "max-md:hidden")}>
-                    <ServiceVignette id={s.id} />
                   </div>
                 </article>
               );
@@ -381,7 +364,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ CONTACT ============================ */}
-      <section id="contact" className="shell pb-24">
+      <section id="contact" className="shell pb-48 sm:pb-72">
         <Reveal>
           <div className="theme-dark panel-dark grid lg:grid-cols-[1.05fr_0.95fr]">
             <div aria-hidden="true" className="panel-glow" />

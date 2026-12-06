@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 
 type Signal = { row: number; u: number; speed: number; len: number };
-type Mote = { x: number; y: number; vy: number; r: number };
 
 const FRAME = 1000 / 24; // the field moves slowly, 24 fps is plenty and saves most of the work
 const SPEED = 0.38; // wave speed: a slow, calm drift
@@ -12,14 +11,15 @@ const Z_FAR = 9;
 const CAM = 0.95; // camera height above the surface
 
 /**
- * Site-wide background: the "signal field". A wide surface of light runs to a
+ * The "signal field" that closes the page, just above the footer. A wide surface of light runs to a
  * glowing horizon and breathes slowly like a waveform; now and then a signal
- * glides along one of its contour lines and motes drift up out of it.
+ * glides along one of its contour lines.
  * Built to stay light: 24 fps, capped pixel ratio, gradients cached per resize,
  * batched draws, paused when the tab is hidden, one still frame under reduced
- * motion. It does not react to the cursor or to scrolling.
+ * motion, and it only runs while it is on screen. It does not react to the
+ * cursor or to scrolling.
  */
-export function AIBackground() {
+export function SignalField() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -47,16 +47,16 @@ export function AIBackground() {
     let colStroke: CanvasGradient[] = [];
     let haze: CanvasGradient | null = null;
     let signals: Signal[] = [];
-    let motes: Mote[] = [];
     let raf = 0;
     let last = 0;
     let acc = 0;
     let t = Math.random() * 20;
     let spawn = 1800;
 
+    const box = canvas.parentElement ?? canvas;
     const seed = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = box.clientWidth;
+      h = box.clientHeight;
       const small = w < 768;
       const dpr = 0.8; // soft lines need no retina pixels: draw a little under 1x and let the browser scale up
       canvas.width = Math.round(w * dpr);
@@ -67,8 +67,8 @@ export function AIBackground() {
 
       rows = small ? 20 : 30;
       cols = small ? 36 : Math.round(Math.min(72, Math.max(48, w / 22)));
-      horizon = h * (small ? 0.48 : 0.4);
-      const focal = h * 0.5;
+      horizon = h * 0.36;
+      const focal = h * 0.62;
       xs = new Float32Array(rows * cols);
       ys = new Float32Array(rows * cols);
       hs = new Float32Array(rows * cols);
@@ -108,12 +108,6 @@ export function AIBackground() {
       haze.addColorStop(1, "rgba(34, 211, 234, 0)");
 
       signals = [];
-      motes = Array.from({ length: small ? 12 : 24 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * horizon,
-        vy: 0.003 + Math.random() * 0.006,
-        r: 0.7 + Math.random() * 1.1,
-      }));
     };
 
     const project = () => {
@@ -220,21 +214,6 @@ export function AIBackground() {
         }
       }
 
-      // data motes drifting up out of the field, one batched fill
-      ctx.fillStyle = "rgba(8, 145, 168, 0.22)";
-      ctx.beginPath();
-      for (const m of motes) {
-        if (!reduced) {
-          m.y -= m.vy * dt;
-          if (m.y < -10) {
-            m.y = horizon + 10;
-            m.x = Math.random() * w;
-          }
-        }
-        ctx.moveTo(m.x + m.r, m.y);
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-      }
-      ctx.fill();
     };
 
     const tick = (now: number) => {
@@ -256,41 +235,58 @@ export function AIBackground() {
       raf = requestAnimationFrame(tick);
     };
 
+    let visible = false;
     let resizeId = 0;
-    const onResize = () => {
+    const ro = new ResizeObserver(() => {
       window.clearTimeout(resizeId);
       resizeId = window.setTimeout(() => {
-        // phones fire resize while the URL bar moves; only re-seed on a real change
-        if (Math.abs(window.innerWidth - w) > 40 || Math.abs(window.innerHeight - h) > 160) {
+        // phones resize while the URL bar moves; only re-seed on a real change
+        if (Math.abs(box.clientWidth - w) > 40 || Math.abs(box.clientHeight - h) > 120) {
           seed();
-          if (reduced) render(0);
+          if (reduced || !visible) render(0);
         }
       }, 150);
-    };
+    });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !reduced && !document.hidden) start();
+        else cancelAnimationFrame(raf);
+      },
+      { rootMargin: "120px 0px" },
+    );
     const onVisibility = () => {
       if (document.hidden) cancelAnimationFrame(raf);
-      else if (!reduced) start();
+      else if (visible && !reduced) start();
     };
 
     seed();
-    if (reduced) render(0);
-    else start();
-
-    window.addEventListener("resize", onResize);
+    render(0);
+    ro.observe(box);
+    io.observe(box);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeId);
-      window.removeEventListener("resize", onResize);
+      ro.disconnect();
+      io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
   return (
+    <div aria-hidden="true" className="signal-field">
+      <div className="signal-sun" />
+      <canvas ref={ref} />
+    </div>
+  );
+}
+
+/** The page backdrop above the field: a quiet, slowly drifting glow, nothing else. */
+export function AIBackground() {
+  return (
     <div aria-hidden="true" className="ai-bg">
       <div className="ai-bg-glow" />
-      <div className="ai-bg-sun" />
-      <canvas ref={ref} className="ai-bg-canvas" />
     </div>
   );
 }
