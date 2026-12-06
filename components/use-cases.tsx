@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { prefillContact } from "@/lib/contact";
 import { ArrowUpRight, ChevronDown, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -65,22 +65,45 @@ function Detail({ item, approver }: { item: UseCase; approver?: string }) {
 export function UseCases({ items, approvers = {} }: { items: UseCase[]; approvers?: Record<string, string> }) {
   const [active, setActive] = useState(0);
   const item = items[active];
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+
+  // the highlight glides to the chosen tab (desktop list)
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = rowRefs.current[active];
+      if (el && el.offsetParent) setPill({ top: el.offsetTop, height: el.offsetHeight });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [active]);
 
   return (
     <div className="card grid overflow-hidden lg:grid-cols-[22rem_1fr]">
-      <div className="divide-y divide-line lg:divide-y-0 lg:space-y-1 lg:border-r lg:border-line lg:bg-well lg:p-3">
+      <div className="relative divide-y divide-line lg:divide-y-0 lg:space-y-1 lg:border-r lg:border-line lg:bg-well lg:p-3">
+        {pill && (
+          <span
+            aria-hidden="true"
+            className="uc-pill pointer-events-none absolute inset-x-3 hidden rounded-xl bg-card shadow-e2 ring-1 ring-[var(--card-ring)] lg:block"
+            style={{ top: pill.top, height: pill.height }}
+          />
+        )}
         {items.map((u, i) => {
           const on = i === active;
           return (
             <div key={u.title}>
               <button
+                ref={(el) => {
+                  rowRefs.current[i] = el;
+                }}
                 type="button"
                 aria-expanded={on}
                 aria-controls="use-case-panel"
                 onClick={() => setActive(i)}
                 className={cn(
                   "ctl-row flex w-full items-center gap-4 px-5 py-4 text-left transition-[background,box-shadow] duration-200 lg:rounded-xl lg:px-4 lg:py-3.5",
-                  on ? "lg:bg-card lg:shadow-e2" : "lg:hover:bg-card/70",
+                  "relative", !on && "lg:hover:bg-card/50",
                 )}
               >
                 <span className={cn("ctl-num font-mono text-xs tabular-nums transition-colors duration-200", on ? "text-primary" : "text-faint")}>0{i + 1}</span>

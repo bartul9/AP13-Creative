@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
-import { ServiceVignette } from "@/components/service-vignettes";
+import { ServiceVignette, serviceTint } from "@/components/service-vignettes";
 import { PilotPlan } from "@/components/pilot-plan";
 import { UseCases } from "@/components/use-cases";
 import { CaseFile } from "@/components/case-file";
@@ -119,26 +119,18 @@ export default function HomePage() {
                 <article
                   key={s.id}
                   id={s.id}
-                  className={cn("card card-hover group flex scroll-mt-28 flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
+                  style={serviceTint(s.id)}
+                  className={cn("theme-dark svc-card flex scroll-mt-28 flex-col", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
-                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && "max-md:hidden")}>
-                    <ServiceVignette id={s.id} />
-                  </div>
-                  <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-9 lg:py-6")}>
-                    <h3 className="h-card">{s.title}</h3>
-                    <p className="copy mt-3">{s.plain}</p>
-                    <ul className="check-list mt-5 space-y-2.5 border-t border-line pt-5 text-[0.9375rem] max-md:hidden">
-                      {s.deliverables.slice(0, 3).map((d) => (
-                        <li key={d}>
-                          <span className="check">
-                            <Check />
-                          </span>
-                          {d}
-                        </li>
-                      ))}
-                    </ul>
+                  <ServiceVignette id={s.id} className={cn(i >= 2 && "max-md:hidden", wide && "lg:order-2 lg:h-auto lg:min-h-72 lg:w-[52%] lg:flex-shrink-0 lg:pb-6")} />
+                  <div className={cn("relative flex flex-1 flex-col px-7 pb-8 sm:px-8", i >= 2 ? "pt-8 md:pt-3" : "pt-3", wide && "lg:justify-center lg:p-12")}>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="h-card">{s.title}</h3>
+                      <span className="svc-num">{String(i + 1).padStart(2, "0")}</span>
+                    </div>
+                    <p className="copy mt-3 text-muted-foreground">{s.plain}</p>
                     {wide && (
-                      <a href="#pilot" className="link-arrow mt-auto pt-5">
+                      <a href="#pilot" className="link-arrow mt-7">
                         Not sure where to start? Start with the audit <ArrowUpRight />
                       </a>
                     )}
@@ -151,7 +143,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ PILOT ============================ */}
-      <section id="pilot" className="section border-t border-line bg-card">
+      <section id="pilot" className="section section-veil section-beam relative border-t border-line">
         <div className="shell">
           <SectionHeader
             index="02"
@@ -167,7 +159,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ USE CASES ============================ */}
-      <section id="use-cases" className="section border-t border-line">
+      <section id="use-cases" className="section section-beam relative border-t border-line">
         <div className="shell">
           <SectionHeader
             index="03"
@@ -245,7 +237,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ FOUNDER ============================ */}
-      <section id="about" className="section border-t border-line bg-card">
+      <section id="about" className="section section-veil section-beam relative border-t border-line">
         <div className="shell grid gap-12 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-16">
           <Reveal>
             <figure className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-[1.25rem] sm:max-w-sm border border-line bg-[#05080f] shadow-e4 lg:mx-0">
@@ -301,7 +293,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ PACKAGES ============================ */}
-      <section id="pricing" className="section border-t border-line">
+      <section id="pricing" className="section section-beam relative border-t border-line">
         <div className="shell">
           <SectionHeader
             index="07"
@@ -345,7 +337,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ FAQ ============================ */}
-      <section id="faq" className="section border-t border-line bg-card">
+      <section id="faq" className="section section-veil section-beam relative border-t border-line">
         <div className="shell grid gap-x-16 gap-y-4 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader
             className="lg:sticky lg:top-28 lg:self-start"
@@ -372,7 +364,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ CONTACT ============================ */}
-      <section id="contact" className="shell pb-24">
+      <section id="contact" className="shell pb-48 sm:pb-72">
         <Reveal>
           <div className="theme-dark panel-dark grid lg:grid-cols-[1.05fr_0.95fr]">
             <div aria-hidden="true" className="panel-glow" />

@@ -63,9 +63,10 @@ export function Hero() {
 
         <div className="intro mt-16 flex flex-col gap-5 border-t border-line pt-8 md:mt-20 md:flex-row md:items-center md:gap-10" style={{ ["--d" as string]: 5 }}>
           <span className="label flex-shrink-0">I build with</span>
-          <ul className="logo-row flex flex-wrap items-center gap-x-8 gap-y-4 md:gap-x-10">
-            {toolLogos.map((t) => (
-              <li key={t.name} className="flex items-center gap-2 text-[0.9375rem] font-medium tracking-[-0.01em]">
+          <div className="marquee min-w-0 flex-1">
+          <ul className="logo-row marquee-track flex items-center gap-x-12">
+            {[...toolLogos, ...toolLogos].map((t, i) => (
+              <li key={`${t.name}-${i}`} aria-hidden={i >= toolLogos.length || undefined} className="flex flex-shrink-0 items-center gap-2 text-[0.9375rem] font-medium tracking-[-0.01em]">
                 {t.path && (
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[1.125rem] fill-current">
                     <path d={t.path} />
@@ -75,6 +76,7 @@ export function Hero() {
               </li>
             ))}
           </ul>
+          </div>
         </div>
       </div>
     </section>

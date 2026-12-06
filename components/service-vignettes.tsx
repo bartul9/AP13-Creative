@@ -7,14 +7,10 @@ import { Check, FileText, Search, Sparkles, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function Stage({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div aria-hidden="true" className={cn("well flex h-52 items-center justify-center p-5", className)}>
-      <div className="relative w-full">{children}</div>
-    </div>
-  );
+  return <div className={cn("stage-inner relative w-full", className)}>{children}</div>;
 }
 
-const mini = "rounded-lg border border-line bg-card shadow-e1";
+const mini = "glass rounded-lg";
 
 function Integrations() {
   const left = ["Inbox", "CRM", "ERP"];
@@ -36,7 +32,7 @@ function Integrations() {
               <path key={d} d={d} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="dash-flow" opacity="0.7" />
             ))}
           </svg>
-          <div className="v-pop relative my-9 flex size-11 items-center justify-center rounded-xl bg-[var(--n-900)] text-[var(--c-300)] shadow-glow">
+          <div className="v-pop v-solid relative my-9 flex size-11 items-center justify-center rounded-xl">
             <Sparkles className="size-5" />
           </div>
         </div>
@@ -68,7 +64,7 @@ function Automation() {
         ))}
         <div className="flex h-11 items-center justify-between gap-2 bg-warn-soft px-3 text-[0.8125rem] font-semibold text-warn">
           Post to ERP?
-          <span className="v-pop inline-block rounded-md bg-[var(--n-900)] px-2.5 py-1 text-xs font-semibold text-white">Approve</span>
+          <span className="v-pop v-solid inline-block rounded-md px-2.5 py-1 text-xs font-semibold">Approve</span>
         </div>
       </div>
     </Stage>
@@ -103,7 +99,7 @@ function Assistants() {
     <Stage>
       <div className="mx-auto max-w-xs space-y-2.5 text-[0.8125rem]">
         <div className={cn(mini, "mr-10 rounded-bl-sm px-3 py-2")}>Can I move my booking to Friday?</div>
-        <div className="v-pop ml-10 rounded-lg rounded-br-sm bg-[var(--n-900)] px-3 py-2 text-white shadow-e2">
+        <div className="v-pop v-solid ml-10 rounded-lg rounded-br-sm px-3 py-2 font-medium">
           Yes. 10:00 or 14:30 are free. Which one?
         </div>
         <div className="flex items-center gap-2.5 pl-1 text-primary">
@@ -123,25 +119,25 @@ function Products() {
   return (
     <Stage>
       <div className={cn(mini, "mx-auto max-w-xs overflow-hidden")}>
-        <div className="flex h-7 items-center gap-1.5 border-b border-line bg-secondary px-2.5">
-          <span className="size-1.5 rounded-full bg-[var(--n-300)]" />
-          <span className="size-1.5 rounded-full bg-[var(--n-300)]" />
-          <span className="size-1.5 rounded-full bg-[var(--n-300)]" />
+        <div className="flex h-7 items-center gap-1.5 border-b border-line bg-white/[0.04] px-2.5">
+          <span className="size-1.5 rounded-full bg-white/25" />
+          <span className="size-1.5 rounded-full bg-white/25" />
+          <span className="size-1.5 rounded-full bg-white/25" />
         </div>
         <div className="grid grid-cols-[4.5rem_1fr]">
           <div className="space-y-1.5 border-r border-line p-2.5">
-            <div className="h-2 rounded bg-[var(--n-100)]" />
-            <div className="h-2 w-4/5 rounded bg-[var(--c-200)]" />
-            <div className="h-2 w-3/5 rounded bg-[var(--n-100)]" />
-            <div className="h-2 w-4/5 rounded bg-[var(--n-100)]" />
+            <div className="h-2 rounded bg-white/10" />
+            <div className="h-2 w-4/5 rounded bg-[var(--c-400)]/60" />
+            <div className="h-2 w-3/5 rounded bg-white/10" />
+            <div className="h-2 w-4/5 rounded bg-white/10" />
           </div>
           <div className="space-y-2 p-2.5">
             <div className="v-pop flex w-fit items-center gap-1.5 text-[0.75rem] font-semibold text-primary">
               <Sparkles className="size-3.5" /> Generating
             </div>
-            <div className="h-2 rounded bg-[var(--n-100)]" />
-            <div className="h-2 w-11/12 rounded bg-[var(--n-100)]" />
-            <div className="h-2 w-2/3 rounded bg-gradient-to-r from-[var(--c-300)] to-transparent" />
+            <div className="h-2 rounded bg-white/10" />
+            <div className="h-2 w-11/12 rounded bg-white/10" />
+            <div className="h-2 w-2/3 rounded bg-gradient-to-r from-[var(--c-400)] to-transparent" />
           </div>
         </div>
       </div>
@@ -173,7 +169,7 @@ function Strategy() {
               key={label}
               className={cn(
                 "rounded-lg px-2 py-1.5 font-mono text-[0.625rem] font-medium uppercase tracking-[0.06em]",
-                on ? "bg-[var(--c-50,#e6fbfd)] text-primary ring-1 ring-primary/40" : "bg-[var(--n-50,#f4f6f8)] text-faint",
+                on ? "bg-[rgba(34,211,234,0.12)] text-primary ring-1 ring-primary/40" : "bg-white/[0.04] text-faint",
               )}
             >
               {label}
@@ -182,7 +178,7 @@ function Strategy() {
           {dots.map(([x, y, hot], i) => (
             <span
               key={i}
-              className={cn("absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full", hot ? "bg-primary shadow-[0_0_0_4px_rgba(34,211,234,0.18)]" : "bg-[var(--n-300,#c3ccd4)]", i === 0 && "v-pop")}
+              className={cn("absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full", hot ? "bg-primary shadow-[0_0_0_4px_rgba(34,211,234,0.18)]" : "bg-white/25", i === 0 && "v-pop")}
               style={{ left: `${x}%`, top: `${y}%` }}
             />
           ))}
@@ -199,7 +195,7 @@ function Strategy() {
 function Fallback() {
   return (
     <Stage>
-      <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-[var(--n-900)] text-[var(--c-300)]">
+      <div className="v-solid mx-auto flex size-12 items-center justify-center rounded-xl">
         <User className="size-5" />
       </div>
     </Stage>
@@ -215,8 +211,27 @@ const map: Record<string, () => ReactNode> = {
   strategy: Strategy,
 };
 
-export function ServiceVignette({ id }: { id: string }) {
-  const V = map[id] ?? Fallback;
-  return <V />;
+/** the two light colours (r g b) each service card glows in */
+const tints: Record<string, [string, string]> = {
+  integrations: ["34 211 234", "63 123 255"],
+  automation: ["63 123 255", "34 211 234"],
+  knowledge: ["139 107 255", "34 211 234"],
+  assistants: ["34 211 234", "139 107 255"],
+  products: ["63 123 255", "139 107 255"],
+  strategy: ["34 211 234", "18 161 80"],
+};
+
+export function serviceTint(id: string) {
+  const [a, b] = tints[id] ?? ["34 211 234", "63 123 255"];
+  return { ["--sa" as string]: a, ["--sb" as string]: b };
 }
 
+/** the lit stage a service's little UI floats on, at the top of its card */
+export function ServiceVignette({ id, className }: { id: string; className?: string }) {
+  const V = map[id] ?? Fallback;
+  return (
+    <div aria-hidden="true" className={cn("svc-visual flex h-64 items-center justify-center px-6 pt-6", className)}>
+      <V />
+    </div>
+  );
+}
