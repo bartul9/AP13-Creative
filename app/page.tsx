@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Database, GitBranch, KeyRound } from "lucide-react";
-import type { SafetyPoint } from "@/lib/ai-content";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Hero } from "@/components/hero";
@@ -9,8 +8,9 @@ import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
 import { ServiceModules } from "@/components/service-modules";
 import { PilotPlan } from "@/components/pilot-plan";
-import { UseCaseApp } from "@/components/use-case-app";
+import { UseCaseWall } from "@/components/use-case-wall";
 import { CaseFile } from "@/components/case-file";
+import { SafetyPanel } from "@/components/safety-panel";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
 import { LocalTime } from "@/components/local-time";
@@ -20,33 +20,8 @@ import { cn } from "@/lib/utils";
 import {
   homeFaqs as faqs,
   pilotSteps,
-  safetyPoints,
   aboutFacts,
 } from "@/lib/ai-content";
-
-const ownership = [
-  {
-    icon: GitBranch,
-    label: "Code",
-    title: "Your code",
-    text: "In your GitHub from the first commit, documented for any future developer.",
-    chips: ["Your GitHub", "Documented"],
-  },
-  {
-    icon: Database,
-    label: "Data & prompts",
-    title: "Your prompts and data",
-    text: "Prompts, datasets and test sets are versioned, handed over and explained.",
-    chips: ["Versioned", "Handed over"],
-  },
-  {
-    icon: KeyRound,
-    label: "Accounts",
-    title: "Your accounts",
-    text: "Keys and infrastructure sit in your accounts. Switch model provider without a rewrite.",
-    chips: ["Your keys", "Model-agnostic"],
-  },
-];
 
 const tiers = [
   {
@@ -135,10 +110,10 @@ export default function HomePage() {
             index="03"
             kicker="Use cases"
             title="Where AI pays for itself first."
-            description="Click through a sample workspace: something comes in, the AI prepares it, you approve."
+            description="Five workflows where AI earns back its cost fastest. Each one runs live below."
           />
           <Reveal>
-            <UseCaseApp />
+            <UseCaseWall />
           </Reveal>
         </div>
       </section>
@@ -160,107 +135,78 @@ export default function HomePage() {
             description="You know which model answers, which data it sees, and what it is allowed to do."
           />
           <Reveal>
-            <div className="theme-dark panel-dark overflow-hidden">
-              <div aria-hidden="true" className="panel-glow" />
-              <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_60%_at_100%_0%,#000,transparent)]" />
-              <ul className="relative grid divide-line sm:grid-cols-2 sm:divide-x lg:grid-cols-4 max-sm:divide-y">
-                {safetyPoints.map((p, i) => {
-                  const Icon = p.icon;
-                  return (
-                    <li key={p.label} style={{ ["--si" as string]: i }} className={cn("stagger-item flex flex-col p-6 sm:p-8", i >= 2 && "sm:max-lg:border-t sm:max-lg:border-line", i === 2 && "sm:max-lg:border-l-0")}>
-                      <Icon className="size-5 text-primary" />
-                      <h3 className="mt-5 text-[1.1875rem] font-semibold tracking-[-0.02em]">{p.title}</h3>
-                      <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{p.text}</p>
-                      <div aria-hidden="true" className="mt-auto pt-6 max-sm:hidden">
-                        <SafetyFooter kind={p.footer} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="relative border-t border-line p-6 sm:p-8 lg:p-10">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h3 className="text-[1.5rem] font-semibold tracking-[-0.02em]">Everything I build belongs to you.</h3>
-                  <p className="text-[0.9375rem] text-muted-foreground">No platform lock-in, no per-seat licence.</p>
-                </div>
-                <ul className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">
-                  {ownership.map((o) => {
-                    const Icon = o.icon;
-                    return (
-                      <li key={o.label} className="stagger-item flex gap-4" style={{ ["--si" as string]: 4 + ownership.indexOf(o) }}>
-                        <Icon className="mt-0.5 size-5 flex-shrink-0 text-primary" />
-                        <div>
-                          <p className="text-[1.0625rem] font-semibold">{o.title}</p>
-                          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
+            <SafetyPanel />
           </Reveal>
         </div>
       </section>
 
       {/* ============================ FOUNDER ============================ */}
-      <section id="about" className="section section-veil section-beam relative border-t border-line">
-        <div className="shell grid gap-12 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-16">
-          <Reveal>
-            <figure className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-[1.25rem] sm:max-w-sm border border-line bg-[#05080f] shadow-e4 lg:mx-0">
-              <div className="relative aspect-[5/6] w-full">
-                <Image
-                  src="/luka-portrait.webp"
-                  alt="Luka Bartulović, CEO of AP13"
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 22rem, 24rem"
-                />
-              </div>
-              <figcaption className="theme-dark flex items-center justify-between gap-3 border-t border-line px-5 py-4">
-                <span>
-                  <span className="block font-display font-semibold">Luka Bartulović</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">CEO, AP13</span>
-                </span>
-                <span className="badge badge-ok">
-                  <span className="size-1.5 rounded-full bg-current" /> Split, EU
-                </span>
-              </figcaption>
-            </figure>
-          </Reveal>
-
-          <div>
-            <Reveal group>
-              <p className="eyebrow">
-                <span className="eyebrow-num">06</span>
-                Who builds it
-              </p>
-              <blockquote className="mt-6 font-display text-[clamp(1.75rem,3.4vw,3rem)] font-medium leading-[1.1] tracking-[-0.035em] text-muted-foreground">
-                &ldquo;Most AI projects fail between the demo and production. That gap is{" "}
-                <span className="text-foreground">exactly where we work.</span>&rdquo;
-              </blockquote>
-              <p className="lead mt-6 max-w-2xl">
-                I&apos;m Luka, CEO of AP13. We build AI that does real work:
-                agents that automate workflows, assistants grounded in company
-                data, and AI features inside products people use every day.
-              </p>
-            </Reveal>
-            <Reveal className="about-facts mt-9">
-              {aboutFacts.map((f) => {
+      <section id="about" className="section section-veil relative overflow-hidden border-t border-line">
+        <Reveal className="shell ab">
+          <div className="ab-copy">
+            <p className="eyebrow">
+              <span className="eyebrow-num">06</span>
+              Who builds it
+            </p>
+            <blockquote className="ab-quote">
+              <Words text="“Most AI projects fail between the demo and production. That gap is" />{" "}
+              <span className="ab-hl">
+                <Words text="exactly where we work.”" start={12} />
+              </span>
+            </blockquote>
+            <p className="lead mt-6 max-w-xl">
+              I&apos;m Luka, CEO of AP13. We build AI that does real work: agents that automate
+              workflows, assistants grounded in company data, and AI features inside products people
+              use every day.
+            </p>
+            <ul className="ab-facts">
+              {aboutFacts.map((f, i) => {
                 const Icon = f.icon;
                 return (
-                  <div key={f.title} className="about-fact">
-                    <span className="about-fact-ico">
-                      <Icon className="size-[1.125rem]" strokeWidth={1.75} />
+                  <li key={f.title} className={`ab-fact ab-fact-${i}`} style={{ ["--fi" as string]: i }}>
+                    <span className="ab-fact-ico">
+                      <Icon className="size-4" strokeWidth={1.75} />
                     </span>
-                    <p className="mt-4 text-[1.0625rem] font-semibold tracking-[-0.01em]">{f.title}</p>
-                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{f.text}</p>
-                  </div>
+                    <span>
+                      <span className="block text-[0.9375rem] font-semibold tracking-[-0.01em]">{f.title}</span>
+                      <span className="block text-[0.8125rem] text-muted-foreground">{f.text}</span>
+                    </span>
+                  </li>
                 );
               })}
-            </Reveal>
+            </ul>
           </div>
-        </div>
+
+          <figure className="ab-stage">
+            <div aria-hidden="true" className="ab-halo" />
+            <span aria-hidden="true" className="ab-ring ab-ring-1" />
+            <span aria-hidden="true" className="ab-ring ab-ring-2">
+              <i />
+            </span>
+            <span aria-hidden="true" className="ab-ring ab-ring-3">
+              <i />
+            </span>
+            {[0, 1, 2, 3, 4, 5].map((k) => (
+              <span key={k} aria-hidden="true" className="ab-spark" style={{ ["--k" as string]: k }} />
+            ))}
+            <div className="ab-photo">
+              <Image
+                src="/luka-portrait.webp"
+                alt="Luka Bartulović, CEO of AP13"
+                fill
+                className="object-cover"
+                sizes="(min-width: 1024px) 30rem, 80vw"
+              />
+            </div>
+            <figcaption className="ab-name">
+              <span className="font-semibold">Luka Bartulović</span>
+              <span className="text-muted-foreground">CEO, AP13</span>
+              <span className="badge badge-ok">
+                <span className="size-1.5 rounded-full bg-current" /> Split, EU
+              </span>
+            </figcaption>
+          </figure>
+        </Reveal>
       </section>
 
       {/* ============================ PACKAGES ============================ */}
@@ -366,42 +312,5 @@ export default function HomePage() {
         </Reveal>
       </section>
     </>
-  );
-}
-
-/** decorative strip at the foot of each safety card */
-function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
-  if (kind === "approval") {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="badge badge-warn">Pending</span>
-        <ArrowRight className="size-3.5 text-faint" />
-        <span className="badge badge-ok safety-approved">
-          <Check className="size-3" strokeWidth={3} /> Approved
-        </span>
-      </div>
-    );
-  }
-  if (kind === "accuracy") {
-    return (
-      <div>
-        <div className="flex items-center justify-between font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-faint">
-          <span>Test set · your examples</span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: 0.9 }} />
-        </div>
-      </div>
-    );
-  }
-  const chips = kind === "chips-data" ? ["EU region", "No training"] : ["Spend cap", "Alerts"];
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {chips.map((c) => (
-        <span key={c} className="chip">
-          {c}
-        </span>
-      ))}
-    </div>
   );
 }

@@ -157,28 +157,28 @@ export const safetyPoints: SafetyPoint[] = [
     icon: ShieldCheck,
     label: "Data",
     title: "Your data stays yours",
-    text: "Models that never train on your data, access by role, and EU or self-hosted options when compliance needs it.",
+    text: "Never used for training. EU or self-hosted when you need it.",
     footer: "chips-data",
   },
   {
     icon: UserCheck,
     label: "Approval",
     title: "A person approves what matters",
-    text: "Anything important waits for a click. When the model is unsure, it asks instead of guessing.",
+    text: "Important actions wait for a click. Unsure? It asks.",
     footer: "approval",
   },
   {
     icon: Gauge,
     label: "Accuracy",
     title: "Accuracy is a number",
-    text: "Each feature is tested on your real examples, before launch and after every change.",
+    text: "Tested on your real examples, before launch and after every change.",
     footer: "accuracy",
   },
   {
     icon: Wallet,
     label: "Cost",
     title: "Costs are capped",
-    text: "Spend caps and alerts on your own account, and a log of every decision the system makes.",
+    text: "Spend caps, alerts and a log of every decision.",
     footer: "chips-cost",
   },
 ];
@@ -209,10 +209,10 @@ export const pilotSteps = [
 
 /** How AP13 and Luka are described: no years of experience, Luka shown as CEO only. */
 export const aboutFacts = [
-  { icon: Globe2, title: "Europe and the US", text: "Multiple projects delivered for clients on both sides of the Atlantic." },
-  { icon: Sparkles, title: "Early AI adopter", text: "Building with AI since its early beginnings, long before it was a trend." },
-  { icon: GraduationCap, title: "Master of Technology", text: "Formal engineering training behind every system we build." },
-  { icon: Users, title: "A small team", text: "Specialists who ship, and you always have a direct line to me." },
+  { icon: Globe2, title: "Europe and the US", text: "Projects on both sides of the Atlantic" },
+  { icon: Sparkles, title: "Early AI adopter", text: "Building with AI since the early days" },
+  { icon: GraduationCap, title: "Master of Technology", text: "Formal engineering behind every build" },
+  { icon: Users, title: "A small team", text: "Specialists, with a direct line to me" },
 ];
 
 /** Portfolio, kept brief: most client work is under NDA. */
