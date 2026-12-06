@@ -4304,10 +4304,12 @@
 }
 .ab-photo {
   position: relative;
-  width: min(86%, 26rem);
-  aspect-ratio: 659 / 612;
-  margin-top: 1.25rem;
-  filter: drop-shadow(0 30px 40px rgba(10, 60, 90, 0.18));
+  width: min(80%, 24rem);
+  aspect-ratio: 1;
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  /* the photo keeps its own dark backdrop, cut to its blue circle */
+  mask-image: radial-gradient(closest-side at 50% 47%, #000 93%, transparent 95.5%);
 }
 .ab-name {
   position: relative;
@@ -4397,7 +4399,7 @@
     width: 25rem;
   }
   .ab-photo {
-    width: 30rem;
+    width: 29rem;
     margin-top: 0;
   }
 }

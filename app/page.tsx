@@ -191,10 +191,10 @@ export default function HomePage() {
             ))}
             <div className="ab-photo">
               <Image
-                src="/luka-cutout.webp"
+                src="/luka-portrait.webp"
                 alt="Luka Bartulović, CEO of AP13"
                 fill
-                className="object-contain object-bottom"
+                className="object-cover"
                 sizes="(min-width: 1024px) 30rem, 80vw"
               />
             </div>
