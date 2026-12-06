@@ -41,7 +41,14 @@ export async function POST(req: Request) {
   });
 
   if (!res.ok) {
-    return NextResponse.json({ error: "send_failed" }, { status: 502 });
+    // Resend explains the failure (unverified sender domain, test sender to a
+    // non-owner address, bad key); log it so it shows in Vercel's runtime logs.
+    const detail = await res.json().catch(() => ({}));
+    console.error("[lead] Resend rejected the email", res.status, detail);
+    return NextResponse.json(
+      { error: "send_failed", status: res.status, reason: (detail as { message?: string }).message ?? null },
+      { status: 502 },
+    );
   }
   return NextResponse.json({ ok: true });
 }
