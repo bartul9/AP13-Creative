@@ -6,6 +6,7 @@ import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { CardSpotlight } from "@/components/card-spotlight";
+import { AIBackground } from "@/components/ai-background";
 
 const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
@@ -132,6 +133,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
+        <AIBackground />
         <Navigation />
         <main id="main">{children}</main>
         <Footer />

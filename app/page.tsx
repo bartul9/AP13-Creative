@@ -151,7 +151,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ PILOT ============================ */}
-      <section id="pilot" className="section border-t border-line bg-card">
+      <section id="pilot" className="section section-veil border-t border-line">
         <div className="shell">
           <SectionHeader
             index="02"
@@ -245,7 +245,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ FOUNDER ============================ */}
-      <section id="about" className="section border-t border-line bg-card">
+      <section id="about" className="section section-veil border-t border-line">
         <div className="shell grid gap-12 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-16">
           <Reveal>
             <figure className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-[1.25rem] sm:max-w-sm border border-line bg-[#05080f] shadow-e4 lg:mx-0">
@@ -345,7 +345,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ FAQ ============================ */}
-      <section id="faq" className="section border-t border-line bg-card">
+      <section id="faq" className="section section-veil border-t border-line">
         <div className="shell grid gap-x-16 gap-y-4 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader
             className="lg:sticky lg:top-28 lg:self-start"
