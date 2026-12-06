@@ -144,7 +144,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ CASE FILE ============================ */}
-      <section id="work" className="section section-beam relative border-t border-line">
+      <section id="work" className="section section-veil section-beam relative border-t border-line">
         <div className="shell relative">
           <CaseFile />
         </div>
