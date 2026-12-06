@@ -33,22 +33,22 @@ const ownership = [
   {
     icon: GitBranch,
     label: "Code",
-    title: "Your repository, from the first commit",
-    text: "Everything lives in your GitHub, documented and readable by any future developer.",
+    title: "Your code",
+    text: "In your GitHub from the first commit, documented for any future developer.",
     chips: ["Your GitHub", "Documented"],
   },
   {
     icon: Database,
     label: "Data & prompts",
-    title: "Prompts, datasets and evaluations are yours",
-    text: "The parts that make your AI good are handed over, versioned and explained.",
+    title: "Your prompts and data",
+    text: "Prompts, datasets and test sets are versioned, handed over and explained.",
     chips: ["Versioned", "Handed over"],
   },
   {
     icon: KeyRound,
     label: "Accounts",
-    title: "Your model and cloud accounts",
-    text: "API keys and infrastructure sit in your accounts, so costs are transparent. The build is model-agnostic, so you can switch provider without a rewrite.",
+    title: "Your accounts",
+    text: "Keys and infrastructure sit in your accounts. Switch model provider without a rewrite.",
     chips: ["Your keys", "Model-agnostic"],
   },
 ];
@@ -200,20 +200,19 @@ export default function HomePage() {
             title="Built so nothing is a black box."
             description="You know which model answers, which data it sees, and what it is allowed to do."
           />
-          <Reveal group className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <Reveal group className="grid gap-5 md:grid-cols-2">
             {safetyPoints.map((p) => {
               const Icon = p.icon;
               return (
-                <div key={p.label} className="card card-hover flex flex-col p-6 sm:p-7">
-                  <div className="flex items-center justify-between">
+                <div key={p.label} className="card card-hover grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-8">
+                  <div>
                     <span className="icon-tile">
                       <Icon className="size-5" />
                     </span>
-                    <span className="label">{p.label}</span>
+                    <h3 className="mt-5 text-[1.375rem] font-semibold tracking-[-0.02em]">{p.title}</h3>
+                    <p className="copy mt-2 max-w-md">{p.text}</p>
                   </div>
-                  <h3 className="h-card mt-6">{p.title}</h3>
-                  <p className="copy mt-3">{p.text}</p>
-                  <div aria-hidden="true" className="mt-auto pt-6">
+                  <div aria-hidden="true" className="sm:min-w-[11rem] sm:self-end sm:justify-self-end">
                     <SafetyFooter kind={p.footer} />
                   </div>
                 </div>
@@ -221,23 +220,19 @@ export default function HomePage() {
             })}
           </Reveal>
           <Reveal className="mt-5">
-            <div className="card grid gap-6 p-6 sm:p-8 lg:grid-cols-[14rem_1fr] lg:items-center">
-              <div>
-                <p className="label">Ownership</p>
-                <h3 className="h-card mt-3">Everything I build belongs to you.</h3>
+            <div className="theme-dark panel-dark p-6 sm:p-8 lg:p-10">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                <h3 className="text-[1.5rem] font-semibold tracking-[-0.02em]">Everything I build belongs to you.</h3>
+                <p className="text-[0.9375rem] text-muted-foreground">No platform lock-in, no per-seat licence.</p>
               </div>
-              <ul className="grid gap-5 md:grid-cols-3">
+              <ul className="mt-8 grid gap-6 border-t border-line pt-8 md:grid-cols-3 md:gap-10">
                 {ownership.map((o) => {
                   const Icon = o.icon;
                   return (
-                    <li key={o.label} className="flex gap-3.5">
-                      <span className="icon-tile flex-shrink-0">
-                        <Icon className="size-5" />
-                      </span>
-                      <div>
-                        <p className="font-semibold leading-snug">{o.title}</p>
-                        <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
-                      </div>
+                    <li key={o.label}>
+                      <Icon className="size-5 text-primary" />
+                      <p className="mt-4 text-[1.0625rem] font-semibold">{o.title}</p>
+                      <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
                     </li>
                   );
                 })}

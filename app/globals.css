@@ -176,10 +176,10 @@
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
-  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
     monospace;
 
   --color-background: var(--background);
@@ -254,7 +254,6 @@
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv11", "ss03";
   }
 
   h1,
@@ -297,7 +296,7 @@
 @layer components {
   /* ---------- layout ---------- */
   .shell {
-    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-10;
   }
   .section {
     padding-block: clamp(4rem, 8vw, 6.5rem);
@@ -981,6 +980,16 @@
     animation-delay: 260ms;
   }
 
+  /* ---------- hero demo ---------- */
+  .step-rise {
+    animation: line-in 420ms var(--ease-out) both;
+  }
+  .shimmer {
+    background: linear-gradient(90deg, var(--n-100) 0%, rgba(34, 211, 234, 0.25) 50%, var(--n-100) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+  }
+
   /* ---------- console / demo ---------- */
   .log-line {
     animation: line-in 320ms var(--ease-out) both;
@@ -1106,6 +1115,14 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
   }
 }
 @keyframes line-in {

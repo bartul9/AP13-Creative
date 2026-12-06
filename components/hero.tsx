@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { RunDemo } from "@/components/run-demo";
+import { HeroDemo } from "@/components/hero-demo";
 import { AVAILABILITY, BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
 
 const facts = [
@@ -25,7 +25,7 @@ export function Hero() {
       </div>
 
       <div className="shell relative pb-14 pt-32 md:pb-20 md:pt-40">
-        <div className="grid items-center gap-x-14 gap-y-14 lg:grid-cols-[1.02fr_0.98fr]">
+        <div className="grid items-center gap-x-14 gap-y-14 lg:grid-cols-[1.1fr_0.9fr] xl:gap-x-24">
           <div>
             <p className="intro inline-flex items-center gap-2.5 rounded-full border border-line bg-card/80 py-1.5 pl-3 pr-3.5 text-sm font-medium text-muted-foreground shadow-e1 backdrop-blur">
               <span className="status-dot" />
@@ -56,21 +56,17 @@ export function Hero() {
             </p>
           </div>
 
-          <div className="intro-pop relative mx-auto w-full max-w-[34rem] lg:mx-0 lg:justify-self-end">
-            <div aria-hidden="true" className="absolute -inset-x-6 -bottom-8 top-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(34,211,234,0.35),transparent)] blur-2xl" />
-            <div className="ticks">
-              <div className="bezel relative">
-                <RunDemo />
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-2.5 pb-1.5 pt-3">
-                  <span className="label">Connected</span>
-                  {connected.map((c) => (
-                    <span key={c} className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted-foreground">
-                      <span className="size-1.5 rounded-full bg-[var(--success)]" />
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              </div>
+          <div className="intro-pop relative mx-auto w-full max-w-[32rem] lg:mx-0 lg:justify-self-end">
+            <div aria-hidden="true" className="absolute -inset-x-8 -bottom-10 top-8 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(34,211,234,0.28),transparent)] blur-2xl" />
+            <HeroDemo />
+            <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 lg:justify-start">
+              <span className="text-[0.8125rem] text-faint">Works with</span>
+              {connected.map((c) => (
+                <span key={c} className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted-foreground">
+                  <span className="size-1.5 rounded-full bg-[var(--success)]" />
+                  {c}
+                </span>
+              ))}
             </div>
           </div>
         </div>

@@ -62,7 +62,7 @@ export function Navigation() {
       >
         Skip to content
       </a>
-      <div className="nav-bar relative mx-auto backdrop-blur-xl backdrop-saturate-150 flex h-[3.75rem] max-w-[1200px] items-center justify-between overflow-hidden rounded-2xl pl-3 pr-2.5 sm:pl-4">
+      <div className="nav-bar relative mx-auto backdrop-blur-xl backdrop-saturate-150 flex h-[3.75rem] max-w-[1300px] items-center justify-between overflow-hidden rounded-2xl pl-3 pr-2.5 sm:pl-4">
         <Link href="/" className="flex items-center gap-3 rounded-lg" aria-label="AP13 home">
           <Image
             src="/ap13-cyber-mark.png"
@@ -127,7 +127,7 @@ export function Navigation() {
       <div
         id="mobile-menu"
         className={cn(
-          "nav-bar mx-auto mt-2 !bg-card max-w-[1200px] origin-top overflow-hidden rounded-2xl transition-[opacity,transform,visibility] duration-200 ease-out lg:hidden",
+          "nav-bar mx-auto mt-2 !bg-card max-w-[1300px] origin-top overflow-hidden rounded-2xl transition-[opacity,transform,visibility] duration-200 ease-out lg:hidden",
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
         )}
       >
