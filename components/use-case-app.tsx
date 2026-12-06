@@ -315,16 +315,10 @@ export function UseCaseApp() {
               <p className="ucapp-kicker">{demo.area}</p>
               <h3 className="mt-1 text-xl font-semibold tracking-tight md:text-2xl">{demo.title}</h3>
             </div>
-            <ol className="ucapp-steps">
-              {STEPS.map((_, i) => (
-                <li key={i}>
-                  <button type="button" onClick={() => go(d, i)} className={cn("ucapp-step", i === step && "is-on", i < step && "is-done")}>
-                    <span className="ucapp-step-n">{i < step ? <Check className="size-3" strokeWidth={3} /> : i + 1}</span>
-                    <span className="max-sm:hidden">{stepLabel(i)}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            <span className="ucapp-signer">
+              <UserCheck className="size-3.5" />
+              Signs off: {demo.signer}
+            </span>
           </div>
 
           <div key={`${d}-${step}`} className="ucapp-stage">
@@ -334,10 +328,17 @@ export function UseCaseApp() {
           </div>
 
           <div className="ucapp-foot">
-            <span className="ucapp-signer">
-              <UserCheck className="size-3.5" />
-              Signs off: {demo.signer}
-            </span>
+            <ol className="ucapp-steps" aria-label="Steps">
+              {STEPS.map((_, i) => (
+                <li key={i} className="contents">
+                  {i > 0 ? <span aria-hidden className={cn("ucapp-step-line", i <= step && "is-done")} /> : null}
+                  <button type="button" onClick={() => go(d, i)} aria-current={i === step ? "step" : undefined} className={cn("ucapp-step", i === step && "is-on", i < step && "is-done")}>
+                    <span className="ucapp-step-n">{i < step ? <Check className="size-3" strokeWidth={3} /> : i + 1}</span>
+                    <span className="max-sm:hidden">{stepLabel(i)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
             <span className="flex items-center gap-2">
               <button type="button" onClick={() => (step > 0 ? go(d, step - 1) : go((d + demos.length - 1) % demos.length))} className="ucapp-btn" aria-label="Back">
                 <ArrowLeft className="size-4" />
@@ -373,6 +374,17 @@ function StepIn({ demo }: { demo: Demo }) {
               <span className="block truncate text-xs text-faint">{m}</span>
             </span>
             {i === 0 ? <span className="ucapp-new">New</span> : null}
+          </li>
+        ))}
+        <li aria-hidden className="ucapp-q-label">Earlier</li>
+        {[0, 1].map((k) => (
+          <li key={k} aria-hidden className="ucapp-q ucapp-q-ghost">
+            <span className="ucapp-q-dot" />
+            <span className="flex-1 space-y-1.5">
+              <i className="ucapp-skel w-3/4" />
+              <i className="ucapp-skel w-1/3" />
+            </span>
+            <Check className="size-3.5 text-faint" />
           </li>
         ))}
       </ul>
@@ -428,6 +440,15 @@ function StepApprove({ demo, approved, onApprove }: { demo: Demo; approved: bool
   return (
     <div className="ucapp-split ucapp-split-even">
       <div className={cn("ucapp-result", done && "is-done")}>
+        {demo.kind === "email" || demo.kind === "lead" || demo.kind === "chat" ? (
+          <div className="ucapp-quote">
+            <span className="ucapp-avatar ucapp-avatar-xs">{demo.preview.name[0]}</span>
+            <p className="min-w-0">
+              <span className="font-medium text-foreground">{demo.preview.name}</span>
+              <span className="mt-0.5 line-clamp-2 block">{demo.preview.body}</span>
+            </p>
+          </div>
+        ) : null}
         <p className="ucapp-kicker">{demo.result.label}</p>
         <p className="mt-2.5 text-[0.9375rem] leading-relaxed">{demo.result.text}</p>
         {demo.result.chips ? (
@@ -439,6 +460,15 @@ function StepApprove({ demo, approved, onApprove }: { demo: Demo; approved: bool
             ))}
           </div>
         ) : null}
+        <dl className="ucapp-checked">
+          <p className="ucapp-side-label !px-0">Checked by the agent</p>
+          {demo.fields.map(([k, v, warn], i) => (
+            <div key={`${k}${i}`}>
+              <dt>{k}</dt>
+              <dd className={cn(warn && "is-warn")}>{v}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="mt-5 flex items-center justify-end gap-2">
           {demo.action && !approved ? (
             <>

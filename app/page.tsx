@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
-import { ServiceFlow } from "@/components/service-flow";
+import { ServiceModules } from "@/components/service-modules";
 import { PilotPlan } from "@/components/pilot-plan";
 import { UseCaseApp } from "@/components/use-case-app";
 import { CaseFile } from "@/components/case-file";
@@ -104,10 +104,10 @@ export default function HomePage() {
             index="01"
             kicker="Services"
             title="What I build for you."
-            description="Six kinds of systems. Each one plugs into the tools you already run."
+            description="Six modules. Pick the ones you need; each plugs into the tools you already run."
           />
           <Reveal>
-            <ServiceFlow />
+            <ServiceModules />
           </Reveal>
         </div>
       </section>
