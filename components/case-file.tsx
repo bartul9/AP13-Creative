@@ -1,56 +1,43 @@
+import { ArrowUpRight, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { CaseDiagram } from "@/components/case-diagram";
-import { caseFile } from "@/lib/ai-content";
-import { Words } from "@/components/words";
+import { SectionHeader } from "@/components/section-header";
+import { portfolio } from "@/lib/ai-content";
 
-/**
- * The one real, current project. Dark band with the agent flow diagram.
- * The one real, current project: meta, the agent flow and three short blocks.
- */
-export function CaseFile({ as: Tag = "h2", compact = false }: { as?: "h1" | "h2"; compact?: boolean }) {
+/** Selected work, in brief: one card per project. */
+export function CaseFile() {
   return (
-    <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
-      <Reveal group>
-        <p className="eyebrow">
-          <span className="eyebrow-num">04</span>
-          Case file · current project
-        </p>
-        <Tag className="h-section mt-5">
-          <Words text={caseFile.title} />
-        </Tag>
-        <dl className="mt-8 divide-y divide-line border-y border-line">
-          {caseFile.meta.map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-4 py-3">
-              <dt className="label pt-1">{k}</dt>
-              <dd className="flex items-center gap-2.5 text-[0.9375rem]">
-                {k === "Status" && <span className="status-dot" />}
-                {v}
-              </dd>
+    <>
+      <SectionHeader
+        index="04"
+        kicker="Work"
+        title="Selected work."
+        description="Most client work is under NDA, so here it is in brief. Ask on a call for the details."
+      />
+      <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {portfolio.map((p) => (
+          <article key={p.title} className="work-card">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="work-tag">{p.tags[0]}</span>
+              <span className="work-tag work-tag-soft">{p.tags[1]}</span>
             </div>
-          ))}
-        </dl>
-        {compact && (
-          <>
-            <p className="copy mt-6 max-w-xl">{caseFile.summary}</p>
-          </>
-        )}
-      </Reveal>
-      <Reveal delay={120}>
-        <CaseDiagram />
-      </Reveal>
-      {!compact && (
-        <Reveal group className="grid gap-4 md:grid-cols-3 lg:col-span-2">
-          {caseFile.blocks.map((b, i) => (
-            <div key={b.label} className="card card-dark card-hover h-full p-6">
-              <p className="flex items-center gap-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-primary">
-                <span className="text-faint">0{i + 1}</span>
-                {b.label}
-              </p>
-              <p className="mt-3 leading-relaxed text-muted-foreground">{b.text}</p>
+            <h3 className="mt-6 text-[1.375rem] font-semibold leading-tight tracking-[-0.02em] md:text-[1.5rem]">{p.title}</h3>
+            <p className="mt-3 text-[1rem] leading-relaxed text-muted-foreground">{p.text}</p>
+            <div aria-hidden className="work-rail">
+              {p.parts.map((part, i) => (
+                <span key={part} className="work-part" style={{ "--i": i } as React.CSSProperties}>
+                  {i === 1 ? <Sparkles className="size-3.5" /> : null}
+                  {part}
+                </span>
+              ))}
             </div>
-          ))}
-        </Reveal>
-      )}
-    </div>
+          </article>
+        ))}
+      </Reveal>
+      <p className="mt-6 text-sm text-muted-foreground">
+        <a href="#contact" className="link-arrow inline-flex">
+          Talk about a project like these <ArrowUpRight className="size-4" />
+        </a>
+      </p>
+    </>
   );
 }

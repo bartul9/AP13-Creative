@@ -42,8 +42,8 @@ export function Footer() {
               <span className="font-display text-lg font-semibold tracking-tight">AP13</span>
             </Link>
             <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-muted-foreground">
-              AI integrations and automation, built and shipped by one senior
-              engineer. Your code, your accounts, your data.
+              AI integrations and automation, built and shipped by a small
+              senior team. Your code, your accounts, your data.
             </p>
             <a
               href="https://www.linkedin.com/company/ap13-dev"
