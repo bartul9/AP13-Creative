@@ -1423,3 +1423,36 @@
     scroll-padding-inline: 2rem;
   }
 }
+
+/* service vignettes play once as their card arrives: ticks land, then the result pops */
+.js .rv-group[data-in] .well .v-tick {
+  animation: v-tick 420ms var(--ease-spring) both;
+  animation-delay: calc(var(--rv-d, 0ms) + 500ms + var(--k, 0) * 180ms);
+}
+.js .rv-group[data-in] .well .v-pop {
+  animation: v-arrive 600ms var(--ease-out) both;
+  animation-delay: calc(var(--rv-d, 0ms) + 1050ms);
+}
+.js .rv-group:not([data-in]) .well :is(.v-tick, .v-pop) {
+  opacity: 0;
+}
+@keyframes v-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes v-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
