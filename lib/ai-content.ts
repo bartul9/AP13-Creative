@@ -11,7 +11,6 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
-import type { UseCase } from "@/components/use-cases";
 
 export type AiService = {
   id: string;
@@ -141,78 +140,6 @@ export const aiServices: AiService[] = [
   },
 ];
 
-export const useCases: UseCase[] = [
-  {
-    area: "Customer support",
-    title: "Inbox & ticket triage",
-    problem:
-      "Support teams lose hours reading, tagging and routing repetitive emails and tickets before anyone writes a reply.",
-    build: [
-      "Classifier for intent, urgency and language",
-      "Agent that pulls order or account context",
-      "Draft replies queued for one-click approval",
-    ],
-    outcome:
-      "Faster first responses and a team that spends its time on the conversations that actually need a human.",
-    stack: ["Claude", "Helpdesk API", "n8n"],
-  },
-  {
-    area: "Sales",
-    title: "Lead qualification agent",
-    problem:
-      "Inbound leads wait in a form inbox while sales reps research companies by hand.",
-    build: [
-      "Enrichment from public company data",
-      "Fit scoring against your ideal customer",
-      "Automatic CRM records and meeting proposals",
-    ],
-    outcome:
-      "Every lead is researched and scored within seconds, and good ones get a meeting slot while they are still interested.",
-    stack: ["OpenAI", "CRM", "Calendar API"],
-  },
-  {
-    area: "Operations",
-    title: "Document processing",
-    problem:
-      "Invoices, contracts and forms arrive as PDFs and scans, and someone retypes them into spreadsheets or an ERP.",
-    build: [
-      "OCR and layout-aware extraction",
-      "Validation rules and confidence thresholds",
-      "Export to ERP, sheets or database",
-    ],
-    outcome:
-      "Structured, validated data without manual retyping, and humans only review the documents the model is unsure about.",
-    stack: ["Vision models", "Python", "PostgreSQL"],
-  },
-  {
-    area: "Internal tools",
-    title: "Company knowledge assistant",
-    problem:
-      "Answers live in wikis, drives and old chat threads, so the same questions get asked again and again.",
-    build: [
-      "Connectors for Drive, Notion, Confluence or files",
-      "Permission-aware retrieval with citations",
-      "Slack or Teams interface",
-    ],
-    outcome:
-      "New and existing staff find answers in seconds, with a source link they can trust.",
-    stack: ["RAG", "pgvector", "Slack"],
-  },
-  {
-    area: "Reporting",
-    title: "Automated reports & insights",
-    problem:
-      "Weekly reports are assembled by hand from five dashboards and rarely explain why numbers moved.",
-    build: [
-      "Scheduled data pulls from your sources",
-      "AI-written summaries and anomaly notes",
-      "Delivery by email, Slack or PDF",
-    ],
-    outcome:
-      "Reports arrive on time, every time, with the context leadership actually asks for.",
-    stack: ["SQL", "LLM", "Cron"],
-  },
-];
 
 export type SafetyPoint = {
   icon: LucideIcon;
@@ -258,13 +185,6 @@ export const safetyPoints: SafetyPoint[] = [
    ============================================================ */
 
 /** who signs off each use case */
-export const approvers: Record<string, string> = {
-  "Inbox & ticket triage": "Support lead, one click",
-  "Lead qualification agent": "Sales rep, before outreach",
-  "Document processing": "Ops, only low-confidence docs",
-  "Company knowledge assistant": "Nobody: answers cite sources",
-  "Automated reports & insights": "Manager, before sending",
-};
 
 export const pilotSteps = [
   {

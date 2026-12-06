@@ -7,9 +7,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
-import { ServiceHub } from "@/components/service-hub";
+import { ServiceFlow } from "@/components/service-flow";
 import { PilotPlan } from "@/components/pilot-plan";
-import { UseCases } from "@/components/use-cases";
+import { UseCaseApp } from "@/components/use-case-app";
 import { CaseFile } from "@/components/case-file";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
@@ -18,12 +18,9 @@ import { Words } from "@/components/words";
 import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import {
-  aiServices,
-  approvers,
   homeFaqs as faqs,
   pilotSteps,
   safetyPoints,
-  useCases,
   workingRules,
 } from "@/lib/ai-content";
 
@@ -110,7 +107,7 @@ export default function HomePage() {
             description="Six kinds of systems. Each one plugs into the tools you already run."
           />
           <Reveal>
-            <ServiceHub />
+            <ServiceFlow />
           </Reveal>
         </div>
       </section>
@@ -138,10 +135,10 @@ export default function HomePage() {
             index="03"
             kicker="Use cases"
             title="Where AI pays for itself first."
-            description="The most common problems I solve. Pick one to see what I build, what changes for your team, and who signs off."
+            description="Click through a sample workspace: something comes in, the AI prepares it, you approve."
           />
           <Reveal>
-            <UseCases items={useCases} approvers={approvers} />
+            <UseCaseApp />
           </Reveal>
         </div>
       </section>
