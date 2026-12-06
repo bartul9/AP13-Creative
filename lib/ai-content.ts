@@ -5,6 +5,9 @@ import {
   MessagesSquare,
   Plug,
   ShieldCheck,
+  Globe2,
+  GraduationCap,
+  Users,
   Sparkles,
   UserCheck,
   Wallet,
@@ -204,11 +207,12 @@ export const pilotSteps = [
   },
 ];
 
-export const workingRules = [
-  { title: "Fixed, written scope", text: "You know what you get and what it costs before I start." },
-  { title: "Demos, not status updates", text: "Working software on your data every week, twice a week during the pilot." },
-  { title: "A direct line", text: "You talk to me, the person writing the code. No account managers." },
-  { title: "An honest no", text: "If AI is the wrong tool for the task, I say so on the first call." },
+/** How AP13 and Luka are described: no years of experience, Luka shown as CEO only. */
+export const aboutFacts = [
+  { icon: Globe2, title: "Europe and the US", text: "Multiple projects delivered for clients on both sides of the Atlantic." },
+  { icon: Sparkles, title: "Early AI adopter", text: "Building with AI since its early beginnings, long before it was a trend." },
+  { icon: GraduationCap, title: "Master of Technology", text: "Formal engineering training behind every system we build." },
+  { icon: Users, title: "A small team", text: "Specialists who ship, and you always have a direct line to me." },
 ];
 
 export const caseFile = {
@@ -251,8 +255,8 @@ export const homeFaqs = [
     a: "Model usage is billed by the provider straight to your own account, at their prices, with a spend cap set. The pilot verdict includes an estimate of the monthly running cost, so you see it before you commit to a production build.",
   },
   {
-    q: "You're one person. What if you're unavailable?",
-    a: "Everything is built so it doesn't depend on me. The code is in your repository, the accounts and keys are yours, and every build ends with documentation and a handover to your team, so another developer can pick it up.",
+    q: "You're a small team. What if someone is unavailable?",
+    a: "Everything is built so it doesn't depend on any one person. The code is in your repository, the accounts and keys are yours, and every build ends with documentation and a handover to your team, so another developer can pick it up.",
   },
   {
     q: "We already run AI. Can you improve it?",

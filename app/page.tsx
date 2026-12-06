@@ -21,7 +21,7 @@ import {
   homeFaqs as faqs,
   pilotSteps,
   safetyPoints,
-  workingRules,
+  aboutFacts,
 } from "@/lib/ai-content";
 
 const ownership = [
@@ -144,10 +144,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================ CASE FILE ============================ */}
-      <section id="work" className="theme-dark section relative overflow-hidden">
-        <div aria-hidden="true" className="panel-glow" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_30rem_at_90%_0%,rgba(34,211,234,0.14),transparent_70%)]" />
-        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_80%_10%,#000,transparent)]" />
+      <section id="work" className="section section-beam relative border-t border-line">
         <div className="shell relative">
           <CaseFile />
         </div>
@@ -214,7 +211,7 @@ export default function HomePage() {
               <div className="relative aspect-[5/6] w-full">
                 <Image
                   src="/luka-portrait.webp"
-                  alt="Luka Bartulović, founder of AP13"
+                  alt="Luka Bartulović, CEO of AP13"
                   fill
                   className="object-cover"
                   sizes="(min-width: 1024px) 22rem, 24rem"
@@ -223,7 +220,7 @@ export default function HomePage() {
               <figcaption className="theme-dark flex items-center justify-between gap-3 border-t border-line px-5 py-4">
                 <span>
                   <span className="block font-display font-semibold">Luka Bartulović</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">Founder · AI &amp; full-stack engineer</span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">CEO, AP13</span>
                 </span>
                 <span className="badge badge-ok">
                   <span className="size-1.5 rounded-full bg-current" /> Split, EU
@@ -240,23 +237,27 @@ export default function HomePage() {
               </p>
               <blockquote className="mt-6 font-display text-[clamp(1.75rem,3.4vw,3rem)] font-medium leading-[1.1] tracking-[-0.035em] text-muted-foreground">
                 &ldquo;Most AI projects fail between the demo and production. That gap is{" "}
-                <span className="text-foreground">exactly where I work.</span>&rdquo;
+                <span className="text-foreground">exactly where we work.</span>&rdquo;
               </blockquote>
               <p className="lead mt-6 max-w-2xl">
-                I&apos;m a senior full-stack engineer with 6+ years of shipping
-                production web and mobile software for clients across Europe and
-                the US. Today the focus is AI: agents that automate real
-                workflows, assistants grounded in company data, and AI features
-                inside products people use every day.
+                I&apos;m Luka, CEO of AP13. We build AI that does real work:
+                agents that automate workflows, assistants grounded in company
+                data, and AI features inside products people use every day.
               </p>
             </Reveal>
-            <Reveal group className="mt-9 grid gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-2">
-              {workingRules.map((r) => (
-                <div key={r.title}>
-                  <h3 className="font-sans text-base font-semibold tracking-normal">{r.title}</h3>
-                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.text}</p>
-                </div>
-              ))}
+            <Reveal className="about-facts mt-9">
+              {aboutFacts.map((f) => {
+                const Icon = f.icon;
+                return (
+                  <div key={f.title} className="about-fact">
+                    <span className="about-fact-ico">
+                      <Icon className="size-[1.125rem]" strokeWidth={1.75} />
+                    </span>
+                    <p className="mt-4 text-[1.0625rem] font-semibold tracking-[-0.01em]">{f.title}</p>
+                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{f.text}</p>
+                  </div>
+                );
+              })}
             </Reveal>
           </div>
         </div>

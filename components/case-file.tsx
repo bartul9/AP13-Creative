@@ -1,56 +1,51 @@
 import { Reveal } from "@/components/reveal";
-import { CaseDiagram } from "@/components/case-diagram";
+import { CaseDemo } from "@/components/case-demo";
 import { caseFile } from "@/lib/ai-content";
 import { Words } from "@/components/words";
 
 /**
- * The one real, current project. Dark band with the agent flow diagram.
- * The one real, current project: meta, the agent flow and three short blocks.
+ * The current client project: the story on the left, and on the right a
+ * sample of the product itself that visitors can try.
  */
-export function CaseFile({ as: Tag = "h2", compact = false }: { as?: "h1" | "h2"; compact?: boolean }) {
+export function CaseFile() {
   return (
-    <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-16">
       <Reveal group>
         <p className="eyebrow">
           <span className="eyebrow-num">04</span>
           Case file · current project
         </p>
-        <Tag className="h-section mt-5">
+        <h2 className="h-section mt-5">
           <Words text={caseFile.title} />
-        </Tag>
-        <dl className="mt-8 divide-y divide-line border-y border-line">
+        </h2>
+        <p className="lead mt-5 max-w-xl">{caseFile.summary}</p>
+        <dl className="case-meta mt-8">
           {caseFile.meta.map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-4 py-3">
-              <dt className="label pt-1">{k}</dt>
-              <dd className="flex items-center gap-2.5 text-[0.9375rem]">
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>
                 {k === "Status" && <span className="status-dot" />}
                 {v}
               </dd>
             </div>
           ))}
         </dl>
-        {compact && (
-          <>
-            <p className="copy mt-6 max-w-xl">{caseFile.summary}</p>
-          </>
-        )}
-      </Reveal>
-      <Reveal delay={120}>
-        <CaseDiagram />
-      </Reveal>
-      {!compact && (
-        <Reveal group className="grid gap-4 md:grid-cols-3 lg:col-span-2">
+        <ol className="case-story mt-8">
           {caseFile.blocks.map((b, i) => (
-            <div key={b.label} className="card card-dark card-hover h-full p-6">
-              <p className="flex items-center gap-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-primary">
-                <span className="text-faint">0{i + 1}</span>
-                {b.label}
-              </p>
-              <p className="mt-3 leading-relaxed text-muted-foreground">{b.text}</p>
-            </div>
+            <li key={b.label}>
+              <span className="case-story-n">0{i + 1}</span>
+              <div>
+                <p className="case-story-label">{b.label}</p>
+                <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{b.text}</p>
+              </div>
+            </li>
           ))}
-        </Reveal>
-      )}
+        </ol>
+      </Reveal>
+      <Reveal delay={120} className="lg:sticky lg:top-28">
+        <CaseDemo />
+        <p className="mt-4 text-center text-xs text-faint">Sample data. The client and their product are under NDA.</p>
+      </Reveal>
     </div>
   );
 }
