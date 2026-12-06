@@ -1,5 +1,7 @@
 "use client";
 
+import { PREFILL_EVENT } from "@/lib/contact";
+
 import type React from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, Check, Loader2, TriangleAlert } from "lucide-react";
@@ -27,20 +29,19 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
+    const apply = (topic: string, estimate?: string | null) => {
+      if (!topic && !estimate) return;
+      const line = [topic && `I'd like to talk about: ${topic}.`, estimate && `My estimate: ${estimate}.`].filter(Boolean).join("\n");
+      setData((d) => ({ ...d, topic, message: line }));
+    };
     const q = new URLSearchParams(window.location.search);
-    const topic = q.get("topic") ?? "";
-    const estimate = q.get("estimate");
-    if (topic || estimate) {
-      setData((d) => ({
-        ...d,
-        topic,
-        message:
-          d.message ||
-          [topic && `I'd like to talk about: ${topic}.`, estimate && `My estimate: ${estimate}.`]
-            .filter(Boolean)
-            .join("\n"),
-      }));
-    }
+    apply(q.get("topic") ?? "", q.get("estimate"));
+    const onPrefill = (e: Event) => {
+      const { topic, estimate } = (e as CustomEvent<{ topic: string; estimate?: string }>).detail;
+      apply(topic, estimate);
+    };
+    window.addEventListener(PREFILL_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
   }, []);
 
   const set = (key: keyof Data) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

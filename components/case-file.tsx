@@ -1,12 +1,10 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { CaseDiagram } from "@/components/case-diagram";
 import { caseFile } from "@/lib/ai-content";
 
 /**
  * The one real, current project. Dark band with the agent flow diagram.
- * `compact` (home): meta + one summary paragraph + link; full (/projects): three blocks.
+ * The one real, current project: meta, the agent flow and three short blocks.
  */
 export function CaseFile({ as: Tag = "h2", compact = false }: { as?: "h1" | "h2"; compact?: boolean }) {
   return (
@@ -28,9 +26,6 @@ export function CaseFile({ as: Tag = "h2", compact = false }: { as?: "h1" | "h2"
         {compact && (
           <>
             <p className="copy mt-6 max-w-xl">{caseFile.summary}</p>
-            <Link href="/projects" className="link-arrow mt-6">
-              Read the case file <ArrowUpRight />
-            </Link>
           </>
         )}
       </Reveal>

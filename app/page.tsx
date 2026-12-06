@@ -109,21 +109,16 @@ export default function HomePage() {
             kicker="Services"
             title="What I build for you."
             description="Six kinds of systems. Each one plugs into the tools you already run."
-            aside={
-              <Link href="/services" className="link-arrow">
-                All services in detail <ArrowUpRight />
-              </Link>
-            }
           />
           <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
             {aiServices.map((s, i) => {
               const Icon = serviceIcons[s.id] ?? s.icon;
               const wide = i === 5;
               return (
-                <Link
+                <article
                   key={s.id}
-                  href={`/services#${s.id}`}
-                  className={cn("card card-link group flex flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
+                  id={s.id}
+                  className={cn("card card-hover group flex scroll-mt-28 flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
                   <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && i <= 4 && "max-sm:hidden")}>
                     <ServiceVignette id={s.id} />
@@ -136,11 +131,23 @@ export default function HomePage() {
                       <h3 className="h-card">{s.title}</h3>
                     </div>
                     <p className="copy mt-4">{s.plain}</p>
-                    <span className="link-arrow mt-auto pt-5">
-                      {wide ? "Start with an audit" : "What's included"} <ArrowUpRight />
-                    </span>
+                    <ul className="check-list mt-5 space-y-2.5 border-t border-line pt-5 text-[0.9375rem]">
+                      {s.deliverables.slice(0, 3).map((d) => (
+                        <li key={d}>
+                          <span className="check">
+                            <Check />
+                          </span>
+                          {d}
+                        </li>
+                      ))}
+                    </ul>
+                    {wide && (
+                      <a href="#contact" className="link-arrow mt-auto pt-5">
+                        Start with an audit <ArrowUpRight />
+                      </a>
+                    )}
                   </div>
-                </Link>
+                </article>
               );
             })}
           </Reveal>
@@ -151,7 +158,7 @@ export default function HomePage() {
       <section id="pilot" className="section border-t border-line bg-card">
         <div className="shell">
           <SectionHeader
-            kicker="Start here · the 2-week pilot"
+            kicker="How it works · the 2-week pilot"
             title="Start with two weeks, not a six-month project."
             description="One workflow, your real data, a working prototype, and a number that says how well it performs. If it isn't good enough, you stop there and keep everything."
           />
@@ -159,40 +166,6 @@ export default function HomePage() {
             <PilotPlan steps={pilotSteps} />
           </Reveal>
 
-          <Reveal group className="mt-6 grid gap-5 lg:grid-cols-3">
-            {tiers.map((t) => (
-              <div key={t.name} className={cn("card card-hover flex flex-col p-6 sm:p-7", t.featured && "theme-dark card-feature")}>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="h-card">{t.name}</h3>
-                  <span className={cn("badge", t.featured && "badge-ok")}>{t.time}</span>
-                </div>
-                <p className="mt-6 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">{t.price}</p>
-                <p className="mt-2 text-[0.9375rem] text-muted-foreground">{t.note}</p>
-                <ul className="check-list mt-6 space-y-3 border-t border-line pt-6 text-[0.9375rem]">
-                  {t.features.map((f) => (
-                    <li key={f}>
-                      <span className="check">
-                        <Check />
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </Reveal>
-
-          <Reveal className="mt-10 flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:items-center">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href={BOOKING_URL} {...bookingProps}>
-                Book the pilot call
-                <ArrowRight />
-              </Link>
-            </Button>
-            <p className="max-w-md text-[0.9375rem] text-muted-foreground">
-              30 minutes. We pick the one workflow worth piloting.
-            </p>
-          </Reveal>
         </div>
       </section>
 
@@ -215,7 +188,7 @@ export default function HomePage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_30rem_at_90%_0%,rgba(34,211,234,0.14),transparent_70%)]" />
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_80%_10%,#000,transparent)]" />
         <div className="shell relative">
-          <CaseFile compact />
+          <CaseFile />
         </div>
       </section>
 
@@ -246,6 +219,30 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </Reveal>
+          <Reveal className="mt-5">
+            <div className="card grid gap-6 p-6 sm:p-8 lg:grid-cols-[14rem_1fr] lg:items-center">
+              <div>
+                <p className="label">Ownership</p>
+                <h3 className="h-card mt-3">Everything I build belongs to you.</h3>
+              </div>
+              <ul className="grid gap-5 md:grid-cols-3">
+                {ownership.map((o) => {
+                  const Icon = o.icon;
+                  return (
+                    <li key={o.label} className="flex gap-3.5">
+                      <span className="icon-tile flex-shrink-0">
+                        <Icon className="size-5" />
+                      </span>
+                      <div>
+                        <p className="font-semibold leading-snug">{o.title}</p>
+                        <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -304,66 +301,55 @@ export default function HomePage() {
                 </div>
               ))}
             </Reveal>
-            <Reveal className="mt-9">
-              <Link href="/about" className="link-arrow">
-                More about me and AP13 <ArrowUpRight />
-              </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================ PACKAGES ============================ */}
+      <section id="pricing" className="section border-t border-line">
+        <div className="shell">
+          <SectionHeader
+            kicker="Packages"
+            title="Pick the size that fits."
+            description="Every project starts with the pilot. You only commit to more once it has proven itself on your data."
+          />
+          <Reveal group className="grid gap-5 lg:grid-cols-3">
+            {tiers.map((t) => (
+              <div key={t.name} className={cn("card card-hover flex flex-col p-6 sm:p-7", t.featured && "theme-dark card-feature")}>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="h-card">{t.name}</h3>
+                  <span className={cn("badge", t.featured && "badge-ok")}>{t.time}</span>
+                </div>
+                <p className="mt-6 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">{t.price}</p>
+                <p className="mt-2 text-[0.9375rem] text-muted-foreground">{t.note}</p>
+                <ul className="check-list mt-6 space-y-3 border-t border-line pt-6 text-[0.9375rem]">
+                  {t.features.map((f) => (
+                    <li key={f}>
+                      <span className="check">
+                        <Check />
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </Reveal>
+
+          <div id="estimate" className="mt-16 scroll-mt-28 border-t border-line pt-16">
+            <Reveal>
+              <h3 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold tracking-[-0.025em]">What is the manual version costing you?</h3>
+              <p className="lead mt-3 mb-8 max-w-2xl">Move the sliders to match one repetitive task in your team.</p>
+            </Reveal>
+            <Reveal>
+              <CostCalculator />
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* ============================ OWNERSHIP ============================ */}
-      <section className="section border-t border-line">
-        <div className="shell">
-          <SectionHeader
-            kicker="Ownership"
-            title="Everything I build belongs to you."
-            description="No black-box platform, no per-seat licence, no hostage situation. Just software you own and understand."
-          />
-          <Reveal group className="grid gap-5 md:grid-cols-3">
-            {ownership.map((o) => {
-              const Icon = o.icon;
-              return (
-                <div key={o.label} className="card card-hover flex flex-col p-6 sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <span className="icon-tile">
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="label">{o.label}</span>
-                  </div>
-                  <h3 className="h-card mt-6">{o.title}</h3>
-                  <p className="copy mt-3">{o.text}</p>
-                  <div aria-hidden="true" className="mt-auto flex flex-wrap gap-1.5 pt-6">
-                    {o.chips.map((c) => (
-                      <span key={c} className="chip">
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ============================ CALCULATOR ============================ */}
-      <section id="estimate" className="section border-t border-line bg-card">
-        <div className="shell">
-          <SectionHeader
-            kicker="Estimate"
-            title="What is the manual version costing you?"
-            description="Move the sliders to match one repetitive task in your team."
-          />
-          <Reveal>
-            <CostCalculator />
-          </Reveal>
-        </div>
-      </section>
-
       {/* ============================ FAQ ============================ */}
-      <section id="faq" className="section border-t border-line">
+      <section id="faq" className="section border-t border-line bg-card">
         <div className="shell grid gap-x-16 gap-y-4 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader
             className="lg:sticky lg:top-28 lg:self-start"

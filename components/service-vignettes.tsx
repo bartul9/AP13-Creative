@@ -150,26 +150,47 @@ function Products() {
 }
 
 function Strategy() {
-  const rows: [string, string, number][] = [
-    ["Support inbox triage", "High", 0.92],
-    ["Invoice data entry", "High", 0.8],
-    ["Lead research", "Medium", 0.6],
-    ["Weekly reporting", "Medium", 0.48],
+  // effort vs impact matrix: where each candidate task lands
+  const quads: [string, boolean][] = [
+    ["Quick wins", true],
+    ["Big bets", false],
+    ["Nice to have", false],
+    ["Skip", false],
+  ];
+  const dots: [number, number, boolean][] = [
+    [22, 26, true],
+    [36, 38, true],
+    [70, 22, false],
+    [28, 72, false],
+    [78, 70, false],
   ];
   return (
     <Stage>
-      <div className={cn(mini, "mx-auto max-w-sm space-y-2.5 p-3.5")}>
-        {rows.map(([label, v, w], i) => (
-          <div key={label}>
-            <div className="flex items-center justify-between text-[0.8125rem]">
-              <span>{label}</span>
-              <span className={cn("font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-primary", i === 0 && "v-pop inline-block")}>{v}</span>
+      <div className={cn(mini, "relative mx-auto max-w-sm p-3")}>
+        <div className="relative grid h-28 grid-cols-2 grid-rows-2 gap-1.5">
+          {quads.map(([label, on]) => (
+            <div
+              key={label}
+              className={cn(
+                "rounded-lg px-2 py-1.5 font-mono text-[0.625rem] font-medium uppercase tracking-[0.06em]",
+                on ? "bg-[var(--c-50,#e6fbfd)] text-primary ring-1 ring-primary/40" : "bg-[var(--n-50,#f4f6f8)] text-faint",
+              )}
+            >
+              {label}
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
-              <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: w, ["--i" as string]: i }} />
-            </div>
-          </div>
-        ))}
+          ))}
+          {dots.map(([x, y, hot], i) => (
+            <span
+              key={i}
+              className={cn("absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full", hot ? "bg-primary shadow-[0_0_0_4px_rgba(34,211,234,0.18)]" : "bg-[var(--n-300,#c3ccd4)]", i === 0 && "v-pop")}
+              style={{ left: `${x}%`, top: `${y}%` }}
+            />
+          ))}
+        </div>
+        <div className="mt-2 flex justify-between font-mono text-[0.625rem] uppercase tracking-[0.06em] text-faint">
+          <span>Low effort</span>
+          <span>High effort</span>
+        </div>
       </div>
     </Stage>
   );

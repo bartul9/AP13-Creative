@@ -7,22 +7,23 @@ const linkGroups = [
   {
     title: "Studio",
     links: [
-      { href: "/about", label: "About" },
-      { href: "/projects", label: "Work" },
-      { href: "/#pilot", label: "The 2-week pilot" },
+      { href: "/#pilot", label: "How it works" },
+      { href: "/#work", label: "Work" },
+      { href: "/#about", label: "About" },
+      { href: "/#pricing", label: "Packages" },
       { href: "/#faq", label: "FAQ" },
-      { href: "/contact", label: "Contact" },
+      { href: "/#contact", label: "Contact" },
     ],
   },
   {
     title: "Services",
     links: [
-      { href: "/services#integrations", label: "AI integrations" },
-      { href: "/services#automation", label: "AI agents & automation" },
-      { href: "/services#knowledge", label: "Knowledge assistants" },
-      { href: "/services#assistants", label: "Chat & voice assistants" },
-      { href: "/services#products", label: "AI-native apps" },
-      { href: "/services#strategy", label: "AI strategy & audit" },
+      { href: "/#integrations", label: "AI integrations" },
+      { href: "/#automation", label: "AI agents & automation" },
+      { href: "/#knowledge", label: "Knowledge assistants" },
+      { href: "/#assistants", label: "Chat & voice assistants" },
+      { href: "/#products", label: "AI-native apps" },
+      { href: "/#strategy", label: "AI strategy & audit" },
     ],
   },
 ];

@@ -10,11 +10,12 @@ import { AVAILABILITY, BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/services", label: "Services" },
+  { href: "/#services", label: "Services" },
+  { href: "/#pilot", label: "How it works" },
   { href: "/#use-cases", label: "Use cases" },
-  { href: "/#pilot", label: "Pilot" },
-  { href: "/projects", label: "Work" },
-  { href: "/about", label: "About" },
+  { href: "/#work", label: "Work" },
+  { href: "/#about", label: "About" },
+  { href: "/#pricing", label: "Packages" },
 ];
 
 const booking = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {};
@@ -22,6 +23,23 @@ const booking = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer
 export function Navigation() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [section, setSection] = useState("");
+
+  // scroll-spy: highlight the nav item of the section in view
+  useEffect(() => {
+    const els = navItems
+      .map((n) => document.getElementById(n.href.split("#")[1]))
+      .filter((el): el is HTMLElement => !!el);
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setSection(e.target.id));
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -62,7 +80,7 @@ export function Navigation() {
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => {
-            const active = pathname === item.href;
+            const active = item.href === `/#${section}`;
             return (
               <Link
                 key={item.href}
@@ -114,14 +132,14 @@ export function Navigation() {
         )}
       >
         <nav aria-label="Mobile" className="flex flex-col p-2">
-          {[...navItems, { href: "/#faq", label: "FAQ" }, { href: "/contact", label: "Contact" }].map((item) => (
+          {[...navItems, { href: "/#faq", label: "FAQ" }, { href: "/#contact", label: "Contact" }].map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
               className={cn(
                 "flex min-h-12 items-center justify-between rounded-xl px-4 text-[1.0625rem] font-medium",
-                pathname === item.href ? "bg-secondary text-foreground" : "text-foreground/90 active:bg-secondary",
+                item.href === `/#${section}` ? "bg-secondary text-foreground" : "text-foreground/90 active:bg-secondary",
               )}
             >
               {item.label}

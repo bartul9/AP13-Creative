@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import { prefillContact } from "@/lib/contact";
 import { ArrowRight } from "lucide-react";
 
 const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
@@ -93,12 +93,13 @@ export function CostCalculator() {
             of it AI can take over is exactly what the pilot measures.
           </p>
         </div>
-        <Link
-          href={`/contact?topic=${encodeURIComponent("Cost estimate")}&estimate=${encodeURIComponent(estimate)}`}
+        <a
+          href="#contact"
+          onClick={() => prefillContact("Cost estimate", estimate)}
           className="relative inline-flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-[0.875rem] px-6 font-semibold text-[var(--btn-fg)] shadow-[var(--btn-shadow)] transition-transform duration-200 [background:var(--btn-bg)] hover:-translate-y-px sm:w-fit"
         >
           Send me this estimate <ArrowRight className="size-4" />
-        </Link>
+        </a>
       </div>
     </div>
   );

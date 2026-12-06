@@ -327,6 +327,14 @@ export const homeFaqs = [
     a: "Everything is built so it doesn't depend on me. The code is in your repository, the accounts and keys are yours, and every build ends with documentation and a handover to your team, so another developer can pick it up.",
   },
   {
+    q: "We already run AI. Can you improve it?",
+    a: "Yes. The usual three fixes are a security review (prompt injection, data leakage, access control, unsafe tool use), cost and speed tuning (caching, model routing, prompt tuning), and the data groundwork underneath: clean APIs, databases and pipelines.",
+  },
+  {
+    q: "Which models and tools do you use?",
+    a: "Whatever fits the job and your compliance needs: OpenAI, Anthropic Claude or Google Gemini through business tiers that don't train on your data, or self-hosted models when data must stay in the EU.",
+  },
+  {
     q: "What do you need from us?",
     a: "One person who knows the workflow, for the audit and the twice-weekly demos, and real examples of the task: emails, documents, tickets. You don't need AI experience in-house.",
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { prefillContact } from "@/lib/contact";
 import { ArrowUpRight, ChevronDown, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -51,10 +51,10 @@ function Detail({ item, approver }: { item: UseCase; approver?: string }) {
             </span>
           ))}
         </div>
-        <Link href={`/contact?topic=${encodeURIComponent(item.title)}`} className="link-arrow">
+        <a href="#contact" onClick={() => prefillContact(item.title)} className="link-arrow">
           Discuss this use case
           <ArrowUpRight />
-        </Link>
+        </a>
       </div>
     </div>
   );
