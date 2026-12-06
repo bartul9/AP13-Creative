@@ -2,11 +2,18 @@ import { convertToModelMessages, createUIMessageStreamResponse, isStepCount, str
 import { z } from "zod";
 import { agentInstructions, SECTION_IDS } from "@/lib/agent/knowledge";
 import { AGENT_MODEL, guard } from "@/lib/agent/guard";
+import { runTask } from "@/lib/agent/task";
 
 export const maxDuration = 30;
 
 /** The page tools only move the visitor's own page; the browser carries them out from the tool input. */
 const tools = {
+  run_task: tool({
+    description:
+      "Do a business task the visitor hands you (reply to an email, turn a document into an order, qualify a lead, summarise a report...). It runs in the live demo at the top of the page: your steps, the result waiting for their Approve, and the draft you wrote.",
+    inputSchema: z.object({ task: z.string().max(200).describe("the task in the visitor's words, cleaned up") }),
+    execute: async ({ task }) => runTask(task),
+  }),
   show_section: tool({
     description: "Scroll the visitor's page to a section and light it up.",
     inputSchema: z.object({ section: z.enum(SECTION_IDS) }),
@@ -56,6 +63,7 @@ export async function POST(req: Request) {
     messages: await convertToModelMessages(messages),
     tools,
     stopWhen: isStepCount(3),
+    maxRetries: 1,
     maxOutputTokens: 400,
     temperature: 0.4,
   });

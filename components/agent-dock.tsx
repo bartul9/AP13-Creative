@@ -1,14 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowUp, Calculator, ChevronDown, CornerDownRight, PenLine, ScanLine, Sparkles } from "lucide-react";
+import { ArrowUp, Calculator, ChevronDown, CornerDownRight, PenLine, Play, ScanLine } from "lucide-react";
 import { AgentCore } from "@/components/agent-core";
-import { prepareContact, setEstimate, spotlight, type ContactInput, type EstimateInput } from "@/lib/agent/actions";
+import { heroRun, heroThink, prepareContact, setEstimate, spotlight, type ContactInput, type EstimateInput, type HeroRun } from "@/lib/agent/actions";
 import { cn } from "@/lib/utils";
 
-/** Open the dock from anywhere on the page, optionally asking something straight away. */
+/** Open the agent from anywhere on the page, optionally asking something straight away. */
 export const OPEN_AGENT_EVENT = "ap13:agent-open";
 export function openAgent(ask?: string) {
   window.dispatchEvent(new CustomEvent<{ ask?: string }>(OPEN_AGENT_EVENT, { detail: { ask } }));
@@ -28,28 +28,26 @@ const SECTION_NAMES: Record<string, string> = {
   contact: "Contact",
 };
 
-/** What the agent offers in each part of the page. */
-const HINTS: Record<string, { line: string; ask: string }> = {
-  services: { line: "Not sure which of these fits? Tell me what eats your week.", ask: "Which service fits a 20-person sales team?" },
-  pilot: { line: "I can sketch what your first two weeks would look like.", ask: "What would a pilot measure for our support inbox?" },
-  "use-cases": { line: "Want one of these running in your team?", ask: "What could you automate in our order processing?" },
-  work: { line: "Ask me about any of these projects.", ask: "Tell me more about the real estate project" },
-  safety: { line: "Ask me where your data goes, and who approves what.", ask: "Does our data leave the EU?" },
-  about: { line: "Ask me anything about Luka and how we work.", ask: "Who actually builds the project?" },
-  pricing: { line: "Tell me your team size and I'll do the maths for you.", ask: "5 people spend 6 hours a week on invoices at €35/h" },
-  estimate: { line: "Give me your numbers, I'll fill this in for you.", ask: "8 people, 4 hours a week each, €45/h" },
-  faq: { line: "Didn't find your question? Ask me.", ask: "How fast could we start?" },
-  contact: { line: "Tell me what you need, I'll write the message for you.", ask: "Write a message: we want AI to answer support emails" },
+/** What the agent offers in each part of the page, as the input's placeholder. */
+const HINTS: Record<string, string> = {
+  top: "Ask anything, or give me a task",
+  services: "Tell me what eats your week",
+  pilot: "Ask what your first two weeks look like",
+  "use-cases": "Tell me a task, I'll say if AI fits",
+  work: "Ask about any of these projects",
+  safety: "Ask where your data goes",
+  about: "Ask anything about Luka",
+  pricing: "Tell me your team size, I'll do the maths",
+  estimate: "Give me your numbers",
+  faq: "Didn't find your question? Ask me",
+  contact: "Tell me what you need, I'll write it",
 };
-const DEFAULT_HINT = { line: "I'm the AP13 agent. Ask me anything, I'll show you on the page.", ask: "What would you automate first for us?" };
 
-const ACTIONS: Record<string, { icon: typeof ScanLine; label: (i: Record<string, unknown>) => string }> = {
-  "tool-show_section": { icon: ScanLine, label: (i) => `Showed you ${SECTION_NAMES[String(i.section)] ?? "the section"}` },
-  "tool-set_estimate": {
-    icon: Calculator,
-    label: (i) => `Filled the calculator: ${i.people} people × ${i.hours} h × €${i.rate}/h`,
-  },
-  "tool-prepare_message": { icon: PenLine, label: () => "Drafted your message below. Check it and press Send." },
+const ACTIONS: Record<string, { icon: typeof ScanLine; busy: string; done: (i: Record<string, unknown>) => string }> = {
+  "tool-run_task": { icon: Play, busy: "Working on it in the live demo…", done: () => "Done. Your result waits in the demo for your Approve" },
+  "tool-show_section": { icon: ScanLine, busy: "Finding it on the page…", done: (i) => `Showed you ${SECTION_NAMES[String(i.section)] ?? "the section"}` },
+  "tool-set_estimate": { icon: Calculator, busy: "Filling the calculator…", done: (i) => `Filled the calculator: ${i.people} people × ${i.hours} h × €${i.rate}/h` },
+  "tool-prepare_message": { icon: PenLine, busy: "Writing your message…", done: () => "Drafted your message in the form. Check it and press Send" },
 };
 
 /** **bold**, lists and links; elements only, never HTML */
@@ -83,67 +81,113 @@ function formatted(text: string): ReactNode {
   return out;
 }
 
-type ToolPart = { type: string; toolCallId: string; state: string; input?: Record<string, unknown> };
+type ToolPart = { type: string; toolCallId: string; state: string; input?: Record<string, unknown>; output?: unknown };
 const isToolPart = (p: UIMessage["parts"][number]): p is UIMessage["parts"][number] & ToolPart => p.type.startsWith("tool-");
 
+const MARGIN = 16;
+const SPRING = "cubic-bezier(0.22, 1.12, 0.36, 1)";
+
 /**
- * The site's agent. While the hero is on screen the hero's own agent is the star;
- * once you scroll on, it docks at the bottom of the screen, follows you from
- * section to section with something useful to offer, answers with real AI, and
- * acts on the page: it shows you sections, fills the cost calculator and drafts
- * your message (you still press Send).
+ * The site's agent, one bar for the whole page. It starts as the hero's input,
+ * where visitors ask questions or hand it real work (which then runs in the hero
+ * demo). Scroll past the hero and the same bar glides down and docks at the
+ * bottom of the screen, follows you from section to section, answers with real
+ * AI and acts on the page: it shows you sections, fills the cost calculator and
+ * drafts your message (you still press Send).
  */
 export function AgentDock() {
+  const [mode, setMode] = useState<"hero" | "dock">("hero");
+  const [ready, setReady] = useState(false);
   const [section, setSection] = useState("top");
-  const [heroVisible, setHeroVisible] = useState(true);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [pulse, setPulse] = useState(0);
-  const [recent, setRecent] = useState<string | null>(null); // the last thing it did on the page
+  const [recent, setRecent] = useState<string | null>(null);
   const handled = useRef(new Set<string>());
+  const wrap = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef(section);
   sectionRef.current = section;
+  const modeRef = useRef(mode);
 
   const { messages, sendMessage, status, error, clearError } = useChat({
     transport: new DefaultChatTransport({ api: "/api/agent" }),
   });
   const busy = status === "submitted" || status === "streaming";
 
-  // which section the visitor is reading, and whether the hero is still in view
-  useEffect(() => {
-    // the section crossing a line 40% down the screen is the one being read
-    const ids = Object.keys(SECTION_NAMES);
+  // where the bar sits: in the hero's slot while it is on screen, docked at the bottom otherwise
+  const place = useCallback((animate: boolean) => {
+    const el = wrap.current;
+    if (!el) return;
+    const slot = document.querySelector<HTMLElement>("[data-agent-slot]");
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const h = el.querySelector<HTMLElement>(".adock-bar")?.offsetHeight ?? 60;
+    const r = slot?.getBoundingClientRect();
+    const inHero = !!r && r.width > 0 && r.top < vh - h - MARGIN && r.top > 100;
+    // the conversation opens below the bar when there is room, above it otherwise
+    el.classList.toggle("is-up", !inHero || vh - (r!.top + h) < 320);
+    const next = inHero ? "hero" : "dock";
+    const width = inHero ? r!.width : Math.min(640, vw - 24);
+    const left = inHero ? r!.left : (vw - width) / 2;
+    const top = inHero ? r!.top : vh - h - MARGIN;
+
+    if (animate && next !== modeRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const from = el.getBoundingClientRect();
+      el.animate(
+        [
+          { top: `${from.top}px`, left: `${from.left}px`, width: `${from.width}px` },
+          { top: `${top}px`, left: `${left}px`, width: `${width}px` },
+        ],
+        { duration: 700, easing: SPRING },
+      );
+    }
+    el.style.top = `${top}px`;
+    el.style.left = `${left}px`;
+    el.style.width = `${width}px`;
+    if (next !== modeRef.current) {
+      modeRef.current = next;
+      setMode(next);
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    place(false);
+    const t = window.setTimeout(() => setReady(true), 700);
     let raf = 0;
-    const read = () => {
+    const frame = () => {
       raf = 0;
+      place(true);
+      // the section crossing a line 40% down the screen is the one being read
       const line = window.innerHeight * 0.4;
       let current = "top";
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) current = id;
+      for (const id of Object.keys(SECTION_NAMES)) {
+        const s = document.getElementById(id);
+        if (s && s.getBoundingClientRect().top <= line) current = id;
       }
       setSection(current);
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(read);
+      if (!raf) raf = requestAnimationFrame(frame);
     };
-    read();
+    frame();
+    // the hero lays itself out after fonts and its intro animation: follow it
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    const hero = document.querySelector(".hf");
-    const ho = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), { threshold: 0.05 });
-    if (hero) ho.observe(hero);
-    else setHeroVisible(false);
+    window.addEventListener("resize", onScroll);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(t);
       cancelAnimationFrame(raf);
-      ho.disconnect();
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [place]);
 
   // a small pulse each time it follows you into a new section
-  useEffect(() => setPulse((p) => p + 1), [section]);
+  useEffect(() => setPulse((p) => p + 1), [section, mode]);
   useEffect(() => {
     if (!recent) return;
     const t = window.setTimeout(() => setRecent(null), 9000);
@@ -155,31 +199,41 @@ export function AgentDock() {
     for (const m of messages) {
       if (m.role !== "assistant") continue;
       for (const p of m.parts) {
-        if (!isToolPart(p) || p.state !== "output-available" || handled.current.has(p.toolCallId)) continue;
-        handled.current.add(p.toolCallId);
+        if (!isToolPart(p)) continue;
         const i = p.input ?? {};
+        if (p.type === "tool-run_task" && p.state === "input-available" && !handled.current.has(`t${p.toolCallId}`)) {
+          handled.current.add(`t${p.toolCallId}`);
+          heroThink(String(i.task ?? ""));
+          // the work happens in the hero demo: get out of its way
+          setOpen(false);
+        }
+        const finished = p.state === "output-available" || p.state === "output-error";
+        if (!finished || handled.current.has(p.toolCallId)) continue;
+        handled.current.add(p.toolCallId);
         setPulse((x) => x + 1);
-        setRecent(ACTIONS[p.type]?.label(i) ?? null);
-        // on a phone the conversation covers the page: step aside so the visitor sees what changed
-        if (window.innerWidth < 640) window.setTimeout(() => setOpen(false), 1600);
-        if (p.type === "tool-show_section") spotlight(String(i.section));
+        if (p.state === "output-available") setRecent(ACTIONS[p.type]?.done(i) ?? null);
+        if (p.type === "tool-run_task") heroRun(String(i.task ?? ""), p.state === "output-available" ? (p.output as HeroRun) : null);
+        else if (p.type === "tool-show_section") spotlight(String(i.section));
         else if (p.type === "tool-set_estimate") setEstimate(i as unknown as EstimateInput);
         else if (p.type === "tool-prepare_message") prepareContact(i as unknown as ContactInput);
+        // on a phone the conversation covers the page: step aside so the visitor sees what changed
+        if (window.innerWidth < 640 && p.type !== "tool-run_task") window.setTimeout(() => setOpen(false), 1600);
       }
     }
   }, [messages]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, status]);
+  }, [messages, status, open]);
 
   const ask = (text: string) => {
     const t = text.trim();
     if (!t || busy) return;
     if (error) clearError();
+    setRecent(null);
     setOpen(true);
     setInput("");
-    sendMessage({ text: t }, { body: { section: sectionRef.current } });
+    sendMessage({ text: t }, { body: { section: modeRef.current === "hero" ? "top" : sectionRef.current } });
   };
 
   useEffect(() => {
@@ -187,10 +241,10 @@ export function AgentDock() {
       const q = (e as CustomEvent<{ ask?: string }>).detail?.ask;
       setOpen(true);
       if (q) ask(q);
-      else window.setTimeout(() => inputRef.current?.focus(), 250);
+      else window.setTimeout(() => inputRef.current?.focus(), 200);
     };
-    window.addEventListener(OPEN_AGENT_EVENT, on);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener(OPEN_AGENT_EVENT, on);
     window.addEventListener("keydown", esc);
     return () => {
       window.removeEventListener(OPEN_AGENT_EVENT, on);
@@ -198,21 +252,34 @@ export function AgentDock() {
     };
   });
 
-  const hint = HINTS[section] ?? DEFAULT_HINT;
-  const shown = open || !heroVisible;
+  // close when the visitor clicks elsewhere on the page
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("pointerdown", away);
+    return () => window.removeEventListener("pointerdown", away);
+  }, [open]);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     ask(input);
   };
+  const placeholder = busy ? "Working…" : recent ? recent : (HINTS[mode === "hero" ? "top" : section] ?? HINTS.top!);
 
   return (
-    <div className={cn("adock", shown && "is-shown", open && "is-open", busy && "is-busy")} role="region" aria-label="AP13 agent">
+    <div
+      ref={wrap}
+      className={cn("adock", `is-${mode}`, ready && "is-ready", open && "is-open", busy && "is-busy")}
+      role="region"
+      aria-label="AP13 agent"
+    >
       <div className="adock-panel" inert={!open}>
-        <div className="adock-panel-in">
         <div className="adock-head">
           <span className="adock-title">
-            <span className="adock-live" /> AP13 agent
-            <span className="adock-where">· reading {SECTION_NAMES[section] ?? "the page"}</span>
+            <span className="adock-live" /> AP13 agent · live AI
+            <span className="adock-where">{mode === "dock" ? ` · ${SECTION_NAMES[section] ?? "the page"}` : ""}</span>
           </span>
           <button type="button" className="adock-min" onClick={() => setOpen(false)} aria-label="Minimise the agent">
             <ChevronDown />
@@ -221,7 +288,9 @@ export function AgentDock() {
         <div ref={listRef} className="adock-list" aria-live="polite">
           {messages.length === 0 && (
             <div className="adock-msg is-agent">
-              <p>Hi, I&apos;m the AP13 agent, running on real AI. Ask me anything about working with AP13. I&apos;ll point things out on the page, run the numbers in the calculator, or write your message for you.</p>
+              <p>
+                Hi, I&apos;m the AP13 agent, running on real AI. Ask me anything about working with AP13, or hand me a real task and watch me do it in the demo. I can also show you things on the page, run your numbers in the calculator and write your message.
+              </p>
             </div>
           )}
           {messages.map((m) =>
@@ -239,9 +308,9 @@ export function AgentDock() {
                     const done = p.state === "output-available";
                     return (
                       <span key={i} className={cn("adock-act", done && "is-done")}>
-                        <CornerDownRight className="adock-act-arrow" />
+                        {done ? <CornerDownRight className="adock-act-arrow" /> : <span className="adock-act-spin" />}
                         <Icon />
-                        {done ? a.label(p.input ?? {}) : "Working on the page…"}
+                        {done ? a.done(p.input ?? {}) : a.busy}
                       </span>
                     );
                   }
@@ -259,61 +328,45 @@ export function AgentDock() {
           )}
           {error && <p className="adock-err">The live agent is offline right now. Write to Luka at projects@ap13.dev.</p>}
         </div>
-        </div>
       </div>
 
-      <div className="adock-bar">
-        <button type="button" className="adock-orb" onClick={() => setOpen((o) => !o)} aria-label={open ? "Minimise the agent" : "Open the agent"} aria-expanded={open}>
+      <form onSubmit={submit} className="adock-bar">
+        <button
+          type="button"
+          className="adock-orb"
+          onClick={() => {
+            setOpen((o) => !o);
+            inputRef.current?.focus();
+          }}
+          aria-label={open ? "Minimise the agent" : "Open the agent"}
+          aria-expanded={open}
+        >
           <AgentCore pulse={pulse} busy={busy} points={64} />
         </button>
-        {!open && (
-          recent ? (
-            <button type="button" key={`r${recent}`} className="adock-hint" onClick={() => { setRecent(null); setOpen(true); }}>
-              <span className="adock-hint-line">Done on the page. Tap to keep talking.</span>
-              <span className="adock-hint-ask">
-                <CornerDownRight /> {recent}
-              </span>
-            </button>
-          ) : (
-            <button type="button" key={section} className="adock-hint" onClick={() => ask(hint.ask)}>
-              <span className="adock-hint-line">{hint.line}</span>
-              <span className="adock-hint-ask">
-                <Sparkles /> {hint.ask}
-              </span>
-            </button>
-          )
-        )}
-        {!open && (
-          <button
-            type="button"
-            className="adock-open"
-            onClick={() => {
-              setOpen(true);
-              window.setTimeout(() => inputRef.current?.focus(), 250);
-            }}
-          >
-            Ask
-          </button>
-        )}
-        <form onSubmit={submit} className="adock-form" hidden={!open}>
-          <label htmlFor="adock-input" className="sr-only">
-            Ask the AP13 agent
-          </label>
+        <label htmlFor="adock-input" className="sr-only">
+          Ask the AP13 agent
+        </label>
+        <span className="adock-field">
           <input
             ref={inputRef}
             id="adock-input"
             value={input}
-            onFocus={() => setOpen(true)}
+            onFocus={() => messages.length > 0 && setOpen(true)}
             onChange={(e) => setInput(e.target.value)}
             maxLength={500}
             autoComplete="off"
-            placeholder={busy ? "Working…" : "Ask, or tell me what you need"}
+            className="adock-input"
           />
-          <button type="submit" aria-label="Send" disabled={busy || !input.trim()} className="adock-send">
-            <ArrowUp />
-          </button>
-        </form>
-      </div>
+          {!input && (
+            <span key={placeholder} className="adock-ph" aria-hidden="true">
+              {placeholder}
+            </span>
+          )}
+        </span>
+        <button type="submit" aria-label="Send" disabled={busy || !input.trim()} className="adock-send">
+          <ArrowUp />
+        </button>
+      </form>
     </div>
   );
 }

@@ -3,6 +3,20 @@
 /** What the agent can do to the page. Each action is a window event that the page's own components listen to. */
 export const ESTIMATE_EVENT = "ap13:agent-estimate";
 export const CONTACT_EVENT = "ap13:agent-contact";
+/** the hero demo: the agent starts a visitor's task, then hands back the real run */
+export const HERO_THINK_EVENT = "ap13:hero-think";
+export const HERO_RUN_EVENT = "ap13:hero-run";
+export type HeroRun = { source: string; steps: string[]; result: string; draft: string };
+
+export function heroThink(task: string) {
+  window.dispatchEvent(new CustomEvent(HERO_THINK_EVENT, { detail: { task } }));
+  // asked from further down the page: take the visitor up to watch it work
+  const hero = document.querySelector(".hf");
+  if (hero && hero.getBoundingClientRect().bottom < 160) hero.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" });
+}
+export function heroRun(task: string, run: HeroRun | null) {
+  window.dispatchEvent(new CustomEvent(HERO_RUN_EVENT, { detail: { task, run } }));
+}
 
 export type EstimateInput = { people: number; hours: number; rate: number };
 export type ContactInput = { message: string; name?: string; email?: string; company?: string };

@@ -4461,31 +4461,29 @@
 }
 
 /* ============================================================
-   The site's agent: docks at the bottom once the hero is gone,
-   follows the visitor through the page, acts on it.
+   The site's agent: one bar. It sits in the hero, then glides
+   down and docks at the bottom of the screen (JS sets top/left/width).
    ============================================================ */
 .adock {
   position: fixed;
-  left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  width: min(40rem, calc(100vw - 1.5rem));
-  translate: -50% 1.75rem;
-  scale: 0.96;
+  z-index: 45;
   opacity: 0;
-  pointer-events: none;
+  translate: 0 0.75rem;
   transition:
-    opacity 400ms var(--ease-out),
-    translate 600ms var(--ease-out),
-    scale 600ms var(--ease-out);
+    opacity 700ms var(--ease-out),
+    translate 900ms var(--ease-out);
 }
-.adock.is-shown {
-  translate: -50% 0;
-  scale: 1;
+.adock.is-ready {
   opacity: 1;
-  pointer-events: auto;
+  translate: 0 0;
+}
+.adock.is-dock {
+  z-index: 60;
+}
+.agent-slot {
+  max-width: 40rem;
+  height: 3.75rem;
+  margin: 2.25rem auto 0;
 }
 
 /* the bar */
@@ -4493,16 +4491,31 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.625rem;
+  height: 3.75rem;
   padding: 0.375rem 0.4375rem 0.375rem 0.375rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid rgba(15, 26, 38, 0.1);
   box-shadow:
-    0 1px 2px rgba(15, 26, 38, 0.06),
-    0 22px 48px -22px rgba(10, 127, 153, 0.55),
-    0 0 0 6px rgba(34, 211, 234, 0.05);
+    0 1px 2px rgba(15, 26, 38, 0.05),
+    0 18px 40px -22px rgba(10, 127, 153, 0.5);
   backdrop-filter: blur(12px) saturate(1.3);
+  transition:
+    box-shadow 500ms var(--ease-out),
+    border-color 300ms var(--ease-out);
+}
+.adock.is-dock .adock-bar {
+  box-shadow:
+    0 1px 2px rgba(15, 26, 38, 0.06),
+    0 26px 56px -24px rgba(10, 127, 153, 0.6),
+    0 0 0 6px rgba(34, 211, 234, 0.06);
+}
+.adock-bar:focus-within {
+  border-color: rgba(34, 211, 234, 0.8);
+  box-shadow:
+    0 0 0 4px rgba(34, 211, 234, 0.14),
+    0 22px 48px -22px rgba(10, 127, 153, 0.6);
 }
 .adock-bar::before {
   content: "";
@@ -4518,14 +4531,15 @@
   animation: hf-ring 4s linear infinite;
 }
 .adock.is-busy .adock-bar::before {
-  animation-duration: 1.4s;
+  animation-duration: 1.2s;
+  background: conic-gradient(from var(--hf-a, 0deg), transparent 0 45%, #22d3ea 75%, #3f7bff 90%, transparent 100%);
 }
 .adock-orb {
   position: relative;
   flex: none;
   display: grid;
-  width: 3rem;
-  height: 3rem;
+  width: 2.875rem;
+  height: 2.875rem;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -4533,11 +4547,35 @@
   background: radial-gradient(circle at 50% 45%, #fff 0%, #ecfcfe 60%, #cff7fc 100%);
   box-shadow:
     inset 0 0 0 1px rgba(34, 211, 234, 0.35),
-    0 0 22px -4px rgba(34, 211, 234, 0.6);
-  transition: scale 400ms var(--ease-out), box-shadow 400ms var(--ease-out);
+    0 0 20px -4px rgba(34, 211, 234, 0.55);
+  transition:
+    scale 500ms var(--ease-out),
+    box-shadow 500ms var(--ease-out);
+}
+.adock-orb::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1.5px solid rgba(34, 211, 234, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+.adock.is-busy .adock-orb::after {
+  animation: adock-ping 1.4s var(--ease-out) infinite;
+}
+@keyframes adock-ping {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
 }
 .adock-orb:hover {
-  scale: 1.06;
+  scale: 1.07;
 }
 .adock-orb .agent-core {
   width: 100%;
@@ -4546,113 +4584,77 @@
 .adock.is-busy .adock-orb {
   box-shadow:
     inset 0 0 0 1px rgba(34, 211, 234, 0.6),
-    0 0 30px 0 rgba(34, 211, 234, 0.75);
+    0 0 30px 0 rgba(34, 211, 234, 0.7);
 }
 .adock-orb:focus-visible,
-.adock-hint:focus-visible,
-.adock-open:focus-visible,
-.adock-min:focus-visible {
+.adock-min:focus-visible,
+.adock-send:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
-.adock-hint {
+.adock-field {
+  position: relative;
   flex: 1;
   min-width: 0;
-  padding: 0.125rem 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  animation: ucapp-in 500ms var(--ease-out) both;
+  height: 2.75rem;
 }
-.adock-hint-line,
-.adock-hint-ask {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.adock-hint-line {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--foreground);
-}
-.adock-hint-ask {
-  margin-top: 0.125rem;
-  font-size: 0.75rem;
-  color: var(--primary);
-  transition: color 200ms;
-}
-.adock-hint-ask svg {
-  display: inline;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin: -2px 0.2rem 0 0;
-  vertical-align: middle;
-}
-.adock-hint:hover .adock-hint-ask {
-  color: var(--foreground);
-}
-.adock-open {
-  flex: none;
-  height: 2.5rem;
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--btn-fg, #fff);
-  background: var(--btn-bg);
-  box-shadow: var(--btn-shadow);
-  transition: translate 300ms var(--ease-out);
-}
-.adock-open:hover {
-  translate: 0 -1px;
-}
-.adock-form {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-.adock-form[hidden] {
-  display: none;
-}
-.adock-form input {
-  flex: 1;
-  min-width: 0;
-  height: 2.5rem;
+.adock-input {
+  width: 100%;
+  height: 100%;
   border: 0;
   outline: 0;
   background: transparent;
   font-size: 0.9375rem;
   color: var(--foreground);
 }
-.adock-form input::placeholder {
+/* the hint changes with the section you read: it slides in, letter-soft */
+.adock-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 0.9375rem;
   color: var(--muted-foreground);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+  animation: adock-ph 650ms var(--ease-out) both;
+}
+@keyframes adock-ph {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+    filter: blur(4px);
+  }
 }
 .adock-send {
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
   color: #fff;
   background: linear-gradient(180deg, #22d3ea, #0a7f99);
   box-shadow: 0 8px 18px -8px rgba(10, 127, 153, 0.8);
-  transition: scale 300ms var(--ease-out), opacity 200ms, filter 200ms;
+  transition:
+    scale 300ms var(--ease-out),
+    opacity 200ms,
+    filter 200ms;
 }
 .adock-send svg {
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: translate 300ms var(--ease-out);
 }
 .adock-send:not(:disabled):hover {
   scale: 1.07;
+}
+.adock-send:not(:disabled):hover svg {
+  translate: 0 -2px;
 }
 .adock-send:disabled {
   opacity: 0.35;
@@ -4661,39 +4663,47 @@
   box-shadow: none;
 }
 
-/* the conversation, unfolding above the bar */
+/* the conversation: unfolds below the bar in the hero, above it when docked */
 .adock-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  margin-bottom: 0;
-  opacity: 0;
-  translate: 0 0.75rem;
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 1.5rem;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid transparent;
-  box-shadow: none;
-  backdrop-filter: blur(14px) saturate(1.3);
-  transition:
-    grid-template-rows 500ms var(--ease-out),
-    opacity 300ms var(--ease-out),
-    translate 500ms var(--ease-out),
-    margin 500ms var(--ease-out),
-    box-shadow 500ms var(--ease-out),
-    border-color 300ms;
-}
-.adock-panel > * {
-  min-height: 0;
-  overflow: hidden;
-}
-.adock.is-open .adock-panel {
-  grid-template-rows: 1fr;
-  margin-bottom: 0.625rem;
-  opacity: 1;
-  translate: 0 0;
-  border-color: rgba(15, 26, 38, 0.1);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(15, 26, 38, 0.1);
   box-shadow:
     0 1px 2px rgba(15, 26, 38, 0.05),
     0 30px 60px -28px rgba(10, 127, 153, 0.5);
+  backdrop-filter: blur(14px) saturate(1.3);
+  opacity: 0;
+  scale: 0.97;
+  filter: blur(4px);
+  pointer-events: none;
+  transition:
+    opacity 300ms var(--ease-out),
+    scale 550ms var(--ease-out),
+    translate 550ms var(--ease-out),
+    filter 400ms var(--ease-out);
+}
+.adock .adock-panel {
+  top: calc(100% + 0.625rem);
+  translate: 0 -1rem;
+  transform-origin: 50% 0;
+}
+.adock.is-up .adock-panel {
+  top: auto;
+  bottom: calc(100% + 0.625rem);
+  translate: 0 1rem;
+  transform-origin: 50% 100%;
+}
+.adock.is-open .adock-panel {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  filter: none;
+  pointer-events: auto;
 }
 .adock-head {
   display: flex;
@@ -4740,6 +4750,10 @@
   background: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
+  transition: rotate 400ms var(--ease-out), background 200ms;
+}
+.adock:not(.is-up) .adock-min {
+  rotate: 180deg;
 }
 .adock-min:hover {
   background: rgba(15, 26, 38, 0.05);
@@ -4753,7 +4767,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
-  max-height: min(52vh, 28rem);
+  max-height: min(46vh, 26rem);
   padding: 1rem 1.125rem 1.125rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -4762,7 +4776,14 @@
 .adock-msg {
   font-size: 0.9375rem;
   line-height: 1.55;
-  animation: ucapp-in 450ms var(--ease-out) both;
+  animation: adock-msg 550ms var(--ease-out) both;
+}
+@keyframes adock-msg {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+    filter: blur(3px);
+  }
 }
 .adock-msg.is-agent {
   position: relative;
@@ -4778,6 +4799,8 @@
   width: 2px;
   border-radius: 2px;
   background: linear-gradient(180deg, #22d3ea, #3f7bff);
+  transform-origin: top;
+  animation: hf-thread 700ms var(--ease-out) both;
 }
 .adock-msg p + p,
 .adock-msg p + ul,
@@ -4831,6 +4854,15 @@
 }
 .adock-act .adock-act-arrow {
   opacity: 0.5;
+}
+.adock-act-spin {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(34, 211, 234, 0.25);
+  border-top-color: #0ea5c8;
+  animation: hf-spin 700ms linear infinite;
 }
 .adock-act.is-done {
   border-style: solid;
@@ -4917,22 +4949,16 @@
 }
 
 @media (max-width: 40rem) {
-  .adock-hint-line {
-    display: none;
-  }
-  .adock-hint-ask {
-    margin: 0;
-    font-size: 0.8125rem;
-  }
   .adock-orb {
     width: 2.5rem;
     height: 2.5rem;
   }
-  .adock-form input {
+  .adock-input,
+  .adock-ph {
     font-size: 1rem;
   }
   .adock-list {
-    max-height: 55vh;
+    max-height: 50vh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4940,7 +4966,7 @@
   .adock-panel,
   .adock-bar::before,
   .adock-msg,
-  .adock-hint,
+  .adock-ph,
   .agent-lit,
   .agent-lit::after {
     animation: none !important;
