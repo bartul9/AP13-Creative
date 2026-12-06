@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/reveal";
 import { ArrowUpRight, Linkedin, Mail, MapPin } from "lucide-react";
 import { BOOKING_EXTERNAL, BOOKING_URL, EMAIL } from "@/lib/site";
 
@@ -37,7 +38,7 @@ export function Footer() {
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
           <div>
             <Link href="/" className="inline-flex items-center gap-3 rounded-lg" aria-label="AP13 home">
-              <Image src="/ap13-cyber-mark.png" alt="" width={88} height={88} className="size-11 rounded-xl border border-line object-cover" />
+              <Image src="/ap13-mark.png" alt="" width={88} height={88} className="size-11 rounded-xl border border-line object-cover" />
               <span className="font-display text-lg font-semibold tracking-tight">AP13</span>
             </Link>
             <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-muted-foreground">
@@ -56,7 +57,7 @@ export function Footer() {
           </div>
 
           {linkGroups.map((group) => (
-            <nav key={group.title} aria-label={group.title}>
+            <nav key={group.title} aria-label={group.title} className={group.title === "Services" ? "max-md:hidden" : undefined}>
               <h2 className="label">{group.title}</h2>
               <ul className="mt-5 space-y-3">
                 {group.links.map((item) => (
@@ -102,6 +103,15 @@ export function Footer() {
           </p>
         </div>
       </div>
+      <Reveal as="p" bare className="footer-mark shell relative select-none" >
+        <span aria-hidden="true">
+          {"AP13".split("").map((c, i) => (
+            <span key={i} className="footer-letter" style={{ ["--li" as string]: i }}>
+              {c}
+            </span>
+          ))}
+        </span>
+      </Reveal>
     </footer>
   );
 }

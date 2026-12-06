@@ -3,11 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HeroDemo } from "@/components/hero-demo";
 import { AVAILABILITY, BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
+import { toolLogos } from "@/lib/tool-logos";
+import { Words } from "@/components/words";
 
 
-const connected = ["Inbox", "CRM", "Billing", "Calendar", "Docs", "Slack"];
-
-const tools = ["OpenAI", "Anthropic Claude", "Google Gemini", "MCP", "n8n", "pgvector", "Supabase", "Next.js"];
 
 export function Hero() {
   return (
@@ -25,8 +24,14 @@ export function Hero() {
               <span className="status-dot" />
               {AVAILABILITY || "AI integrations & automation studio"}
             </p>
-            <h1 className="display intro mt-6" style={{ ["--d" as string]: 1 }}>
-              AI that works <span className="text-gradient">inside</span> your business.
+            <h1 className="display hero-words mt-6">
+              <Words text="AI that works" />{" "}
+              <span className="w">
+                <span className="mark-draw" style={{ ["--wi" as string]: 3 }}>
+                  inside
+                </span>
+              </span>{" "}
+              <Words text="your business." start={4} />
             </h1>
             <p className="lead intro mt-6 max-w-xl" style={{ ["--d" as string]: 2 }}>
               I&apos;m Luka. I build AI agents and integrations that plug into
@@ -53,25 +58,23 @@ export function Hero() {
           <div className="intro-pop relative mx-auto w-full max-w-[34rem] lg:mx-0 lg:justify-self-end">
             <div aria-hidden="true" className="absolute -inset-x-8 -bottom-10 top-8 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(34,211,234,0.28),transparent)] blur-2xl" />
             <HeroDemo />
-            <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 lg:justify-start">
-              <span className="text-[0.8125rem] text-faint">Works with</span>
-              {connected.map((c) => (
-                <span key={c} className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted-foreground">
-                  <span className="size-1.5 rounded-full bg-[var(--success)]" />
-                  {c}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
 
-        <div className="intro mt-16 flex flex-wrap items-center gap-x-2 gap-y-2.5 border-t border-line pt-8 md:mt-20" style={{ ["--d" as string]: 5 }}>
-          <span className="label mr-2">I build with</span>
-          {tools.map((t) => (
-            <span key={t} className="chip">
-              {t}
-            </span>
-          ))}
+        <div className="intro mt-16 flex flex-col gap-5 border-t border-line pt-8 md:mt-20 md:flex-row md:items-center md:gap-10" style={{ ["--d" as string]: 5 }}>
+          <span className="label flex-shrink-0">I build with</span>
+          <ul className="logo-row flex flex-wrap items-center gap-x-8 gap-y-4 md:gap-x-10">
+            {toolLogos.map((t) => (
+              <li key={t.name} className="flex items-center gap-2 text-[0.9375rem] font-medium tracking-[-0.01em]">
+                {t.path && (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[1.125rem] fill-current">
+                    <path d={t.path} />
+                  </svg>
+                )}
+                {t.name}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

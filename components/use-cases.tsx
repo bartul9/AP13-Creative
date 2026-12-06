@@ -4,6 +4,7 @@ import { useState } from "react";
 import { prefillContact } from "@/lib/contact";
 import { ArrowUpRight, ChevronDown, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { UseCaseScreen } from "@/components/use-case-screen";
 
 export type UseCase = {
   area: string;
@@ -17,7 +18,7 @@ export type UseCase = {
 function Detail({ item, approver }: { item: UseCase; approver?: string }) {
   return (
     <div className="log-line">
-      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
         <div>
           <p className="label">The problem</p>
           <p className="copy mt-2">{item.problem}</p>
@@ -102,7 +103,13 @@ export function UseCases({ items, approvers = {} }: { items: UseCase[]; approver
       <div id="use-case-panel" className="hidden p-8 lg:block lg:min-h-[30rem] xl:p-10">
         <p className="kicker">{item.area}</p>
         <h3 className="mb-7 mt-4 text-[1.75rem]">{item.title}</h3>
-        <Detail key={item.title} item={item} approver={approvers[item.title]} />
+        <div className="grid gap-8 xl:grid-cols-[1fr_19rem] xl:gap-10">
+          <Detail key={item.title} item={item} approver={approvers[item.title]} />
+          <div className="hidden xl:block">
+            <p className="label mb-3">What you see</p>
+            <UseCaseScreen key={item.title} title={item.title} />
+          </div>
+        </div>
       </div>
     </div>
   );

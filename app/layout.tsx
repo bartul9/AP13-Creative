@@ -52,10 +52,10 @@ export const metadata: Metadata = {
     siteName: "AP13",
     images: [
       {
-        url: "https://ap13.dev/ap13-cyber-wide.png",
+        url: "https://ap13.dev/og.jpg",
         width: 1200,
         height: 630,
-        alt: "AP13 branding",
+        alt: "AP13: AI that works inside your business",
       },
     ],
   },
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     title: "AP13 — AI Integrations & Automation Studio",
     description:
       "AI integrations, agents and automation that work inside your business.",
-    images: ["https://ap13.dev/ap13-cyber-wide.png"],
+    images: ["https://ap13.dev/og.jpg"],
   },
   robots: {
     index: true,
@@ -108,7 +108,7 @@ export default function RootLayout({
               "@type": "Organization",
               name: "AP13",
               url: "https://ap13.dev/",
-              logo: "https://ap13.dev/ap13-cyber-mark.png",
+              logo: "https://ap13.dev/ap13-logo-512.png",
               sameAs: ["https://www.linkedin.com/company/ap13-dev/"],
             }),
           }}

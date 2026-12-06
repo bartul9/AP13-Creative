@@ -299,7 +299,12 @@
     @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-10;
   }
   .section {
-    padding-block: clamp(4rem, 8vw, 6.5rem);
+    padding-block: 5rem;
+  }
+  @media (min-width: 768px) {
+    .section {
+      padding-block: 8rem;
+    }
   }
   .section-tight {
     padding-block: clamp(3.5rem, 6vw, 5rem);
@@ -309,14 +314,15 @@
   .display {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(2.6rem, 5.4vw, 4.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.04em;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.052em;
   }
   .h-section {
-    font-size: clamp(2rem, 3.6vw, 3rem);
-    line-height: 1.08;
-    letter-spacing: -0.032em;
+    font-size: clamp(2.25rem, 4.5vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
   }
   .h-card {
     font-size: 1.375rem;
@@ -324,8 +330,9 @@
     letter-spacing: -0.02em;
   }
   .lead {
-    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
-    line-height: 1.6;
+    font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+    line-height: 1.55;
+    max-width: 60ch;
     color: var(--muted-foreground);
   }
   .copy {
@@ -362,6 +369,52 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--faint);
+  }
+  /* quiet numbered section label: "01  Services" */
+  .eyebrow {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .eyebrow-num {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .eyebrow-num::after {
+    content: "";
+    display: inline-block;
+    width: 1.5rem;
+    height: 1px;
+    margin-left: 0.875rem;
+    vertical-align: middle;
+    background: currentColor;
+    opacity: 0.5;
+  }
+  /* hero word: a cyan underline that draws in once */
+  .mark-draw {
+    position: relative;
+    z-index: 0;
+    white-space: nowrap;
+  }
+  .mark-draw::after {
+    content: "";
+    position: absolute;
+    left: 0.02em;
+    right: 0.02em;
+    bottom: 0.13em;
+    z-index: -1;
+    height: 0.09em;
+    border-radius: 0.06em;
+    background: var(--signal);
+    transform-origin: left;
+    animation: draw-x 900ms var(--ease-out) 700ms both;
   }
   .text-gradient {
     background: var(--grad-text);
@@ -454,6 +507,7 @@
       border-color: var(--card-ring);
     }
     .card-hover:hover {
+      translate: 0 -3px;
       border-color: var(--card-ring);
     }
     .card-link:hover::before,
@@ -902,6 +956,20 @@
     background: rgba(255, 255, 255, 0.86);
     box-shadow: var(--elev-3);
   }
+  /* at the very top the bar sits flat on the hero; the glass pill appears on scroll */
+  .nav-main {
+    transition:
+      background-color var(--t-base) var(--ease-out),
+      border-color var(--t-base) var(--ease-out),
+      box-shadow var(--t-base) var(--ease-out),
+      backdrop-filter var(--t-base) var(--ease-out);
+  }
+  .site-header:not([data-scrolled]) .nav-main {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
   .nav-progress {
     transform-origin: left;
     transform: scaleX(0);
@@ -1062,16 +1130,18 @@
     --rv-d: var(--rv-delay, 0ms);
   }
   .js .rv-group > * {
-    --rv-d: calc(var(--rv-delay, 0ms) + var(--si, 0) * 70ms);
+    --rv-d: calc(var(--rv-delay, 0ms) + var(--si, 0) * 60ms);
   }
   /* reveal owns opacity/transform; card motion (translate/scale/border) rides along with no delay */
   .js .rv,
   .js .rv-group > * {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    filter: blur(6px);
     transition:
-      opacity var(--t-slow) var(--ease-out) var(--rv-d),
-      transform 800ms var(--ease-out) var(--rv-d),
+      opacity 700ms var(--ease-out) var(--rv-d),
+      transform 900ms var(--ease-out) var(--rv-d),
+      filter 700ms var(--ease-out) var(--rv-d),
       translate var(--t-card) var(--ease-out),
       scale var(--t-card) var(--ease-out),
       border-color var(--t-card) var(--ease-out);
@@ -1079,10 +1149,12 @@
   .js .rv[data-in] {
     opacity: 1;
     transform: none;
+    filter: none;
   }
   .js .rv-group[data-in] > * {
     opacity: 1;
     transform: none;
+    filter: none;
   }
   .rv-group > :nth-child(2) { --si: 1; }
   .rv-group > :nth-child(3) { --si: 2; }
@@ -1096,6 +1168,15 @@
 /* ============================================================
    Keyframes
    ============================================================ */
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
 
 @keyframes rise {
   from {
@@ -1207,6 +1288,17 @@
   .js .rv-group > * {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+  }
+  .w > span,
+  .stagger-item,
+  .footer-letter {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .panel-glow,
+  .card-feature {
+    animation: none !important;
   }
   .card,
   .card .icon-tile,
@@ -1238,7 +1330,8 @@
 @media (max-width: 767px) {
   .js .rv,
   .js .rv-group > * {
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 14px, 0);
+    filter: none;
   }
   .aurora {
     filter: blur(60px);
@@ -1259,5 +1352,283 @@
   }
   to {
     transform: scaleX(var(--w, 1));
+  }
+}
+
+/* hero tool logos: quiet ink, full ink on hover */
+.logo-row li {
+  color: var(--n-400);
+  transition: color var(--t-base) var(--ease-out);
+}
+.logo-row li:hover {
+  color: var(--foreground);
+}
+
+/* hero demo: typing caret and the approving cursor */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--primary);
+  animation: caret 900ms steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.demo-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(15, 26, 38, 0.3));
+  transform: translate(var(--x), var(--y));
+  transition:
+    transform 1100ms cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 300ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.demo-cursor.is-press {
+  scale: 0.86;
+}
+
+/* closing wordmark across the foot of the page */
+.footer-mark {
+  margin-top: 1.5rem;
+  margin-bottom: -0.16em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(6rem, 27vw, 24rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  background: linear-gradient(180deg, rgba(238, 246, 250, 0.13) 0%, rgba(238, 246, 250, 0) 82%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* packages on phones: a swipeable rail instead of three stacked cards */
+@media (max-width: 1023px) {
+  .tier-rail {
+    display: flex;
+    gap: 0.875rem;
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .tier-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .tier-rail > * {
+    flex: 0 0 min(84%, 22rem);
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tier-rail {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
+}
+
+/* service vignettes play once as their card arrives: ticks land, then the result pops */
+.js .rv-group[data-in] .well .v-tick {
+  animation: v-tick 420ms var(--ease-spring) both;
+  animation-delay: calc(var(--rv-d, 0ms) + 500ms + var(--k, 0) * 180ms);
+}
+.js .rv-group[data-in] .well .v-pop {
+  animation: v-arrive 600ms var(--ease-out) both;
+  animation-delay: calc(var(--rv-d, 0ms) + 1050ms);
+}
+.js .rv-group:not([data-in]) .well :is(.v-tick, .v-pop) {
+  opacity: 0;
+}
+@keyframes v-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes v-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* ============================================================
+   Motion pass 2: words, edges, glows, sweeps
+   ============================================================ */
+
+@property --edge {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* masked words rise into place */
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+.w > span {
+  display: inline-block;
+  transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--rv-d, 0ms) + 120ms + var(--wi, 0) * 55ms);
+}
+.js :is(.rv, .rv-group):not([data-in]) .w > span {
+  transform: translateY(112%);
+}
+.hero-words .w > span {
+  animation: word-up 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(150ms + var(--wi, 0) * 70ms);
+}
+.hero-words .mark-draw::after {
+  animation-delay: 1050ms;
+}
+@keyframes word-up {
+  from {
+    transform: translateY(112%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* the label's hairline draws after the number */
+.eyebrow-num::after {
+  transform-origin: left;
+  transition: transform 800ms var(--ease-out) calc(var(--rv-d, 0ms) + 150ms);
+}
+.js :is(.rv, .rv-group):not([data-in]) .eyebrow-num::after {
+  transform: scaleX(0);
+}
+
+/* light cards: a cyan edge that follows the cursor */
+.card:is(.card-hover, .card-link):not(.card-dark, .card-feature) {
+  border-color: transparent;
+  background:
+    var(--card-bg) padding-box,
+    radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), rgb(34 211 234 / calc(var(--edge) * 0.95)), transparent 70%) border-box,
+    linear-gradient(#e2e8ee, #e2e8ee) border-box;
+  transition:
+    opacity 700ms var(--ease-out) var(--rv-d, 0ms),
+    transform 900ms var(--ease-out) var(--rv-d, 0ms),
+    filter 700ms var(--ease-out) var(--rv-d, 0ms),
+    translate var(--t-card) var(--ease-out),
+    scale var(--t-card) var(--ease-out),
+    --edge 450ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:is(.card-hover, .card-link):not(.card-dark, .card-feature):hover {
+    --edge: 1;
+  }
+  .card-dark.card-hover:hover {
+    border-color: rgba(79, 225, 243, 0.45);
+  }
+}
+.card:is(.card-hover, .card-link):not(.card-dark, .card-feature):has(:focus-visible) {
+  --edge: 1;
+}
+
+/* featured package: a light that runs around its edge */
+.card-feature {
+  border-color: transparent;
+  background:
+    radial-gradient(36rem 18rem at 0% 0%, rgba(34, 211, 234, 0.2), transparent 60%) padding-box,
+    radial-gradient(28rem 16rem at 100% 100%, rgba(63, 123, 255, 0.16), transparent 60%) padding-box,
+    linear-gradient(180deg, #0f1d2a 0%, #0a141e 100%) padding-box,
+    conic-gradient(from var(--ang), transparent 0deg, rgba(79, 225, 243, 0.95) 40deg, rgba(63, 123, 255, 0.7) 80deg, transparent 130deg, transparent 360deg) border-box,
+    linear-gradient(rgba(79, 225, 243, 0.22), rgba(79, 225, 243, 0.22)) border-box;
+  animation: edge-run 6s linear infinite;
+}
+@keyframes edge-run {
+  to {
+    --ang: 360deg;
+  }
+}
+
+/* dark panels: a slow glow that drifts behind the content */
+.panel-glow {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(28rem 20rem at 30% 30%, rgba(34, 211, 234, 0.16), transparent 70%),
+    radial-gradient(24rem 18rem at 70% 70%, rgba(63, 123, 255, 0.14), transparent 70%);
+  animation: glow-drift 18s var(--ease-in-out) infinite alternate;
+}
+@keyframes glow-drift {
+  from {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(6%, 5%, 0) rotate(8deg);
+  }
+}
+
+/* items inside a revealed panel arrive one after another */
+.stagger-item {
+  transition:
+    opacity 700ms var(--ease-out) calc(200ms + var(--si, 0) * 90ms),
+    transform 900ms var(--ease-out) calc(200ms + var(--si, 0) * 90ms);
+}
+.js .rv:not([data-in]) .stagger-item {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.js .rv[data-in] .safety-approved {
+  animation: v-arrive 520ms var(--ease-spring) both;
+  animation-delay: 1100ms;
+}
+
+/* closing wordmark letters rise in */
+.footer-letter {
+  display: inline-block;
+  transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--li) * 90ms);
+}
+.js .footer-mark:not([data-in]) .footer-letter {
+  transform: translateY(45%);
+}
+
+/* primary buttons: a light sweep on hover */
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-shine:hover::after {
+    transform: translateX(120%);
+    transition: transform 750ms var(--ease-out);
   }
 }

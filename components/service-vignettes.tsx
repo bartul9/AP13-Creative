@@ -58,9 +58,9 @@ function Automation() {
   return (
     <Stage>
       <div className={cn(mini, "mx-auto max-w-xs divide-y divide-line overflow-hidden")}>
-        {rows.map((r) => (
+        {rows.map((r, k) => (
           <div key={r} className="flex h-9 items-center gap-2.5 px-3 text-[0.8125rem]">
-            <span className="flex size-4 items-center justify-center rounded-full bg-accent text-primary">
+            <span className="v-tick flex size-4 items-center justify-center rounded-full bg-accent text-primary" style={{ ["--k" as string]: k }}>
               <Check className="size-2.5" strokeWidth={3.5} />
             </span>
             {r}

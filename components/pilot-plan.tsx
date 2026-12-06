@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useInView } from "@/components/reveal";
 
@@ -53,8 +53,42 @@ const detail: { from: number; to: number; output: string; file: string; rows: Ro
  */
 export function PilotPlan({ steps }: { steps: PilotStep[] }) {
   const [active, setActive] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const touched = useRef(false);
   const ref = useInView<HTMLDivElement>();
   const d = detail[active];
+
+  // once in view, the beam runs day 0 → 14 and the phases follow, until someone picks one
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setSeen(true);
+      return;
+    }
+    const timers: number[] = [];
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setSeen(true);
+        [1, 2].forEach((p) =>
+          timers.push(window.setTimeout(() => !touched.current && setActive(p), 900 + (p - 1) * 2200 + 1400)),
+        );
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(node);
+    return () => {
+      io.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, [ref]);
+
+  const pick = (i: number) => {
+    touched.current = true;
+    setActive(i);
+  };
 
   return (
     <div ref={ref} className="card overflow-hidden">
@@ -71,7 +105,7 @@ export function PilotPlan({ steps }: { steps: PilotStep[] }) {
         <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
           <div
             className="h-full origin-left rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)] transition-transform duration-700 ease-out-expo"
-            style={{ transform: `scaleX(${d.to / 14})` }}
+            style={{ transform: `scaleX(${seen ? d.to / 14 : 0})` }}
           />
         </div>
         <div role="group" aria-label="Pilot phases" className="mt-4 grid gap-2 sm:grid-cols-[3fr_7fr_4fr]">
@@ -80,7 +114,7 @@ export function PilotPlan({ steps }: { steps: PilotStep[] }) {
               key={s.title}
               type="button"
               aria-pressed={i === active}
-              onClick={() => setActive(i)}
+              onClick={() => pick(i)}
               className={cn(
                 "ctl-row ctl-phase flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-[background,border-color,box-shadow] duration-200",
                 i === active
@@ -111,7 +145,7 @@ export function PilotPlan({ steps }: { steps: PilotStep[] }) {
             <p className="mt-1.5 font-medium">{d.output}</p>
           </div>
         </div>
-        <div className="border-t border-line p-4 sm:p-6 lg:border-l lg:border-t-0">
+        <div className="border-t border-line p-4 max-sm:hidden sm:p-6 lg:border-l lg:border-t-0">
           <div className="theme-dark console h-full text-foreground">
             <div className="flex h-11 items-center justify-between border-b border-line px-4 font-mono text-xs text-muted-foreground">
               <span>

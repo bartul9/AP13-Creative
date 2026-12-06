@@ -48,39 +48,79 @@ const scenes: Scene[] = [
   },
 ];
 
-type Phase = "in" | "thinking" | "ready" | "done";
+type Phase = "in" | "thinking" | "typing" | "aim" | "press" | "done";
 
-/** Hero widget: one thing arrives, AI prepares the work, a person approves. Cycles on its own. */
+/** Hero widget: one thing arrives, AI drafts the work, a cursor approves it. Cycles on its own, pauses on hover. */
 export function HeroDemo() {
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<Phase>("in");
-  const reduced = useRef(false);
-
-  useEffect(() => {
-    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced.current) setPhase("ready");
-  }, []);
-
-  useEffect(() => {
-    if (reduced.current) return;
-    const next: Record<Phase, [Phase, number]> = {
-      in: ["thinking", 900],
-      thinking: ["ready", 1500],
-      ready: ["done", 3200],
-      done: ["in", 2200],
-    };
-    const [to, ms] = next[phase];
-    const id = window.setTimeout(() => {
-      if (to === "in") setI((v) => (v + 1) % scenes.length);
-      setPhase(to);
-    }, ms);
-    return () => window.clearTimeout(id);
-  }, [phase]);
+  const [typed, setTyped] = useState(0);
+  const [hover, setHover] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
 
   const s = scenes[i];
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setReduced(true);
+      setPhase("aim");
+      setTyped(Infinity);
+    }
+  }, []);
+
+  // the timeline: each phase hands over to the next; hovering the card holds it
+  useEffect(() => {
+    if (reduced || hover) return;
+    if (phase === "typing") {
+      if (typed >= s.draft.length) {
+        setPhase("aim");
+        return;
+      }
+      const id = window.setTimeout(() => setTyped((n) => n + 2), 22);
+      return () => window.clearTimeout(id);
+    }
+    const next: Partial<Record<Phase, [Phase, number]>> = {
+      in: ["thinking", 900],
+      thinking: ["typing", 1300],
+      aim: ["press", 1250],
+      press: ["done", 260],
+      done: ["in", 2400],
+    };
+    const step = next[phase];
+    if (!step) return;
+    const id = window.setTimeout(() => {
+      if (step[0] === "in") {
+        setI((v) => (v + 1) % scenes.length);
+        setTyped(0);
+      }
+      setPhase(step[0]);
+    }, step[1]);
+    return () => window.clearTimeout(id);
+  }, [phase, hover, reduced, typed, s.draft.length]);
+
+  // the cursor glides from the corner to the approve button
+  useEffect(() => {
+    if (reduced) return;
+    const box = boxRef.current;
+    if (phase === "in" && box) setCursor({ x: box.clientWidth - 28, y: box.clientHeight + 24 });
+    if (phase === "aim") {
+      const raf = requestAnimationFrame(() => {
+        const b = btnRef.current?.getBoundingClientRect();
+        const c = boxRef.current?.getBoundingClientRect();
+        if (b && c) setCursor({ x: b.left - c.left + b.width * 0.62, y: b.top - c.top + b.height * 0.6 });
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [phase, reduced]);
+
   const Icon = s.icon;
-  const stage = { in: 0, thinking: 1, ready: 2, done: 3 }[phase];
-  const ready = phase === "ready" || phase === "done";
+  const stage = { in: 0, thinking: 1, typing: 1, aim: 2, press: 2, done: 3 }[phase];
+  const drafting = phase === "typing" || phase === "aim" || phase === "press" || phase === "done";
+  const canApprove = phase === "aim" || phase === "press";
+  const showCursor = !reduced && (phase === "thinking" || phase === "typing" || phase === "aim" || phase === "press");
 
   const Node = ({ n, label }: { n: number; label: string }) => (
     <div className="flex items-center gap-3">
@@ -101,24 +141,40 @@ export function HeroDemo() {
   );
 
   return (
-    <div className="hero-demo relative overflow-hidden rounded-[1.75rem] border border-line bg-card/95 shadow-e4 backdrop-blur" aria-live="polite">
+    <div
+      ref={boxRef}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="hero-demo relative overflow-hidden rounded-[1.75rem] border border-line bg-card/95 shadow-e4 backdrop-blur"
+      aria-live="polite"
+    >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[radial-gradient(closest-side,rgba(34,211,234,0.16),transparent)]" />
 
-      {/* header */}
-      <div className="relative flex items-center justify-between border-b border-line px-6 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--c-400,#3fe0f0)] to-[var(--blue,#3f7bff)] text-white shadow-e2">
-            <Sparkles className="size-4" />
+      {/* window bar */}
+      <div className="relative flex items-center justify-between gap-4 border-b border-line bg-[var(--n-25)]/70 px-5 py-3">
+        <div className="flex items-center gap-4">
+          <span aria-hidden="true" className="flex gap-1.5">
+            <span className="size-2.5 rounded-full bg-[var(--n-200)]" />
+            <span className="size-2.5 rounded-full bg-[var(--n-200)]" />
+            <span className="size-2.5 rounded-full bg-[var(--n-200)]" />
           </span>
-          <div>
-            <p className="text-sm font-semibold leading-tight">Your AI assistant</p>
-            <p className="text-xs text-muted-foreground">Connected to your tools</p>
-          </div>
+          <span className="flex items-center gap-2 text-[0.8125rem] font-semibold">
+            <span className="flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-[var(--c-400)] to-[var(--blue)] text-white">
+              <Sparkles className="size-3" />
+            </span>
+            AI assistant
+            <span className="font-normal text-faint">· {s.source}</span>
+          </span>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-soft,#e6f7ed)] px-2.5 py-1 text-xs font-medium text-[var(--success-text,#0b7a3b)]">
-          <span className="size-1.5 animate-pulse rounded-full bg-current" /> Live demo
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-faint sm:inline">Sample data</span>
+          <span className="flex gap-1.5" aria-hidden="true">
+            {scenes.map((_, d) => (
+              <span key={d} className={cn("h-1.5 rounded-full transition-all duration-300", d === i ? "w-5 bg-primary" : "w-1.5 bg-[var(--n-200)]")} />
+            ))}
+          </span>
+        </div>
       </div>
 
       <div className="relative space-y-5 px-6 pb-6 pt-6">
@@ -162,7 +218,7 @@ export function HeroDemo() {
                 <div className="shimmer h-2.5 w-2/3 rounded-full" />
               </div>
             )}
-            {ready && (
+            {drafting && (
               <div key={`d-${i}`} className="step-rise">
                 <div className="flex flex-wrap gap-1.5">
                   {s.checks.map((c) => (
@@ -171,7 +227,11 @@ export function HeroDemo() {
                     </span>
                   ))}
                 </div>
-                <p className="mt-2.5 text-[0.9375rem] leading-relaxed">{s.draft}</p>
+                <p className="mt-2.5 text-[0.9375rem] leading-relaxed">
+                  {s.draft.slice(0, typed)}
+                  {phase === "typing" && <span aria-hidden="true" className="caret" />}
+                  <span className="sr-only">{typed < s.draft.length ? s.draft : ""}</span>
+                </p>
               </div>
             )}
           </div>
@@ -188,12 +248,14 @@ export function HeroDemo() {
               </span>
             ) : (
               <button
+                ref={btnRef}
                 type="button"
-                disabled={phase !== "ready"}
+                disabled={!canApprove}
                 onClick={() => setPhase("done")}
                 className={cn(
                   "inline-flex h-10 flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-all duration-300",
-                  phase === "ready" ? "bg-foreground text-background shadow-e2 hover:-translate-y-px" : "bg-secondary text-faint",
+                  canApprove ? "bg-foreground text-background shadow-e2 hover:-translate-y-px" : "bg-secondary text-faint",
+                  phase === "press" && "scale-[0.95]",
                 )}
               >
                 <Check className="size-4" strokeWidth={2.5} /> {s.action}
@@ -203,15 +265,17 @@ export function HeroDemo() {
         </div>
       </div>
 
-      {/* footer */}
-      <div className="flex items-center justify-between border-t border-line px-6 py-3.5">
-        <span className="text-xs text-faint">Example run with sample data</span>
-        <div className="flex gap-1.5" aria-hidden="true">
-          {scenes.map((_, d) => (
-            <span key={d} className={cn("h-1.5 rounded-full transition-all duration-300", d === i ? "w-5 bg-primary" : "w-1.5 bg-[var(--n-200,#dbe2e8)]")} />
-          ))}
-        </div>
-      </div>
+      {/* the approving hand */}
+      {cursor && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className={cn("demo-cursor", showCursor ? "opacity-100" : "opacity-0", phase === "press" && "is-press")}
+          style={{ ["--x" as string]: `${cursor.x}px`, ["--y" as string]: `${cursor.y}px` }}
+        >
+          <path d="M5 3.2v15.6l4.3-4.1 2.8 6.2 2.6-1.2-2.8-6.1h5.9L5 3.2z" fill="#0f1a26" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      )}
     </div>
   );
 }

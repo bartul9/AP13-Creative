@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import { prefillContact } from "@/lib/contact";
 import { ArrowRight } from "lucide-react";
+import { useCountUp } from "@/hooks/use-count-up";
 
 const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
@@ -61,6 +62,7 @@ export function CostCalculator() {
   const [rate, setRate] = useState(40);
   const weekly = people * hours;
   const yearly = weekly * rate * 48;
+  const [figRef, shown] = useCountUp<HTMLParagraphElement>(yearly);
   const estimate = `${people} people × ${hours} h/week × €${rate}/h ≈ ${eur.format(yearly)} per year`;
 
   return (
@@ -75,8 +77,9 @@ export function CostCalculator() {
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
         <div className="relative">
           <p className="label">Spent on this task, per year</p>
-          <p className="text-gradient mt-3 font-display text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums" aria-live="polite">
-            {eur.format(yearly)}
+          <p className="mt-3 font-display text-foreground text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums" ref={figRef}>
+            <span aria-hidden="true">{eur.format(shown)}</span>
+            <span className="sr-only" aria-live="polite">{eur.format(yearly)}</span>
           </p>
           <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-line pt-5">
             <div>
