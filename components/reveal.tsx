@@ -1,72 +1,71 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { ElementType, ReactNode } from "react";
+/**
+ * Reveal on scroll. One shared IntersectionObserver marks elements with
+ * `data-in` the first time they enter the viewport (or if they are already
+ * above it, e.g. after an anchor jump). The transition itself is CSS
+ * (`.rv`, `.rv-group` in globals.css) and only hides content when JS runs.
+ */
+
+import type { CSSProperties, ElementType, ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+
+let observer: IntersectionObserver | null = null;
+
+function getObserver() {
+  if (observer || typeof window === "undefined") return observer;
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+          (entry.target as HTMLElement).dataset.in = "";
+          observer?.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -8% 0px" },
+  );
+  return observer;
+}
+
+/** Marks the element with `data-in` once it has scrolled into view. */
+export function useInView<T extends HTMLElement = HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  useEffect(() => {
+    const node = ref.current;
+    const io = getObserver();
+    if (!node || !io) return;
+    io.observe(node);
+    return () => io.unobserve(node);
+  }, []);
+  return ref;
+}
 
 type RevealProps = {
   children: ReactNode;
   className?: string;
-  /** ms delay before the reveal transition runs */
+  /** ms delay before the transition starts */
   delay?: number;
-  /** scale-in variant instead of slide-up */
-  variant?: "up" | "scale";
   as?: ElementType;
-  /** re-reveal every time it enters the viewport */
-  once?: boolean;
+  /** stagger the direct children instead of moving the wrapper */
+  group?: boolean;
+  /** only observe (sets `data-in`), no fade: for diagrams that draw themselves */
+  bare?: boolean;
+  id?: string;
 };
 
-/**
- * Reveals its children with a smooth fade/slide once scrolled into view.
- * Pure CSS transition driven by an IntersectionObserver — cheap and resilient.
- */
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  variant = "up",
-  as,
-  once = true,
-}: RevealProps) {
+export function Reveal({ children, className, delay = 0, as, group = false, bare = false, id }: RevealProps) {
   const Tag = (as ?? "div") as ElementType;
-  const ref = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            if (once) observer.unobserve(entry.target);
-          } else if (!once) {
-            setVisible(false);
-          }
-        });
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [once]);
-
+  const ref = useInView();
   return (
     <Tag
       ref={ref}
-      className={cn(
-        variant === "scale" ? "reveal-scale" : "reveal",
-        visible && "is-visible",
-        className
-      )}
-      style={{ ["--reveal-delay" as string]: `${delay}ms` }}
+      id={id}
+      className={cn(!bare && (group ? "rv-group" : "rv"), className)}
+      style={delay ? ({ "--rv-delay": `${delay}ms` } as CSSProperties) : undefined}
     >
       {children}
     </Tag>
   );
 }
-
-export default Reveal;

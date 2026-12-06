@@ -1,29 +1,35 @@
 import type React from "react";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import "@fontsource-variable/space-grotesk";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/jetbrains-mono";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
+import { CardSpotlight } from "@/components/card-spotlight";
+
+const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ap13.dev"),
   title: {
-    default: "AP13 — Digital Product Studio",
+    default: "AP13 — AI Integrations & Automation Studio",
     template: "%s | AP13",
   },
   description:
-    "AP13 is a digital product studio building high-quality web, mobile, and AI software with precision, creativity, and style.",
+    "AP13 builds AI integrations, AI agents and workflow automation that connect large language models to your tools, data and processes, shipped to production.",
   keywords: [
     "AP13",
     "Luka Bartulović",
-    "digital studio",
-    "web development",
-    "mobile app development",
-    "product design",
+    "AI integration",
+    "AI automation",
+    "AI agents",
+    "LLM integration",
+    "RAG knowledge assistant",
+    "AI chatbot development",
+    "workflow automation",
     "AI development",
+    "web development",
     "UI UX design",
     "custom software",
     "startup development partner",
@@ -32,7 +38,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Luka Bartulović" }],
   creator: "AP13",
   publisher: "AP13",
-  category: "Web Development",
+  category: "Artificial Intelligence",
   alternates: {
     canonical: "https://ap13.dev/",
   },
@@ -40,9 +46,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://ap13.dev/",
-    title: "AP13 — Digital Product Studio",
+    title: "AP13 — AI Integrations & Automation Studio",
     description:
-      "AP13 delivers high-quality web and mobile applications with precision, creativity, and style.",
+      "AI integrations, agents and automation that work inside your business. Built and shipped by AP13.",
     siteName: "AP13",
     images: [
       {
@@ -55,9 +61,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AP13 — Digital Product Studio",
+    title: "AP13 — AI Integrations & Automation Studio",
     description:
-      "Turning your vision into high-quality digital reality with web and mobile app development.",
+      "AI integrations, agents and automation that work inside your business.",
     images: ["https://ap13.dev/ap13-cyber-wide.png"],
   },
   robots: {
@@ -89,8 +95,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable}`}>
       <head>
+        {/* reveals are only hidden once JS is known to run */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         {/* Organization */}
         <script
           type="application/ld+json"
@@ -124,12 +132,11 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
-        <div className="site-ambient" aria-hidden="true" />
-        <div className="site-grain" aria-hidden="true" />
         <Navigation />
         <main id="main">{children}</main>
         <Footer />
         <Analytics />
+        <CardSpotlight />
       </body>
     </html>
   );

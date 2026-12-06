@@ -1,473 +1,438 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Brain,
-  Compass,
-  Globe,
-  PenTool,
-  Rocket,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Database, GitBranch, KeyRound } from "lucide-react";
+import type { SafetyPoint } from "@/lib/ai-content";
 import { Button } from "@/components/ui/button";
-import { HeroCanvas } from "@/components/hero-canvas";
-import { HeroCodeChips } from "@/components/hero-code-chips";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
-import { Spotlight } from "@/components/spotlight";
-import { StatsShowcase } from "@/components/stats-showcase";
-import { TechMarquee } from "@/components/tech-marquee";
+import { SectionHeader } from "@/components/section-header";
+import { ServiceVignette } from "@/components/service-vignettes";
+import { serviceIcons } from "@/components/service-icons";
+import { PilotPlan } from "@/components/pilot-plan";
+import { UseCases } from "@/components/use-cases";
+import { CaseFile } from "@/components/case-file";
+import { CostCalculator } from "@/components/cost-calculator";
+import { LeadForm } from "@/components/lead-form";
+import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
+import { cn } from "@/lib/utils";
+import {
+  aiServices,
+  approvers,
+  homeFaqs as faqs,
+  pilotSteps,
+  safetyPoints,
+  useCases,
+  workingRules,
+} from "@/lib/ai-content";
 
-const services = [
+/** bento spans for the six services (12-column grid on large screens) */
+const spans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-12"];
+
+const ownership = [
   {
-    icon: Globe,
-    title: "Web Development",
-    description:
-      "High-performance web apps built on Next.js, React, and TypeScript — fast, accessible, and production-grade.",
+    icon: GitBranch,
+    label: "Code",
+    title: "Your code",
+    text: "In your GitHub from the first commit, documented for any future developer.",
+    chips: ["Your GitHub", "Documented"],
   },
   {
-    icon: Smartphone,
-    title: "Mobile Apps",
-    description:
-      "Cross-platform iOS and Android products with native polish, smooth flows, and reliable releases.",
+    icon: Database,
+    label: "Data & prompts",
+    title: "Your prompts and data",
+    text: "Prompts, datasets and test sets are versioned, handed over and explained.",
+    chips: ["Versioned", "Handed over"],
   },
   {
-    icon: PenTool,
-    title: "Product Design",
-    description:
-      "Research, flows, and interface systems that turn fuzzy requirements into interfaces people enjoy using.",
-  },
-  {
-    icon: Brain,
-    title: "AI Solutions",
-    description:
-      "Practical AI features — assistants, automation, and analysis — wired cleanly into your product.",
+    icon: KeyRound,
+    label: "Accounts",
+    title: "Your accounts",
+    text: "Keys and infrastructure sit in your accounts. Switch model provider without a rewrite.",
+    chips: ["Your keys", "Model-agnostic"],
   },
 ];
 
-const process = [
+const tiers = [
   {
-    step: "01",
-    icon: Compass,
-    title: "Discovery",
-    description:
-      "Clarify the product goal, audience, risks, and launch path before a line of code is written.",
+    name: "Pilot",
+    time: "2 weeks",
+    price: PILOT_PRICE ? `From ${PILOT_PRICE}` : "Fixed price",
+    note: PILOT_PRICE ? "Fixed price, agreed before I start" : "Quoted on the call, before I start",
+    features: [
+      "One workflow, mapped with your team",
+      "Working prototype on your real data",
+      "Measured against a target in numbers",
+      "You keep everything, even if you stop",
+    ],
+    featured: true,
   },
   {
-    step: "02",
-    icon: PenTool,
-    title: "Design",
-    description:
-      "Translate strategy into flows, screens, and a usable, reusable interface system.",
+    name: "Production build",
+    time: "4–8 weeks",
+    price: "Fixed price",
+    note: "Quoted after the pilot shows what works",
+    features: [
+      "Production integration or agent",
+      "Evaluations, guardrails and monitoring",
+      "Human approval where it matters",
+      "Handover, docs and team training",
+    ],
+    featured: false,
   },
   {
-    step: "03",
-    icon: Rocket,
-    title: "Build",
-    description:
-      "Engineer the product with modern React, mobile, API, and database foundations.",
-  },
-  {
-    step: "04",
-    icon: ShieldCheck,
-    title: "Launch",
-    description:
-      "Validate performance, deploy with confidence, and stay close after release.",
-  },
-];
-
-const approach = [
-  {
-    title: "Senior-led, end to end",
-    description:
-      "The people you talk to are the people designing and building your product. No handoffs, no middle layer.",
-  },
-  {
-    title: "Designed to feel premium",
-    description:
-      "We obsess over the details — typography, motion, spacing — that make software feel considered and expensive.",
-  },
-  {
-    title: "Engineered to last",
-    description:
-      "Clean architecture and maintainable code that's useful on launch day and still understandable a year later.",
+    name: "AI partner",
+    time: "Monthly",
+    price: "Reserved hours",
+    note: "For teams already running AI in production",
+    features: [
+      "New automations and model upgrades",
+      "Quality reviews and cost optimisation",
+      "Monitoring and priority support",
+      "The same direct line to me",
+    ],
+    featured: false,
   },
 ];
 
-const featured = [
-  {
-    title: "Commerce Platform",
-    category: "Web · Next.js",
-    image: "/modern-ecommerce-platform-dark-theme.jpg",
-    result: "Stripe · PostgreSQL",
-  },
-  {
-    title: "SaaS Analytics Suite",
-    category: "Web · Real-time",
-    image: "/saas-analytics-dashboard-dark-ui.jpg",
-    result: "React · WebSocket",
-  },
-  {
-    title: "AI Assistant Platform",
-    category: "AI · Automation",
-    image: "/ai-chatbot-interface-futuristic.jpg",
-    result: "OpenAI · Node.js",
-  },
-];
+const bookingProps = BOOKING_EXTERNAL ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 export default function HomePage() {
   return (
-    <div className="overflow-hidden">
-      {/* ============================ HERO ============================ */}
-      <section className="relative min-h-[100svh] w-full">
-        <div className="absolute inset-0">
-          <HeroCanvas />
-        </div>
-        {/* legibility overlays — kept light so the wave reads through */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/30 via-transparent to-background/85" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/85 via-background/25 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(38rem_30rem_at_72%_42%,rgba(34,224,242,0.12),transparent_70%)]" />
-        <HeroCodeChips />
-
-        <div className="section-shell relative z-10 flex min-h-[100svh] flex-col justify-center pt-28 pb-16">
-          <div className="max-w-3xl">
-            <p className="eyebrow anim-fade mb-6">
-              Digital product studio · Split, Croatia
-            </p>
-            <h1 className="anim-rise display-xl text-5xl text-foreground sm:text-6xl lg:text-[5rem]">
-              We craft digital products
-              <br />
-              <span className="text-flow glow-text">
-                engineered to feel premium.
-              </span>
-            </h1>
-            <p
-              className="anim-rise mt-7 max-w-xl text-lg leading-relaxed text-foreground/70"
-              style={{ animationDelay: "120ms" }}
-            >
-              AP13 is a senior digital studio designing and building
-              web, mobile, and AI-powered software — shipped with speed, taste,
-              and engineering discipline.
-            </p>
-            <div
-              className="anim-rise mt-9 flex flex-col gap-3 sm:flex-row"
-              style={{ animationDelay: "220ms" }}
-            >
-              <Button asChild size="lg">
-                <Link href="/contact">
-                  Start a project
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/projects">Explore our work</Link>
-              </Button>
-            </div>
-
-            <div
-              className="anim-fade mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-foreground/55"
-              style={{ animationDelay: "360ms" }}
-            >
-              <span className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                Available for new projects
-              </span>
-              <span className="hidden h-4 w-px bg-border sm:block" />
-              <span>
-                6+ years building production web, mobile &amp; AI software
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* scroll hint */}
-        <div className="pointer-events-none absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex">
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/40">
-            Scroll
-          </span>
-          <span className="h-10 w-px bg-gradient-to-b from-primary/70 to-transparent" />
-        </div>
-      </section>
-
-      {/* ============================ MARQUEE ============================ */}
-      <section className="border-y border-border/60 bg-background/40 py-8 backdrop-blur-sm">
-        <div className="section-shell">
-          <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.24em] text-foreground/40">
-            The modern stack we build with
-          </p>
-          <TechMarquee />
-        </div>
-      </section>
-
-      {/* ============================ STATS ============================ */}
-      <section className="section-shell py-24">
-        <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="eyebrow mb-4 justify-center">The short version</p>
-          <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-            One studio, end to end — from first pixel to production.
-          </h2>
-        </Reveal>
-        <StatsShowcase />
-      </section>
+    <>
+      <Hero />
 
       {/* ============================ SERVICES ============================ */}
-      <section className="relative border-t border-border/60 py-24">
-        <div className="section-shell">
-          <div className="mb-14 grid gap-6 md:grid-cols-[1fr_1fr] md:items-end">
-            <Reveal>
-              <p className="eyebrow mb-4">Capabilities</p>
-              <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-                Everything your product needs, under one roof.
-              </h2>
-            </Reveal>
-            <Reveal delay={100}>
-              <p className="body-light max-w-xl md:justify-self-end">
-                Strategy, design, and engineering working as one team — so your
-                product stays coherent from first sketch to launch day.
-              </p>
-            </Reveal>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service, index) => {
-              const Icon = service.icon;
+      <section id="services" className="section">
+        <div className="shell">
+          <SectionHeader
+            kicker="Services"
+            title="What I build for you."
+            description="Six kinds of systems. Each one plugs into the tools you already run."
+          />
+          <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
+            {aiServices.map((s, i) => {
+              const Icon = serviceIcons[s.id] ?? s.icon;
+              const wide = i === 5;
               return (
-                <Reveal key={service.title} delay={index * 90} variant="scale">
-                  <Spotlight className="panel panel-hover border-gradient group h-full p-7">
-                    <div className="mb-6 flex size-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.06] text-primary transition-colors duration-500 group-hover:bg-primary/10">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-foreground">
-                      {service.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/60">
-                      {service.description}
-                    </p>
-                    <Link
-                      href="/services"
-                      className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-0 transition-all duration-300 group-hover:opacity-100"
-                    >
-                      Learn more
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                  </Spotlight>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================ PROCESS ============================ */}
-      <section className="relative border-t border-border/60 py-24">
-        <div className="section-shell">
-          <Reveal className="mb-14 max-w-2xl">
-            <p className="eyebrow mb-4">How we work</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              A clear path from idea to launch.
-            </h2>
-            <p className="body-light mt-5">
-              Every engagement moves through four focused stages with visible
-              decisions, practical milestones, and zero decorative complexity.
-            </p>
-          </Reveal>
-
-          <div className="relative grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            <div className="pointer-events-none absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-border to-transparent lg:block" />
-            {process.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <Reveal key={item.step} delay={index * 100}>
-                  <div className="panel panel-hover relative h-full p-7">
-                    <div className="mb-6 flex items-center justify-between">
-                      <span className="flex size-12 items-center justify-center rounded-full border border-primary/30 bg-background text-primary">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="font-display text-4xl font-bold text-foreground/10">
-                        {item.step}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-semibold text-foreground">
-                      {item.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/60">
-                      {item.description}
-                    </p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================ APPROACH ============================ */}
-      <section className="relative border-t border-border/60 py-24">
-        <div className="section-shell grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <Reveal>
-            <p className="eyebrow mb-4">Why AP13</p>
-            <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-              The difference is in the details.
-            </h2>
-            <p className="body-light mt-5 max-w-md">
-              We&apos;re intentionally small — so quality stays visible,
-              communication stays direct, and every decision stays close to the
-              people doing the work.
-            </p>
-            <Button asChild variant="outline" className="mt-8">
-              <Link href="/about">
-                About the studio
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </Reveal>
-
-          <div className="space-y-4">
-            {approach.map((item, index) => (
-              <Reveal key={item.title} delay={index * 90}>
-                <Spotlight className="panel spotlight flex gap-5 p-6 md:p-7">
-                  <span className="mt-1 flex size-9 flex-shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/[0.06] text-primary">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h3 className="text-lg font-semibold text-foreground">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-foreground/60">
-                      {item.description}
-                    </p>
-                  </div>
-                </Spotlight>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================ FEATURED WORK ============================ */}
-      <section className="relative border-t border-border/60 py-24">
-        <div className="section-shell">
-          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <Reveal>
-              <p className="eyebrow mb-4">Selected work</p>
-              <h2 className="text-balance text-4xl text-foreground md:text-5xl">
-                The kind of products we build.
-              </h2>
-            </Reveal>
-            <Reveal delay={100}>
-              <Link
-                href="/projects"
-                className="group inline-flex items-center gap-2 text-sm font-medium text-primary"
-              >
-                View all work
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-            </Reveal>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {featured.map((project, index) => (
-              <Reveal key={project.title} delay={index * 100} variant="scale">
-                <Link
-                  href="/projects"
-                  className="panel panel-hover group block overflow-hidden"
+                <article
+                  key={s.id}
+                  id={s.id}
+                  className={cn("card card-hover group flex scroll-mt-28 flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      className="object-cover opacity-85 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100"
-                      sizes="(min-width: 768px) 33vw, 100vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
-                    <span className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-border bg-background/70 text-primary opacity-0 backdrop-blur transition-opacity duration-500 group-hover:opacity-100">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
+                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && i <= 4 && "max-sm:hidden")}>
+                    <ServiceVignette id={s.id} />
                   </div>
-                  <div className="flex items-center justify-between p-6">
-                    <div>
-                      <p className="label-caps mb-1.5">{project.category}</p>
-                      <h3 className="text-lg font-semibold text-foreground">
-                        {project.title}
-                      </h3>
+                  <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-9 lg:py-6")}>
+                    <div className="flex items-center gap-3.5">
+                      <span className="icon-tile">
+                        <Icon className="size-[1.375rem]" />
+                      </span>
+                      <h3 className="h-card">{s.title}</h3>
                     </div>
-                    <span className="font-mono text-xs font-medium text-primary">
-                      {project.result}
-                    </span>
+                    <p className="copy mt-4">{s.plain}</p>
+                    <ul className="check-list mt-5 space-y-2.5 border-t border-line pt-5 text-[0.9375rem]">
+                      {s.deliverables.slice(0, 3).map((d) => (
+                        <li key={d}>
+                          <span className="check">
+                            <Check />
+                          </span>
+                          {d}
+                        </li>
+                      ))}
+                    </ul>
+                    {wide && (
+                      <a href="#contact" className="link-arrow mt-auto pt-5">
+                        Start with an audit <ArrowUpRight />
+                      </a>
+                    )}
                   </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+                </article>
+              );
+            })}
+          </Reveal>
         </div>
       </section>
 
-      {/* ============================ QUOTE ============================ */}
-      <section className="relative border-t border-border/60 py-24">
-        <div className="section-shell">
-          <Reveal className="mx-auto max-w-4xl text-center">
-            <Sparkles className="mx-auto mb-8 h-7 w-7 text-primary" />
-            <p className="italic text-balance font-display text-2xl font-medium leading-snug text-foreground md:text-4xl md:leading-[1.25]">
-              &ldquo;We treat every product like it&apos;s our own - the goal
-              isn&apos;t just to ship, it&apos;s to ship something that feels{" "}
-              <span className="text-gradient">genuinely premium </span> the
-              moment someone opens it.&rdquo;
-            </p>
-            <div className="mt-8 flex items-center justify-center gap-3">
-              <Image
-                src="/ap13-cyber-mark.png"
-                alt="AP13"
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-lg border border-primary/30 object-cover"
-              />
-              <div className="text-left">
-                <p className="text-sm font-semibold text-foreground">
-                  Luka Bartulović
-                </p>
-                <p className="text-xs text-foreground/50">
-                  Founder · AP13
-                </p>
+      {/* ============================ PILOT ============================ */}
+      <section id="pilot" className="section border-t border-line bg-card">
+        <div className="shell">
+          <SectionHeader
+            kicker="How it works · the 2-week pilot"
+            title="Start with two weeks, not a six-month project."
+            description="One workflow, your real data, a working prototype, and a number that says how well it performs. If it isn't good enough, you stop there and keep everything."
+          />
+          <Reveal>
+            <PilotPlan steps={pilotSteps} />
+          </Reveal>
+
+        </div>
+      </section>
+
+      {/* ============================ USE CASES ============================ */}
+      <section id="use-cases" className="section border-t border-line">
+        <div className="shell">
+          <SectionHeader
+            kicker="Use cases"
+            title="Where AI pays for itself first."
+            description="The most common problems I solve. Pick one to see what I build, what changes for your team, and who signs off."
+          />
+          <Reveal>
+            <UseCases items={useCases} approvers={approvers} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============================ CASE FILE ============================ */}
+      <section id="work" className="theme-dark section relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_30rem_at_90%_0%,rgba(34,211,234,0.14),transparent_70%)]" />
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_80%_10%,#000,transparent)]" />
+        <div className="shell relative">
+          <CaseFile />
+        </div>
+      </section>
+
+      {/* ============================ SAFETY ============================ */}
+      <section id="safety" className="section">
+        <div className="shell">
+          <SectionHeader
+            kicker="Safety & control"
+            title="Built so nothing is a black box."
+            description="You know which model answers, which data it sees, and what it is allowed to do."
+          />
+          <Reveal group className="grid gap-5 md:grid-cols-2">
+            {safetyPoints.map((p) => {
+              const Icon = p.icon;
+              return (
+                <div key={p.label} className="card card-hover grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-8">
+                  <div>
+                    <span className="icon-tile">
+                      <Icon className="size-5" />
+                    </span>
+                    <h3 className="mt-5 text-[1.375rem] font-semibold tracking-[-0.02em]">{p.title}</h3>
+                    <p className="copy mt-2 max-w-md">{p.text}</p>
+                  </div>
+                  <div aria-hidden="true" className="sm:min-w-[11rem] sm:self-end sm:justify-self-end">
+                    <SafetyFooter kind={p.footer} />
+                  </div>
+                </div>
+              );
+            })}
+          </Reveal>
+          <Reveal className="mt-5">
+            <div className="theme-dark panel-dark p-6 sm:p-8 lg:p-10">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                <h3 className="text-[1.5rem] font-semibold tracking-[-0.02em]">Everything I build belongs to you.</h3>
+                <p className="text-[0.9375rem] text-muted-foreground">No platform lock-in, no per-seat licence.</p>
               </div>
+              <ul className="mt-8 grid gap-6 border-t border-line pt-8 md:grid-cols-3 md:gap-10">
+                {ownership.map((o) => {
+                  const Icon = o.icon;
+                  return (
+                    <li key={o.label}>
+                      <Icon className="size-5 text-primary" />
+                      <p className="mt-4 text-[1.0625rem] font-semibold">{o.title}</p>
+                      <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* ============================ CTA ============================ */}
-      <section className="section-shell pb-28 pt-4">
-        <Reveal variant="scale">
-          <div className="border-gradient relative overflow-hidden rounded-2xl px-6 py-16 text-center md:px-12 md:py-20">
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40rem_30rem_at_50%_-20%,rgba(34,224,242,0.16),transparent_70%)]" />
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-card/60" />
-            <p className="eyebrow mb-5 justify-center">Let&apos;s build</p>
-            <h2 className="mx-auto max-w-3xl text-balance text-4xl text-foreground md:text-6xl">
-              Bring us a product problem worth solving.
-            </h2>
-            <p className="mx-auto mt-6 max-w-xl text-lg text-foreground/65">
-              Tell us the goal, audience, and constraints. We&apos;ll shape the
-              scope, design the interface, and ship it for real users.
-            </p>
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link href="/contact">
-                  Start a project
-                  <ArrowRight className="h-4 w-4" />
+      {/* ============================ FOUNDER ============================ */}
+      <section id="about" className="section border-t border-line bg-card">
+        <div className="shell grid gap-12 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-16">
+          <Reveal>
+            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-[1.25rem] border border-line bg-[#05080f] shadow-e4 lg:mx-0">
+              <div className="relative aspect-[5/6] w-full">
+                <Image
+                  src="/luka-portrait.png"
+                  alt="Luka Bartulović, founder of AP13"
+                  fill
+                  className="object-cover"
+                  sizes="(min-width: 1024px) 22rem, 24rem"
+                />
+              </div>
+              <figcaption className="theme-dark flex items-center justify-between gap-3 border-t border-line px-5 py-4">
+                <span>
+                  <span className="block font-display font-semibold">Luka Bartulović</span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">Founder · AI &amp; full-stack engineer</span>
+                </span>
+                <span className="badge badge-ok">
+                  <span className="size-1.5 rounded-full bg-current" /> Split, EU
+                </span>
+              </figcaption>
+            </figure>
+          </Reveal>
+
+          <div>
+            <Reveal group>
+              <p className="kicker">Who builds it</p>
+              <blockquote className="mt-5 font-display text-[clamp(1.625rem,3vw,2.5rem)] font-medium leading-[1.18] tracking-[-0.028em]">
+                &ldquo;Most AI projects fail between the demo and production. That gap is{" "}
+                <span className="text-gradient">exactly where I work.</span>&rdquo;
+              </blockquote>
+              <p className="lead mt-6 max-w-2xl">
+                I&apos;m a senior full-stack engineer with 6+ years of shipping
+                production web and mobile software for clients across Europe and
+                the US. Today the focus is AI: agents that automate real
+                workflows, assistants grounded in company data, and AI features
+                inside products people use every day.
+              </p>
+            </Reveal>
+            <Reveal group className="mt-9 grid gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-2">
+              {workingRules.map((r) => (
+                <div key={r.title} className="flex gap-3.5">
+                  <span className="check mt-1">
+                    <Check />
+                  </span>
+                  <div>
+                    <h3 className="font-sans text-base font-semibold tracking-normal">{r.title}</h3>
+                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.text}</p>
+                  </div>
+                </div>
+              ))}
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================ PACKAGES ============================ */}
+      <section id="pricing" className="section border-t border-line">
+        <div className="shell">
+          <SectionHeader
+            kicker="Packages"
+            title="Pick the size that fits."
+            description="Every project starts with the pilot. You only commit to more once it has proven itself on your data."
+          />
+          <Reveal group className="grid gap-5 lg:grid-cols-3">
+            {tiers.map((t) => (
+              <div key={t.name} className={cn("card card-hover flex flex-col p-6 sm:p-7", t.featured && "theme-dark card-feature")}>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="h-card">{t.name}</h3>
+                  <span className={cn("badge", t.featured && "badge-ok")}>{t.time}</span>
+                </div>
+                <p className="mt-6 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">{t.price}</p>
+                <p className="mt-2 text-[0.9375rem] text-muted-foreground">{t.note}</p>
+                <ul className="check-list mt-6 space-y-3 border-t border-line pt-6 text-[0.9375rem]">
+                  {t.features.map((f) => (
+                    <li key={f}>
+                      <span className="check">
+                        <Check />
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </Reveal>
+
+          <div id="estimate" className="mt-16 scroll-mt-28 border-t border-line pt-16">
+            <Reveal>
+              <h3 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold tracking-[-0.025em]">What is the manual version costing you?</h3>
+              <p className="lead mt-3 mb-8 max-w-2xl">Move the sliders to match one repetitive task in your team.</p>
+            </Reveal>
+            <Reveal>
+              <CostCalculator />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================ FAQ ============================ */}
+      <section id="faq" className="section border-t border-line bg-card">
+        <div className="shell grid gap-x-16 gap-y-4 lg:grid-cols-[0.8fr_1.2fr]">
+          <SectionHeader
+            className="lg:sticky lg:top-28 lg:self-start"
+            kicker="FAQ"
+            title="Questions I hear every week."
+            description="Something else? Ask it on the call."
+          />
+          <Reveal>
+            <Accordion type="single" collapsible defaultValue="faq-0" className="card divide-y divide-line px-6 sm:px-8">
+              {faqs.map((f, i) => (
+                <AccordionItem key={f.q} value={`faq-${i}`} className="border-0">
+                  <AccordionTrigger className="ctl-row min-h-16 items-center py-5 font-display text-lg font-semibold tracking-tight hover:no-underline data-[state=open]:text-primary">
+                    <span className="ctl-q transition-colors duration-200">{f.q}</span>
+                  </AccordionTrigger>
+                  <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-muted-foreground">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============================ CONTACT ============================ */}
+      <section id="contact" className="shell pb-24">
+        <Reveal>
+          <div className="theme-dark panel-dark grid lg:grid-cols-[1.05fr_0.95fr]">
+            <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_70%_at_0%_0%,#000,transparent)]" />
+            <div className="relative p-7 sm:p-10 lg:p-14">
+              <p className="kicker">Let&apos;s talk</p>
+              <h2 className="h-section mt-5">Find out where AI saves you the most time.</h2>
+              <p className="lead mt-5 max-w-lg">
+                Tell me which task eats your team&apos;s week, or book a free
+                30-minute call. You&apos;ll leave knowing what&apos;s worth
+                automating and what isn&apos;t.
+              </p>
+              <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
+                <Link href={BOOKING_URL} {...bookingProps}>
+                  Book a free call
+                  <ArrowRight />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/services">View services</Link>
-              </Button>
+            </div>
+            <div className="relative border-t border-line bg-black/20 p-7 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
+              <h3 className="h-card mb-6">Or write to me</h3>
+              <LeadForm compact />
             </div>
           </div>
         </Reveal>
       </section>
+    </>
+  );
+}
+
+/** decorative strip at the foot of each safety card */
+function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
+  if (kind === "approval") {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="badge badge-warn">Pending</span>
+        <ArrowRight className="size-3.5 text-faint" />
+        <span className="badge badge-ok">
+          <Check className="size-3" strokeWidth={3} /> Approved
+        </span>
+      </div>
+    );
+  }
+  if (kind === "accuracy") {
+    return (
+      <div>
+        <div className="flex items-center justify-between font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-faint">
+          <span>Test set · your examples</span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
+          <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: 0.9 }} />
+        </div>
+      </div>
+    );
+  }
+  const chips = kind === "chips-data" ? ["EU region", "No training"] : ["Spend cap", "Alerts"];
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {chips.map((c) => (
+        <span key={c} className="chip">
+          {c}
+        </span>
+      ))}
     </div>
   );
 }
