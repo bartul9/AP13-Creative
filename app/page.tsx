@@ -141,62 +141,87 @@ export default function HomePage() {
       </section>
 
       {/* ============================ FOUNDER ============================ */}
-      <section id="about" className="section section-veil section-beam relative border-t border-line">
-        <div className="shell grid gap-12 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-16">
+      <section id="about" className="section relative border-t border-line">
+        <div className="shell">
           <Reveal>
-            <figure className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-[1.25rem] sm:max-w-sm border border-line bg-[#05080f] shadow-e4 lg:mx-0">
-              <div className="relative aspect-[5/6] w-full">
-                <Image
-                  src="/luka-portrait.webp"
-                  alt="Luka Bartulović, CEO of AP13"
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 22rem, 24rem"
-                />
+            <div className="theme-dark ab">
+              <div aria-hidden="true" className="ab-glow" />
+              <div className="ab-copy">
+                <p className="eyebrow">
+                  <span className="eyebrow-num">06</span>
+                  Who builds it
+                </p>
+                <blockquote className="ab-quote">
+                  <Words text="“Most AI projects fail between the demo and production. That gap is" />{" "}
+                  <span className="ab-hl">
+                    <Words text="exactly where we work.”" start={12} />
+                  </span>
+                </blockquote>
+                <p className="ab-lead">
+                  I&apos;m Luka, CEO of AP13. We build AI that does real work: agents that automate
+                  workflows, assistants grounded in company data, and AI features inside products
+                  people use every day.
+                </p>
+                <ul className="ab-facts">
+                  {aboutFacts.map((f, i) => {
+                    const Icon = f.icon;
+                    return (
+                      <li key={f.title} className="ab-fact stagger-item" style={{ ["--si" as string]: 3 + i }}>
+                        <span className="ab-fact-ico">
+                          <Icon className="size-4" strokeWidth={1.75} />
+                        </span>
+                        <span>
+                          <span className="block font-semibold tracking-[-0.01em]">{f.title}</span>
+                          <span className="mt-1 block text-[0.875rem] leading-relaxed text-muted-foreground">{f.text}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-              <figcaption className="theme-dark flex items-center justify-between gap-3 border-t border-line px-5 py-4">
-                <span>
-                  <span className="block font-display font-semibold">Luka Bartulović</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">CEO, AP13</span>
-                </span>
-                <span className="badge badge-ok">
-                  <span className="size-1.5 rounded-full bg-current" /> Split, EU
-                </span>
-              </figcaption>
-            </figure>
-          </Reveal>
 
-          <div>
-            <Reveal group>
-              <p className="eyebrow">
-                <span className="eyebrow-num">06</span>
-                Who builds it
-              </p>
-              <blockquote className="mt-6 font-display text-[clamp(1.75rem,3.4vw,3rem)] font-medium leading-[1.1] tracking-[-0.035em] text-muted-foreground">
-                &ldquo;Most AI projects fail between the demo and production. That gap is{" "}
-                <span className="text-foreground">exactly where we work.</span>&rdquo;
-              </blockquote>
-              <p className="lead mt-6 max-w-2xl">
-                I&apos;m Luka, CEO of AP13. We build AI that does real work:
-                agents that automate workflows, assistants grounded in company
-                data, and AI features inside products people use every day.
-              </p>
-            </Reveal>
-            <Reveal className="about-facts mt-9">
-              {aboutFacts.map((f) => {
-                const Icon = f.icon;
-                return (
-                  <div key={f.title} className="about-fact">
-                    <span className="about-fact-ico">
-                      <Icon className="size-[1.125rem]" strokeWidth={1.75} />
-                    </span>
-                    <p className="mt-4 text-[1.0625rem] font-semibold tracking-[-0.01em]">{f.title}</p>
-                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{f.text}</p>
-                  </div>
-                );
-              })}
-            </Reveal>
-          </div>
+              <figure className="ab-portrait">
+                <div className="ab-photo">
+                  <Image
+                    src="/luka-portrait.webp"
+                    alt="Luka Bartulović, CEO of AP13"
+                    fill
+                    className="object-cover"
+                    sizes="(min-width: 1024px) 40rem, 90vw"
+                  />
+                </div>
+                <svg aria-hidden="true" viewBox="0 0 100 100" className="ab-rings">
+                  <defs>
+                    <linearGradient id="ab-arc" x1="0" x2="1" y1="0" y2="1">
+                      <stop offset="0" stopColor="#7aeefb" />
+                      <stop offset="1" stopColor="#3f7bff" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <circle className="ab-ring ab-ring-1" cx="50" cy="47" r="45" pathLength="100" />
+                  <circle className="ab-ring ab-ring-2" cx="50" cy="47" r="48.5" pathLength="100" />
+                  <circle className="ab-ring ab-ring-3" cx="50" cy="47" r="45" pathLength="100" />
+                </svg>
+                <span aria-hidden="true" className="ab-orbit">
+                  <i />
+                </span>
+                <span aria-hidden="true" className="ab-orbit ab-orbit-2">
+                  <i />
+                </span>
+                {[0, 1, 2, 3, 4, 5, 6].map((k) => (
+                  <span key={k} aria-hidden="true" className="ab-spark" style={{ ["--k" as string]: k }} />
+                ))}
+                <figcaption className="ab-name">
+                  <span>
+                    <span className="block font-semibold">Luka Bartulović</span>
+                    <span className="block text-[0.8125rem] text-muted-foreground">CEO, AP13</span>
+                  </span>
+                  <span className="badge badge-ok">
+                    <span className="size-1.5 rounded-full bg-current" /> Split, EU
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
+          </Reveal>
         </div>
       </section>
 
