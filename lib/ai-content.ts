@@ -209,10 +209,10 @@ export const pilotSteps = [
 
 /** How AP13 and Luka are described: no years of experience, Luka shown as CEO only. */
 export const aboutFacts = [
-  { icon: Globe2, title: "Europe and the US", text: "Multiple projects delivered for clients on both sides of the Atlantic." },
-  { icon: Sparkles, title: "Early AI adopter", text: "Building with AI since its early beginnings, long before it was a trend." },
-  { icon: GraduationCap, title: "Master of Technology", text: "Formal engineering training behind every system we build." },
-  { icon: Users, title: "A small team", text: "Specialists who ship, and you always have a direct line to me." },
+  { icon: Globe2, title: "Europe and the US", text: "Projects on both sides of the Atlantic" },
+  { icon: Sparkles, title: "Early AI adopter", text: "Building with AI since the early days" },
+  { icon: GraduationCap, title: "Master of Technology", text: "Formal engineering behind every build" },
+  { icon: Users, title: "A small team", text: "Specialists, with a direct line to me" },
 ];
 
 /** Portfolio, kept brief: most client work is under NDA. */

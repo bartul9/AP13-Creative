@@ -4173,251 +4173,36 @@
   }
 }
 
-/* ---- about: the portrait melts into a dark panel ---- */
+/* ---- about: Luka on the page itself, rings and facts around him ---- */
 .ab {
-  position: relative;
   display: grid;
-  overflow: hidden;
-  border-radius: 1.75rem;
-  border: 1px solid rgba(160, 210, 228, 0.14);
-  background:
-    radial-gradient(50rem 30rem at 0% 0%, rgba(34, 211, 234, 0.13), transparent 60%),
-    radial-gradient(36rem 30rem at 78% 48%, rgba(30, 64, 175, 0.35), transparent 65%),
-    linear-gradient(180deg, #06101d 0%, #020617 100%);
-  box-shadow: var(--elev-4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  gap: 2.5rem;
+  align-items: center;
 }
-.ab::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(160, 210, 228, 0.1) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(70% 80% at 20% 30%, #000, transparent);
-}
-.ab-glow {
-  position: absolute;
-  inset: -20%;
-  pointer-events: none;
-  background: radial-gradient(26rem 18rem at 30% 40%, rgba(34, 211, 234, 0.1), transparent 70%);
-  animation: glow-drift 18s var(--ease-in-out) infinite alternate;
-}
-.ab-copy {
-  position: relative;
-  z-index: 1;
-  padding: 1.75rem 1.5rem 2rem;
+@media (min-width: 1024px) {
+  .ab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 3rem;
+  }
 }
 .ab-quote {
   margin-top: 1.5rem;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.2vw, 2.875rem);
+  font-size: clamp(1.875rem, 3.4vw, 3.125rem);
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: -0.035em;
   color: var(--muted-foreground);
 }
 .ab-hl .w > span {
-  background: linear-gradient(90deg, #fff 0%, #a5f3fc 45%, #6d9bff 100%);
+  background: linear-gradient(90deg, #0b1620 0%, #0a7f99 45%, #3f7bff 100%);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.ab-lead {
-  max-width: 36rem;
-  margin-top: 1.5rem;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: var(--muted-foreground);
-}
-.ab-facts {
-  display: grid;
-  gap: 1px;
-  max-width: 40rem;
-  margin-top: 2.25rem;
-  overflow: hidden;
-  border-radius: 1.125rem;
-  background: rgba(160, 210, 228, 0.12);
-  border: 1px solid rgba(160, 210, 228, 0.12);
-}
-@media (min-width: 640px) {
-  .ab-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.ab-fact {
-  display: flex;
-  gap: 0.875rem;
-  padding: 1.125rem 1.25rem;
-  background: rgba(5, 14, 26, 0.82);
-}
-.ab-fact-ico {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.625rem;
-  color: var(--primary);
-  background: rgba(34, 211, 234, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(34, 211, 234, 0.24), 0 0 18px -6px rgba(34, 211, 234, 0.6);
-}
-
-/* portrait: no frame, its own dark backdrop fades into the panel */
-.ab-portrait {
-  position: relative;
-  order: -1;
-  width: min(100%, 26rem);
-  aspect-ratio: 1;
-  margin: 1rem auto -2rem;
-}
-.ab-photo {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  mask-image: radial-gradient(closest-side at 50% 47%, #000 72%, transparent 100%);
-}
-.ab-photo img {
-  animation: ab-breathe 16s var(--ease-in-out) infinite alternate;
-}
-@keyframes ab-breathe {
-  to {
-    scale: 1.045;
-  }
-}
-.ab-rings {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.ab-ring {
-  fill: none;
-  transform-origin: 50% 47%;
-  transform-box: view-box;
-}
-.ab-ring-1 {
-  stroke: rgba(34, 211, 234, 0.28);
-  stroke-width: 0.25;
-  stroke-dasharray: 0.6 1.4;
-  animation: hf-spin 60s linear infinite;
-}
-.ab-ring-2 {
-  stroke: rgba(109, 155, 255, 0.22);
-  stroke-width: 0.2;
-}
-.ab-ring-3 {
-  stroke: url(#ab-arc);
-  stroke-width: 0.6;
-  stroke-linecap: round;
-  stroke-dasharray: 22 78;
-  filter: drop-shadow(0 0 1.2px rgba(34, 211, 234, 0.9));
-  animation: hf-spin 9s linear infinite;
-}
-.ab-orbit {
-  position: absolute;
-  inset: calc(47% - 48.5%) 1.5% auto;
-  height: 97%;
-  border-radius: 999px;
-  pointer-events: none;
-  animation: hf-spin 22s linear infinite;
-}
-.ab-orbit i {
-  position: absolute;
-  top: -4px;
-  left: calc(50% - 4px);
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #7aeefb;
-  box-shadow: 0 0 12px 2px rgba(34, 211, 234, 0.9);
-}
-.ab-orbit-2 {
-  animation-duration: 34s;
-  animation-direction: reverse;
-}
-.ab-orbit-2 i {
-  width: 6px;
-  height: 6px;
-  background: #6d9bff;
-  box-shadow: 0 0 10px 2px rgba(63, 123, 255, 0.9);
-}
-/* a few motes drifting up around the head */
-.ab-spark {
-  position: absolute;
-  bottom: 22%;
-  left: calc(14% + var(--k) * 12%);
-  width: 3px;
-  height: 3px;
-  border-radius: 999px;
-  background: #a5f3fc;
-  box-shadow: 0 0 8px 1px rgba(34, 211, 234, 0.9);
-  opacity: 0;
-  animation: ab-mote calc(6s + var(--k) * 0.7s) ease-in-out calc(var(--k) * -1.3s) infinite;
-}
-@keyframes ab-mote {
-  0% {
-    opacity: 0;
-    translate: 0 0;
-  }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    translate: calc((var(--k) - 3) * 4px) -11rem;
-  }
-}
-.ab-name {
-  position: absolute;
-  right: 12%;
-  bottom: 9%;
-  left: 12%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0.875rem 0.75rem 1rem;
-  border-radius: 1rem;
-  background: rgba(6, 16, 29, 0.6);
-  border: 1px solid rgba(160, 210, 228, 0.18);
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(12px);
-}
-
-/* entrance: photo surfaces out of the dark, rings draw, the card lands */
-.js .rv:not([data-in]) .ab-photo {
-  opacity: 0;
-  scale: 1.06;
-  filter: blur(10px);
-}
-.ab-photo {
-  transition:
-    opacity 1400ms var(--ease-out) 200ms,
-    scale 1800ms var(--ease-out) 200ms,
-    filter 1400ms var(--ease-out) 200ms;
-}
-.js .rv:not([data-in]) .ab-ring,
-.js .rv:not([data-in]) .ab-orbit,
-.js .rv:not([data-in]) .ab-name {
-  opacity: 0;
-}
-.ab-ring,
-.ab-orbit {
-  transition: opacity 1200ms var(--ease-out) 900ms;
-}
-.ab-name {
-  transition:
-    opacity 700ms var(--ease-out) 1300ms,
-    translate 900ms var(--ease-out) 1300ms;
-}
-.js .rv:not([data-in]) .ab-name {
-  translate: 0 14px;
-}
 .rv[data-in] .ab-hl .w > span {
-  animation: ab-sheen 6s var(--ease-in-out) 1.8s infinite alternate;
+  animation: ab-sheen 7s var(--ease-in-out) 1.8s infinite alternate;
 }
 @keyframes ab-sheen {
   from {
@@ -4428,27 +4213,239 @@
   }
 }
 
-@media (min-width: 640px) {
-  .ab-copy {
-    padding: 2.5rem;
+/* the stage: halo, rings, the cut-out portrait, facts floating around */
+.ab-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.ab-halo,
+.ab-ring {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.ab-halo {
+  width: min(92%, 30rem);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(34, 211, 234, 0.26), rgba(63, 123, 255, 0.12) 45%, transparent 70%);
+  animation: ab-pulse 6s ease-in-out infinite;
+}
+@keyframes ab-pulse {
+  50% {
+    opacity: 0.7;
+    scale: 1.04;
   }
 }
+.ab-ring-1 {
+  width: min(84%, 27rem);
+  margin-top: 1.5rem;
+  border: 1px solid rgba(10, 127, 153, 0.22);
+}
+.ab-ring-2 {
+  width: min(96%, 31rem);
+  margin-top: -0.5rem;
+  border: 1px dashed rgba(10, 127, 153, 0.3);
+  animation: hf-spin 50s linear infinite;
+}
+.ab-ring-3 {
+  width: min(72%, 23rem);
+  margin-top: 3.5rem;
+  border: 1px solid transparent;
+  background:
+    conic-gradient(from 0deg, transparent 0 70%, rgba(34, 211, 234, 0.9) 85%, transparent 86%) border-box;
+  mask:
+    linear-gradient(#000 0 0) padding-box exclude,
+    linear-gradient(#000 0 0) border-box;
+  animation: hf-spin 8s linear infinite;
+}
+.ab-ring i {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #3f7bff;
+  box-shadow: 0 0 12px rgba(63, 123, 255, 0.9);
+}
+.ab-ring-3 i {
+  top: auto;
+  bottom: -3px;
+  width: 6px;
+  height: 6px;
+  background: #22d3ea;
+  box-shadow: 0 0 10px rgba(34, 211, 234, 0.9);
+}
+.ab-spark {
+  position: absolute;
+  bottom: 30%;
+  left: calc(22% + var(--k) * 11%);
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #22d3ea;
+  box-shadow: 0 0 8px rgba(34, 211, 234, 0.9);
+  opacity: 0;
+  animation: ab-mote calc(6s + var(--k) * 0.8s) ease-in-out calc(var(--k) * -1.4s) infinite;
+}
+@keyframes ab-mote {
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    translate: calc((var(--k) - 2.5) * 6px) -14rem;
+  }
+}
+.ab-photo {
+  position: relative;
+  width: min(86%, 26rem);
+  aspect-ratio: 659 / 612;
+  margin-top: 1.25rem;
+  filter: drop-shadow(0 30px 40px rgba(10, 60, 90, 0.18));
+}
+.ab-name {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem 0.625rem;
+  margin-top: -1.75rem;
+  padding: 0.625rem 0.75rem 0.625rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 26, 38, 0.08);
+  box-shadow: 0 18px 36px -20px rgba(15, 26, 38, 0.45);
+  backdrop-filter: blur(10px);
+}
+.ab-facts {
+  display: grid;
+  gap: 0.625rem;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+@media (min-width: 640px) {
+  .ab-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ab-fact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 26, 38, 0.08);
+  box-shadow:
+    0 1px 2px rgba(15, 26, 38, 0.05),
+    0 16px 32px -22px rgba(15, 26, 38, 0.4);
+  backdrop-filter: blur(10px);
+}
+.ab-fact-ico {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  color: var(--primary);
+  background: linear-gradient(180deg, rgba(34, 211, 234, 0.14), rgba(63, 123, 255, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 234, 0.25);
+}
+/* desktop: facts drift gently, out of step with each other */
 @media (min-width: 1024px) {
-  .ab {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    min-height: 40rem;
+  .ab-stage {
+    min-height: 34rem;
+    align-content: center;
   }
-  .ab-copy {
-    padding: 3.5rem 0 3.5rem 3.5rem;
+  .ab-facts {
+    margin-top: 2.25rem;
   }
-  .ab-portrait {
-    order: 0;
-    width: 100%;
-    max-width: 38rem;
-    margin: 0 0 0 auto;
-    translate: 2% 0;
+  .ab-fact {
+    animation: ab-bob 7s ease-in-out infinite;
+    animation-delay: calc(var(--fi) * -1.7s);
   }
+  .ab-halo,
+  .ab-ring {
+    top: 50%;
+    translate: -50% -54%;
+  }
+  .ab-ring-1,
+  .ab-ring-2,
+  .ab-ring-3 {
+    margin-top: 0;
+  }
+  .ab-halo {
+    width: 34rem;
+  }
+  .ab-ring-1 {
+    width: 30rem;
+  }
+  .ab-ring-2 {
+    width: 35rem;
+  }
+  .ab-ring-3 {
+    width: 25rem;
+  }
+  .ab-photo {
+    width: 30rem;
+    margin-top: 0;
+  }
+}
+@keyframes ab-bob {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+/* entrance: the portrait rises out of the halo, facts pop in after */
+.ab-photo,
+.ab-name,
+.ab-fact,
+.ab-ring,
+.ab-halo {
+  transition:
+    opacity 1000ms var(--ease-out),
+    scale 1200ms var(--ease-out),
+    filter 1200ms var(--ease-out);
+}
+.js .rv:not([data-in]) .ab-photo {
+  opacity: 0;
+  scale: 0.94;
+  filter: blur(8px);
+}
+.js .rv:not([data-in]) :is(.ab-ring, .ab-halo) {
+  opacity: 0;
+  scale: 0.8;
+}
+.js .rv:not([data-in]) .ab-name {
+  opacity: 0;
+}
+.js .rv:not([data-in]) .ab-fact {
+  opacity: 0;
+  scale: 0.9;
+}
+.ab-ring,
+.ab-halo {
+  transition-delay: 200ms;
+}
+.ab-photo {
+  transition-delay: 350ms;
+}
+.ab-name {
+  transition-delay: 1000ms;
+}
+.ab-fact {
+  transition-delay: calc(1100ms + var(--fi) * 150ms);
 }
 @media (prefers-reduced-motion: reduce) {
   .ab *,
