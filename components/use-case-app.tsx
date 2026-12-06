@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -212,62 +212,22 @@ const demos: Demo[] = [
 ];
 
 const STEPS = ["Comes in", "AI prepares", "You approve"];
-const PHASE = 3400; // ms per step while the demo plays itself
 
 export function UseCaseApp() {
   const [{ d, step, approved }, setS] = useState({ d: 0, step: 0, approved: false });
-  const [auto, setAuto] = useState(true);
-  const ref = useRef<HTMLDivElement>(null);
-
-  // plays itself while on screen until someone clicks
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let id = 0;
-    let visible = false;
-    const tick = () =>
-      setS((s) =>
-        s.step < 2
-          ? { ...s, step: s.step + 1 }
-          : !s.approved
-            ? { ...s, approved: true }
-            : { d: (s.d + 1) % demos.length, step: 0, approved: false },
-      );
-    const run = () => {
-      window.clearInterval(id);
-      if (visible && !document.hidden) id = window.setInterval(tick, PHASE);
-    };
-    const io = new IntersectionObserver(
-      ([e]) => {
-        visible = e.isIntersecting;
-        run();
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    document.addEventListener("visibilitychange", run);
-    return () => {
-      window.clearInterval(id);
-      io.disconnect();
-      document.removeEventListener("visibilitychange", run);
-    };
-  }, [auto]);
-
   const go = (nd: number, ns = 0) => {
-    setAuto(false);
     setS({ d: nd, step: ns, approved: false });
   };
   const demo = demos[d];
   const isAuto = !demo.action;
   const stepLabel = (i: number) => (i === 2 && isAuto ? "Answered" : STEPS[i]);
   const approve = () => {
-    setAuto(false);
     setS((s) => ({ ...s, approved: true }));
   };
   const next = () => (step < 2 ? go(d, step + 1) : go((d + 1) % demos.length));
 
   return (
-    <div ref={ref} className="ucapp">
+    <div className="ucapp">
       {/* window bar */}
       <div className="ucapp-bar">
         <span className="flex gap-1.5" aria-hidden>

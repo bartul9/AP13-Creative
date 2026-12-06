@@ -55,7 +55,6 @@ export function Hero() {
         </div>
 
         <div className="intro-pop relative mx-auto mt-12 max-w-6xl md:mt-14">
-          <div aria-hidden="true" className="hero-console-glow" />
           <HeroConsole />
         </div>
 
