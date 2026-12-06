@@ -8,7 +8,7 @@ import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
 import { ServiceModules } from "@/components/service-modules";
 import { PilotPlan } from "@/components/pilot-plan";
-import { UseCaseApp } from "@/components/use-case-app";
+import { UseCaseWall } from "@/components/use-case-wall";
 import { CaseFile } from "@/components/case-file";
 import { SafetyPanel } from "@/components/safety-panel";
 import { CostCalculator } from "@/components/cost-calculator";
@@ -110,10 +110,10 @@ export default function HomePage() {
             index="03"
             kicker="Use cases"
             title="Where AI pays for itself first."
-            description="Click through a sample workspace: something comes in, the AI prepares it, you approve."
+            description="Five workflows where AI earns back its cost fastest. Each one runs live below."
           />
           <Reveal>
-            <UseCaseApp />
+            <UseCaseWall />
           </Reveal>
         </div>
       </section>
