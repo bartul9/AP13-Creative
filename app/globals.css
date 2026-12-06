@@ -507,6 +507,7 @@
       border-color: var(--card-ring);
     }
     .card-hover:hover {
+      translate: 0 -3px;
       border-color: var(--card-ring);
     }
     .card-link:hover::before,
@@ -1135,10 +1136,12 @@
   .js .rv,
   .js .rv-group > * {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    filter: blur(6px);
     transition:
-      opacity var(--t-slow) var(--ease-out) var(--rv-d),
-      transform 700ms var(--ease-out) var(--rv-d),
+      opacity 700ms var(--ease-out) var(--rv-d),
+      transform 900ms var(--ease-out) var(--rv-d),
+      filter 700ms var(--ease-out) var(--rv-d),
       translate var(--t-card) var(--ease-out),
       scale var(--t-card) var(--ease-out),
       border-color var(--t-card) var(--ease-out);
@@ -1146,10 +1149,12 @@
   .js .rv[data-in] {
     opacity: 1;
     transform: none;
+    filter: none;
   }
   .js .rv-group[data-in] > * {
     opacity: 1;
     transform: none;
+    filter: none;
   }
   .rv-group > :nth-child(2) { --si: 1; }
   .rv-group > :nth-child(3) { --si: 2; }
@@ -1283,6 +1288,17 @@
   .js .rv-group > * {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+  }
+  .w > span,
+  .stagger-item,
+  .footer-letter {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .panel-glow,
+  .card-feature {
+    animation: none !important;
   }
   .card,
   .card .icon-tile,
@@ -1314,7 +1330,8 @@
 @media (max-width: 767px) {
   .js .rv,
   .js .rv-group > * {
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 14px, 0);
+    filter: none;
   }
   .aurora {
     filter: blur(60px);
@@ -1454,5 +1471,164 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+
+/* ============================================================
+   Motion pass 2: words, edges, glows, sweeps
+   ============================================================ */
+
+@property --edge {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* masked words rise into place */
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+.w > span {
+  display: inline-block;
+  transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--rv-d, 0ms) + 120ms + var(--wi, 0) * 55ms);
+}
+.js :is(.rv, .rv-group):not([data-in]) .w > span {
+  transform: translateY(112%);
+}
+.hero-words .w > span {
+  animation: word-up 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(150ms + var(--wi, 0) * 70ms);
+}
+.hero-words .mark-draw::after {
+  animation-delay: 1050ms;
+}
+@keyframes word-up {
+  from {
+    transform: translateY(112%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* the label's hairline draws after the number */
+.eyebrow-num::after {
+  transform-origin: left;
+  transition: transform 800ms var(--ease-out) calc(var(--rv-d, 0ms) + 150ms);
+}
+.js :is(.rv, .rv-group):not([data-in]) .eyebrow-num::after {
+  transform: scaleX(0);
+}
+
+/* light cards: a cyan edge that follows the cursor */
+.card:is(.card-hover, .card-link):not(.card-dark, .card-feature) {
+  border-color: transparent;
+  background:
+    var(--card-bg) padding-box,
+    radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), rgb(34 211 234 / calc(var(--edge) * 0.95)), transparent 70%) border-box,
+    linear-gradient(#e2e8ee, #e2e8ee) border-box;
+  transition:
+    opacity 700ms var(--ease-out) var(--rv-d, 0ms),
+    transform 900ms var(--ease-out) var(--rv-d, 0ms),
+    filter 700ms var(--ease-out) var(--rv-d, 0ms),
+    translate var(--t-card) var(--ease-out),
+    scale var(--t-card) var(--ease-out),
+    --edge 450ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:is(.card-hover, .card-link):not(.card-dark, .card-feature):hover {
+    --edge: 1;
+  }
+  .card-dark.card-hover:hover {
+    border-color: rgba(79, 225, 243, 0.45);
+  }
+}
+.card:is(.card-hover, .card-link):not(.card-dark, .card-feature):has(:focus-visible) {
+  --edge: 1;
+}
+
+/* featured package: a light that runs around its edge */
+.card-feature {
+  border-color: transparent;
+  background:
+    radial-gradient(36rem 18rem at 0% 0%, rgba(34, 211, 234, 0.2), transparent 60%) padding-box,
+    radial-gradient(28rem 16rem at 100% 100%, rgba(63, 123, 255, 0.16), transparent 60%) padding-box,
+    linear-gradient(180deg, #0f1d2a 0%, #0a141e 100%) padding-box,
+    conic-gradient(from var(--ang), transparent 0deg, rgba(79, 225, 243, 0.95) 40deg, rgba(63, 123, 255, 0.7) 80deg, transparent 130deg, transparent 360deg) border-box,
+    linear-gradient(rgba(79, 225, 243, 0.22), rgba(79, 225, 243, 0.22)) border-box;
+  animation: edge-run 6s linear infinite;
+}
+@keyframes edge-run {
+  to {
+    --ang: 360deg;
+  }
+}
+
+/* dark panels: a slow glow that drifts behind the content */
+.panel-glow {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(28rem 20rem at 30% 30%, rgba(34, 211, 234, 0.16), transparent 70%),
+    radial-gradient(24rem 18rem at 70% 70%, rgba(63, 123, 255, 0.14), transparent 70%);
+  animation: glow-drift 18s var(--ease-in-out) infinite alternate;
+}
+@keyframes glow-drift {
+  from {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(6%, 5%, 0) rotate(8deg);
+  }
+}
+
+/* items inside a revealed panel arrive one after another */
+.stagger-item {
+  transition:
+    opacity 700ms var(--ease-out) calc(200ms + var(--si, 0) * 90ms),
+    transform 900ms var(--ease-out) calc(200ms + var(--si, 0) * 90ms);
+}
+.js .rv:not([data-in]) .stagger-item {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.js .rv[data-in] .safety-approved {
+  animation: v-arrive 520ms var(--ease-spring) both;
+  animation-delay: 1100ms;
+}
+
+/* closing wordmark letters rise in */
+.footer-letter {
+  display: inline-block;
+  transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--li) * 90ms);
+}
+.js .footer-mark:not([data-in]) .footer-letter {
+  transform: translateY(45%);
+}
+
+/* primary buttons: a light sweep on hover */
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-shine:hover::after {
+    transform: translateX(120%);
+    transition: transform 750ms var(--ease-out);
   }
 }

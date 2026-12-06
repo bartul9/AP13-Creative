@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "[background:var(--btn-bg)] text-[var(--btn-fg)] shadow-[var(--btn-shadow)] hover:[background:var(--btn-bg-hover)] hover:-translate-y-px hover:[&_svg]:translate-x-0.5",
+          "btn-shine overflow-hidden [background:var(--btn-bg)] text-[var(--btn-fg)] shadow-[var(--btn-shadow)] hover:[background:var(--btn-bg-hover)] hover:-translate-y-px hover:[&_svg]:translate-x-0.5",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
           "border border-input bg-card text-foreground shadow-e1 hover:border-ring/60 hover:bg-accent hover:text-accent-foreground hover:[&_svg]:translate-x-0.5",

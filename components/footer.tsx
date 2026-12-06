@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/reveal";
 import { ArrowUpRight, Linkedin, Mail, MapPin } from "lucide-react";
 import { BOOKING_EXTERNAL, BOOKING_URL, EMAIL } from "@/lib/site";
 
@@ -102,9 +103,15 @@ export function Footer() {
           </p>
         </div>
       </div>
-      <p aria-hidden="true" className="footer-mark shell relative select-none">
-        AP13
-      </p>
+      <Reveal as="p" bare className="footer-mark shell relative select-none" >
+        <span aria-hidden="true">
+          {"AP13".split("").map((c, i) => (
+            <span key={i} className="footer-letter" style={{ ["--li" as string]: i }}>
+              {c}
+            </span>
+          ))}
+        </span>
+      </Reveal>
     </footer>
   );
 }

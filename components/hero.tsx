@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { HeroDemo } from "@/components/hero-demo";
 import { AVAILABILITY, BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
 import { toolLogos } from "@/lib/tool-logos";
+import { Words } from "@/components/words";
 
 
 
@@ -23,8 +24,14 @@ export function Hero() {
               <span className="status-dot" />
               {AVAILABILITY || "AI integrations & automation studio"}
             </p>
-            <h1 className="display intro mt-6" style={{ ["--d" as string]: 1 }}>
-              AI that works <span className="mark-draw">inside</span> your business.
+            <h1 className="display hero-words mt-6">
+              <Words text="AI that works" />{" "}
+              <span className="w">
+                <span className="mark-draw" style={{ ["--wi" as string]: 3 }}>
+                  inside
+                </span>
+              </span>{" "}
+              <Words text="your business." start={4} />
             </h1>
             <p className="lead intro mt-6 max-w-xl" style={{ ["--d" as string]: 2 }}>
               I&apos;m Luka. I build AI agents and integrations that plug into

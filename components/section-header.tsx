@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/reveal";
 import { cn } from "@/lib/utils";
+import { Words } from "@/components/words";
 
 type SectionHeaderProps = {
   kicker: string;
@@ -44,7 +45,7 @@ export function SectionHeader({
         ) : (
           <p className="kicker mb-5">{kicker}</p>
         )}
-        <Tag className="h-section">{title}</Tag>
+        <Tag className="h-section">{typeof title === "string" ? <Words text={title} /> : title}</Tag>
         {description && <p className={cn("lead mt-5", align === "center" ? "mx-auto max-w-2xl" : "max-w-2xl")}>{description}</p>}
       </div>
       {aside && <div className="pb-1">{aside}</div>}

@@ -14,6 +14,7 @@ import { CaseFile } from "@/components/case-file";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
 import { LocalTime } from "@/components/local-time";
+import { Words } from "@/components/words";
 import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import {
@@ -182,6 +183,7 @@ export default function HomePage() {
 
       {/* ============================ CASE FILE ============================ */}
       <section id="work" className="theme-dark section relative overflow-hidden">
+        <div aria-hidden="true" className="panel-glow" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55rem_30rem_at_90%_0%,rgba(34,211,234,0.14),transparent_70%)]" />
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_80%_10%,#000,transparent)]" />
         <div className="shell relative">
@@ -200,12 +202,13 @@ export default function HomePage() {
           />
           <Reveal>
             <div className="theme-dark panel-dark overflow-hidden">
+              <div aria-hidden="true" className="panel-glow" />
               <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_60%_at_100%_0%,#000,transparent)]" />
               <ul className="relative grid divide-line sm:grid-cols-2 sm:divide-x lg:grid-cols-4 max-sm:divide-y">
                 {safetyPoints.map((p, i) => {
                   const Icon = p.icon;
                   return (
-                    <li key={p.label} className={cn("flex flex-col p-6 sm:p-8", i >= 2 && "sm:max-lg:border-t sm:max-lg:border-line", i === 2 && "sm:max-lg:border-l-0")}>
+                    <li key={p.label} style={{ ["--si" as string]: i }} className={cn("stagger-item flex flex-col p-6 sm:p-8", i >= 2 && "sm:max-lg:border-t sm:max-lg:border-line", i === 2 && "sm:max-lg:border-l-0")}>
                       <Icon className="size-5 text-primary" />
                       <h3 className="mt-5 text-[1.1875rem] font-semibold tracking-[-0.02em]">{p.title}</h3>
                       <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{p.text}</p>
@@ -225,7 +228,7 @@ export default function HomePage() {
                   {ownership.map((o) => {
                     const Icon = o.icon;
                     return (
-                      <li key={o.label} className="flex gap-4">
+                      <li key={o.label} className="stagger-item flex gap-4" style={{ ["--si" as string]: 4 + ownership.indexOf(o) }}>
                         <Icon className="mt-0.5 size-5 flex-shrink-0 text-primary" />
                         <div>
                           <p className="text-[1.0625rem] font-semibold">{o.title}</p>
@@ -372,10 +375,13 @@ export default function HomePage() {
       <section id="contact" className="shell pb-24">
         <Reveal>
           <div className="theme-dark panel-dark grid lg:grid-cols-[1.05fr_0.95fr]">
+            <div aria-hidden="true" className="panel-glow" />
             <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_70%_at_0%_0%,#000,transparent)]" />
             <div className="relative p-7 sm:p-10 lg:p-14">
               <p className="kicker">Let&apos;s talk</p>
-              <h2 className="h-section mt-5">Find out where AI saves you the most time.</h2>
+              <h2 className="h-section mt-5">
+                <Words text="Find out where AI saves you the most time." />
+              </h2>
               <p className="lead mt-5 max-w-lg">
                 Tell me which task eats your team&apos;s week, or book a free
                 30-minute call. You&apos;ll leave knowing what&apos;s worth
@@ -407,7 +413,7 @@ function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="badge badge-warn">Pending</span>
         <ArrowRight className="size-3.5 text-faint" />
-        <span className="badge badge-ok">
+        <span className="badge badge-ok safety-approved">
           <Check className="size-3" strokeWidth={3} /> Approved
         </span>
       </div>
@@ -419,7 +425,7 @@ function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
         <div className="flex items-center justify-between font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-faint">
           <span>Test set · your examples</span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--n-100)]">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
           <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: 0.9 }} />
         </div>
       </div>
