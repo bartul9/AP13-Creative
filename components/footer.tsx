@@ -37,7 +37,7 @@ export function Footer() {
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
           <div>
             <Link href="/" className="inline-flex items-center gap-3 rounded-lg" aria-label="AP13 home">
-              <Image src="/ap13-cyber-mark.png" alt="" width={88} height={88} className="size-11 rounded-xl border border-line object-cover" />
+              <Image src="/ap13-mark.png" alt="" width={88} height={88} className="size-11 rounded-xl border border-line object-cover" />
               <span className="font-display text-lg font-semibold tracking-tight">AP13</span>
             </Link>
             <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-muted-foreground">

@@ -106,6 +106,7 @@ export default function HomePage() {
       <section id="services" className="section">
         <div className="shell">
           <SectionHeader
+            index="01"
             kicker="Services"
             title="What I build for you."
             description="Six kinds of systems. Each one plugs into the tools you already run."
@@ -158,7 +159,8 @@ export default function HomePage() {
       <section id="pilot" className="section border-t border-line bg-card">
         <div className="shell">
           <SectionHeader
-            kicker="How it works · the 2-week pilot"
+            index="02"
+            kicker="The 2-week pilot"
             title="Start with two weeks, not a six-month project."
             description="One workflow, your real data, a working prototype, and a number that says how well it performs. If it isn't good enough, you stop there and keep everything."
           />
@@ -173,6 +175,7 @@ export default function HomePage() {
       <section id="use-cases" className="section border-t border-line">
         <div className="shell">
           <SectionHeader
+            index="03"
             kicker="Use cases"
             title="Where AI pays for itself first."
             description="The most common problems I solve. Pick one to see what I build, what changes for your team, and who signs off."
@@ -196,6 +199,7 @@ export default function HomePage() {
       <section id="safety" className="section">
         <div className="shell">
           <SectionHeader
+            index="05"
             kicker="Safety & control"
             title="Built so nothing is a black box."
             description="You know which model answers, which data it sees, and what it is allowed to do."
@@ -249,7 +253,7 @@ export default function HomePage() {
             <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-[1.25rem] border border-line bg-[#05080f] shadow-e4 lg:mx-0">
               <div className="relative aspect-[5/6] w-full">
                 <Image
-                  src="/luka-portrait.png"
+                  src="/luka-portrait.webp"
                   alt="Luka Bartulović, founder of AP13"
                   fill
                   className="object-cover"
@@ -270,10 +274,13 @@ export default function HomePage() {
 
           <div>
             <Reveal group>
-              <p className="kicker">Who builds it</p>
-              <blockquote className="mt-5 font-display text-[clamp(1.625rem,3vw,2.5rem)] font-medium leading-[1.18] tracking-[-0.028em]">
+              <p className="eyebrow">
+                <span className="eyebrow-num">06</span>
+                Who builds it
+              </p>
+              <blockquote className="mt-6 font-display text-[clamp(1.75rem,3.4vw,3rem)] font-medium leading-[1.1] tracking-[-0.035em] text-muted-foreground">
                 &ldquo;Most AI projects fail between the demo and production. That gap is{" "}
-                <span className="text-gradient">exactly where I work.</span>&rdquo;
+                <span className="text-foreground">exactly where I work.</span>&rdquo;
               </blockquote>
               <p className="lead mt-6 max-w-2xl">
                 I&apos;m a senior full-stack engineer with 6+ years of shipping
@@ -304,6 +311,7 @@ export default function HomePage() {
       <section id="pricing" className="section border-t border-line">
         <div className="shell">
           <SectionHeader
+            index="07"
             kicker="Packages"
             title="Pick the size that fits."
             description="Every project starts with the pilot. You only commit to more once it has proven itself on your data."
@@ -348,6 +356,7 @@ export default function HomePage() {
         <div className="shell grid gap-x-16 gap-y-4 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader
             className="lg:sticky lg:top-28 lg:self-start"
+            index="08"
             kicker="FAQ"
             title="Questions I hear every week."
             description="Something else? Ask it on the call."

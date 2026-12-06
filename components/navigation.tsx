@@ -65,7 +65,7 @@ export function Navigation() {
       <div className="nav-bar relative mx-auto backdrop-blur-xl backdrop-saturate-150 flex h-[3.75rem] max-w-[1300px] items-center justify-between overflow-hidden rounded-2xl pl-3 pr-2.5 sm:pl-4">
         <Link href="/" className="flex items-center gap-3 rounded-lg" aria-label="AP13 home">
           <Image
-            src="/ap13-cyber-mark.png"
+            src="/ap13-mark.png"
             alt=""
             width={72}
             height={72}

@@ -75,7 +75,7 @@ export function CostCalculator() {
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
         <div className="relative">
           <p className="label">Spent on this task, per year</p>
-          <p className="text-gradient mt-3 font-display text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums" aria-live="polite">
+          <p className="mt-3 font-display text-foreground text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums" aria-live="polite">
             {eur.format(yearly)}
           </p>
           <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-line pt-5">

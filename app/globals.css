@@ -299,7 +299,12 @@
     @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-10;
   }
   .section {
-    padding-block: clamp(4rem, 8vw, 6.5rem);
+    padding-block: 5rem;
+  }
+  @media (min-width: 768px) {
+    .section {
+      padding-block: 8rem;
+    }
   }
   .section-tight {
     padding-block: clamp(3.5rem, 6vw, 5rem);
@@ -309,14 +314,15 @@
   .display {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(2.6rem, 5.4vw, 4.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.04em;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.052em;
   }
   .h-section {
-    font-size: clamp(2rem, 3.6vw, 3rem);
-    line-height: 1.08;
-    letter-spacing: -0.032em;
+    font-size: clamp(2.25rem, 4.5vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
   }
   .h-card {
     font-size: 1.375rem;
@@ -324,8 +330,9 @@
     letter-spacing: -0.02em;
   }
   .lead {
-    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
-    line-height: 1.6;
+    font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+    line-height: 1.55;
+    max-width: 60ch;
     color: var(--muted-foreground);
   }
   .copy {
@@ -362,6 +369,50 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--faint);
+  }
+  /* quiet numbered section label: "01  Services" */
+  .eyebrow {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .eyebrow-num {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .eyebrow-num::after {
+    content: "";
+    display: inline-block;
+    width: 1.5rem;
+    height: 1px;
+    margin-left: 0.875rem;
+    vertical-align: middle;
+    background: currentColor;
+    opacity: 0.5;
+  }
+  /* hero word: a cyan underline that draws in once */
+  .mark-draw {
+    position: relative;
+    white-space: nowrap;
+  }
+  .mark-draw::after {
+    content: "";
+    position: absolute;
+    left: 0.02em;
+    right: 0.02em;
+    bottom: 0.01em;
+    height: 0.075em;
+    border-radius: 0.06em;
+    background: var(--signal);
+    transform-origin: left;
+    animation: draw-x 900ms var(--ease-out) 700ms both;
   }
   .text-gradient {
     background: var(--grad-text);
@@ -1096,6 +1147,15 @@
 /* ============================================================
    Keyframes
    ============================================================ */
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
 
 @keyframes rise {
   from {

@@ -10,7 +10,10 @@ export function CaseFile({ as: Tag = "h2", compact = false }: { as?: "h1" | "h2"
   return (
     <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
       <Reveal group>
-        <p className="kicker">Case file · current project</p>
+        <p className="eyebrow">
+          <span className="eyebrow-num">04</span>
+          Case file · current project
+        </p>
         <Tag className="h-section mt-5">{caseFile.title}</Tag>
         <dl className="mt-8 divide-y divide-line border-y border-line">
           {caseFile.meta.map(([k, v]) => (

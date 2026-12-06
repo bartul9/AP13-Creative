@@ -26,7 +26,7 @@ export function Hero() {
               {AVAILABILITY || "AI integrations & automation studio"}
             </p>
             <h1 className="display intro mt-6" style={{ ["--d" as string]: 1 }}>
-              AI that works <span className="text-gradient">inside</span> your business.
+              AI that works <span className="mark-draw">inside</span> your business.
             </h1>
             <p className="lead intro mt-6 max-w-xl" style={{ ["--d" as string]: 2 }}>
               I&apos;m Luka. I build AI agents and integrations that plug into
