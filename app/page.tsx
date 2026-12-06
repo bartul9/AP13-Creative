@@ -8,12 +8,12 @@ import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
 import { ServiceVignette } from "@/components/service-vignettes";
-import { serviceIcons } from "@/components/service-icons";
 import { PilotPlan } from "@/components/pilot-plan";
 import { UseCases } from "@/components/use-cases";
 import { CaseFile } from "@/components/case-file";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
+import { LocalTime } from "@/components/local-time";
 import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import {
@@ -113,7 +113,6 @@ export default function HomePage() {
           />
           <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
             {aiServices.map((s, i) => {
-              const Icon = serviceIcons[s.id] ?? s.icon;
               const wide = i === 5;
               return (
                 <article
@@ -121,18 +120,13 @@ export default function HomePage() {
                   id={s.id}
                   className={cn("card card-hover group flex scroll-mt-28 flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
-                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && i <= 4 && "max-sm:hidden")}>
+                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && "max-md:hidden")}>
                     <ServiceVignette id={s.id} />
                   </div>
                   <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-9 lg:py-6")}>
-                    <div className="flex items-center gap-3.5">
-                      <span className="icon-tile">
-                        <Icon className="size-[1.375rem]" />
-                      </span>
-                      <h3 className="h-card">{s.title}</h3>
-                    </div>
-                    <p className="copy mt-4">{s.plain}</p>
-                    <ul className="check-list mt-5 space-y-2.5 border-t border-line pt-5 text-[0.9375rem]">
+                    <h3 className="h-card">{s.title}</h3>
+                    <p className="copy mt-3">{s.plain}</p>
+                    <ul className="check-list mt-5 space-y-2.5 border-t border-line pt-5 text-[0.9375rem] max-md:hidden">
                       {s.deliverables.slice(0, 3).map((d) => (
                         <li key={d}>
                           <span className="check">
@@ -143,8 +137,8 @@ export default function HomePage() {
                       ))}
                     </ul>
                     {wide && (
-                      <a href="#contact" className="link-arrow mt-auto pt-5">
-                        Start with an audit <ArrowUpRight />
+                      <a href="#pilot" className="link-arrow mt-auto pt-5">
+                        Not sure where to start? Start with the audit <ArrowUpRight />
                       </a>
                     )}
                   </div>
@@ -204,43 +198,44 @@ export default function HomePage() {
             title="Built so nothing is a black box."
             description="You know which model answers, which data it sees, and what it is allowed to do."
           />
-          <Reveal group className="grid gap-5 md:grid-cols-2">
-            {safetyPoints.map((p) => {
-              const Icon = p.icon;
-              return (
-                <div key={p.label} className="card card-hover grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-8">
-                  <div>
-                    <span className="icon-tile">
-                      <Icon className="size-5" />
-                    </span>
-                    <h3 className="mt-5 text-[1.375rem] font-semibold tracking-[-0.02em]">{p.title}</h3>
-                    <p className="copy mt-2 max-w-md">{p.text}</p>
-                  </div>
-                  <div aria-hidden="true" className="sm:min-w-[11rem] sm:self-end sm:justify-self-end">
-                    <SafetyFooter kind={p.footer} />
-                  </div>
-                </div>
-              );
-            })}
-          </Reveal>
-          <Reveal className="mt-5">
-            <div className="theme-dark panel-dark p-6 sm:p-8 lg:p-10">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                <h3 className="text-[1.5rem] font-semibold tracking-[-0.02em]">Everything I build belongs to you.</h3>
-                <p className="text-[0.9375rem] text-muted-foreground">No platform lock-in, no per-seat licence.</p>
-              </div>
-              <ul className="mt-8 grid gap-6 border-t border-line pt-8 md:grid-cols-3 md:gap-10">
-                {ownership.map((o) => {
-                  const Icon = o.icon;
+          <Reveal>
+            <div className="theme-dark panel-dark overflow-hidden">
+              <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_60%_at_100%_0%,#000,transparent)]" />
+              <ul className="relative grid divide-line sm:grid-cols-2 sm:divide-x lg:grid-cols-4 max-sm:divide-y">
+                {safetyPoints.map((p, i) => {
+                  const Icon = p.icon;
                   return (
-                    <li key={o.label}>
+                    <li key={p.label} className={cn("flex flex-col p-6 sm:p-8", i >= 2 && "sm:max-lg:border-t sm:max-lg:border-line", i === 2 && "sm:max-lg:border-l-0")}>
                       <Icon className="size-5 text-primary" />
-                      <p className="mt-4 text-[1.0625rem] font-semibold">{o.title}</p>
-                      <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
+                      <h3 className="mt-5 text-[1.1875rem] font-semibold tracking-[-0.02em]">{p.title}</h3>
+                      <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{p.text}</p>
+                      <div aria-hidden="true" className="mt-auto pt-6 max-sm:hidden">
+                        <SafetyFooter kind={p.footer} />
+                      </div>
                     </li>
                   );
                 })}
               </ul>
+              <div className="relative border-t border-line p-6 sm:p-8 lg:p-10">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                  <h3 className="text-[1.5rem] font-semibold tracking-[-0.02em]">Everything I build belongs to you.</h3>
+                  <p className="text-[0.9375rem] text-muted-foreground">No platform lock-in, no per-seat licence.</p>
+                </div>
+                <ul className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">
+                  {ownership.map((o) => {
+                    const Icon = o.icon;
+                    return (
+                      <li key={o.label} className="flex gap-4">
+                        <Icon className="mt-0.5 size-5 flex-shrink-0 text-primary" />
+                        <div>
+                          <p className="text-[1.0625rem] font-semibold">{o.title}</p>
+                          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
           </Reveal>
         </div>
@@ -250,7 +245,7 @@ export default function HomePage() {
       <section id="about" className="section border-t border-line bg-card">
         <div className="shell grid gap-12 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-16">
           <Reveal>
-            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-[1.25rem] border border-line bg-[#05080f] shadow-e4 lg:mx-0">
+            <figure className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-[1.25rem] sm:max-w-sm border border-line bg-[#05080f] shadow-e4 lg:mx-0">
               <div className="relative aspect-[5/6] w-full">
                 <Image
                   src="/luka-portrait.webp"
@@ -292,14 +287,9 @@ export default function HomePage() {
             </Reveal>
             <Reveal group className="mt-9 grid gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-2">
               {workingRules.map((r) => (
-                <div key={r.title} className="flex gap-3.5">
-                  <span className="check mt-1">
-                    <Check />
-                  </span>
-                  <div>
-                    <h3 className="font-sans text-base font-semibold tracking-normal">{r.title}</h3>
-                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.text}</p>
-                  </div>
+                <div key={r.title}>
+                  <h3 className="font-sans text-base font-semibold tracking-normal">{r.title}</h3>
+                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted-foreground">{r.text}</p>
                 </div>
               ))}
             </Reveal>
@@ -316,7 +306,7 @@ export default function HomePage() {
             title="Pick the size that fits."
             description="Every project starts with the pilot. You only commit to more once it has proven itself on your data."
           />
-          <Reveal group className="grid gap-5 lg:grid-cols-3">
+          <Reveal group className="tier-rail grid gap-5 lg:grid-cols-3">
             {tiers.map((t) => (
               <div key={t.name} className={cn("card card-hover flex flex-col p-6 sm:p-7", t.featured && "theme-dark card-feature")}>
                 <div className="flex items-center justify-between gap-3">
@@ -365,10 +355,10 @@ export default function HomePage() {
             <Accordion type="single" collapsible defaultValue="faq-0" className="card divide-y divide-line px-6 sm:px-8">
               {faqs.map((f, i) => (
                 <AccordionItem key={f.q} value={`faq-${i}`} className="border-0">
-                  <AccordionTrigger className="ctl-row min-h-16 items-center py-5 font-display text-lg font-semibold tracking-tight hover:no-underline data-[state=open]:text-primary">
+                  <AccordionTrigger className="ctl-row min-h-[4.5rem] items-center py-6 font-display text-[1.1875rem] font-medium tracking-[-0.015em] hover:no-underline data-[state=open]:text-primary sm:text-[1.25rem]">
                     <span className="ctl-q transition-colors duration-200">{f.q}</span>
                   </AccordionTrigger>
-                  <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-muted-foreground">
+                  <AccordionContent className="max-w-2xl pb-7 text-[1.0625rem] leading-relaxed text-muted-foreground">
                     {f.a}
                   </AccordionContent>
                 </AccordionItem>
@@ -397,6 +387,7 @@ export default function HomePage() {
                   <ArrowRight />
                 </Link>
               </Button>
+              <LocalTime className="mt-10" />
             </div>
             <div className="relative border-t border-line bg-black/20 p-7 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
               <h3 className="h-card mb-6">Or write to me</h3>

@@ -26,32 +26,24 @@ export function Navigation() {
   const [section, setSection] = useState("");
   const [scrolled, setScrolled] = useState(false);
 
-  // glass bar appears once the page moves; no section is "active" above the first one
-  useEffect(() => {
-    const first = document.getElementById(navItems[0].href.split("#")[1]);
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      if (first && window.scrollY < first.offsetTop - window.innerHeight * 0.5) setSection("");
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
-
-  // scroll-spy: highlight the nav item of the section in view
+  // glass bar appears once the page moves; scroll-spy marks the section under the middle of the screen
   useEffect(() => {
     const els = navItems
       .map((n) => document.getElementById(n.href.split("#")[1]))
       .filter((el): el is HTMLElement => !!el);
-    if (!els.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => e.isIntersecting && setSection(e.target.id));
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      const line = window.innerHeight * 0.45;
+      let current = "";
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) current = el.id;
+      }
+      setSection(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
   useEffect(() => setOpen(false), [pathname]);

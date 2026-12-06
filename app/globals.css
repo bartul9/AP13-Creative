@@ -1378,3 +1378,46 @@
 .demo-cursor.is-press {
   scale: 0.86;
 }
+
+/* closing wordmark across the foot of the page */
+.footer-mark {
+  margin-top: 1.5rem;
+  margin-bottom: -0.16em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(6rem, 27vw, 24rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  background: linear-gradient(180deg, rgba(238, 246, 250, 0.13) 0%, rgba(238, 246, 250, 0) 82%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* packages on phones: a swipeable rail instead of three stacked cards */
+@media (max-width: 1023px) {
+  .tier-rail {
+    display: flex;
+    gap: 0.875rem;
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .tier-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .tier-rail > * {
+    flex: 0 0 min(84%, 22rem);
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tier-rail {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
+}

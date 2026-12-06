@@ -145,7 +145,7 @@ export function PilotPlan({ steps }: { steps: PilotStep[] }) {
             <p className="mt-1.5 font-medium">{d.output}</p>
           </div>
         </div>
-        <div className="border-t border-line p-4 sm:p-6 lg:border-l lg:border-t-0">
+        <div className="border-t border-line p-4 max-sm:hidden sm:p-6 lg:border-l lg:border-t-0">
           <div className="theme-dark console h-full text-foreground">
             <div className="flex h-11 items-center justify-between border-b border-line px-4 font-mono text-xs text-muted-foreground">
               <span>

@@ -56,7 +56,7 @@ export function Footer() {
           </div>
 
           {linkGroups.map((group) => (
-            <nav key={group.title} aria-label={group.title}>
+            <nav key={group.title} aria-label={group.title} className={group.title === "Services" ? "max-md:hidden" : undefined}>
               <h2 className="label">{group.title}</h2>
               <ul className="mt-5 space-y-3">
                 {group.links.map((item) => (
@@ -102,6 +102,9 @@ export function Footer() {
           </p>
         </div>
       </div>
+      <p aria-hidden="true" className="footer-mark shell relative select-none">
+        AP13
+      </p>
     </footer>
   );
 }
