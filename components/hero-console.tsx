@@ -291,19 +291,23 @@ export function HeroConsole() {
               <AgentCore pulse={n} busy={!still} />
             </span>
           </div>
-          <p key={`s${n}`} className="hf-status">
-            <span className="hf-status-dot" /> {custom[n - 1] ? "Working on your task" : "Working"}
-          </p>
-          <ul key={n} className="hf-work">
-            {current.work.map((w, i) => (
-              <li key={w} style={{ ["--i" as string]: i }}>
-                <span className="hf-tick">
-                  <Check strokeWidth={3.5} />
-                </span>
-                {w}
-              </li>
-            ))}
-          </ul>
+          <div key={`t${n}`} className="hf-trace">
+            <p className="hf-status">
+              <span className="hf-status-dot" /> {custom[n - 1] ? "Working on your task" : "Working"}
+            </p>
+            <ol className="hf-work">
+              {current.work.map((w, i) => (
+                <li key={w} style={{ ["--i" as string]: i }}>
+                  <span className="hf-tick" aria-hidden="true">
+                    <span className="hf-spin" />
+                    <Check strokeWidth={3.5} />
+                  </span>
+                  <span className="hf-step">{w}</span>
+                  <span className="hf-ms">{(0.4 + ((w.length * 7) % 9) / 10).toFixed(1)}s</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
 
         {/* ready for you */}

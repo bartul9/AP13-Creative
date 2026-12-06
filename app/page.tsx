@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Database, GitBranch, KeyRound } from "lucide-react";
-import type { SafetyPoint } from "@/lib/ai-content";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Hero } from "@/components/hero";
@@ -11,6 +10,7 @@ import { ServiceModules } from "@/components/service-modules";
 import { PilotPlan } from "@/components/pilot-plan";
 import { UseCaseApp } from "@/components/use-case-app";
 import { CaseFile } from "@/components/case-file";
+import { SafetyPanel } from "@/components/safety-panel";
 import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
 import { LocalTime } from "@/components/local-time";
@@ -20,33 +20,8 @@ import { cn } from "@/lib/utils";
 import {
   homeFaqs as faqs,
   pilotSteps,
-  safetyPoints,
   aboutFacts,
 } from "@/lib/ai-content";
-
-const ownership = [
-  {
-    icon: GitBranch,
-    label: "Code",
-    title: "Your code",
-    text: "In your GitHub from the first commit, documented for any future developer.",
-    chips: ["Your GitHub", "Documented"],
-  },
-  {
-    icon: Database,
-    label: "Data & prompts",
-    title: "Your prompts and data",
-    text: "Prompts, datasets and test sets are versioned, handed over and explained.",
-    chips: ["Versioned", "Handed over"],
-  },
-  {
-    icon: KeyRound,
-    label: "Accounts",
-    title: "Your accounts",
-    text: "Keys and infrastructure sit in your accounts. Switch model provider without a rewrite.",
-    chips: ["Your keys", "Model-agnostic"],
-  },
-];
 
 const tiers = [
   {
@@ -160,45 +135,7 @@ export default function HomePage() {
             description="You know which model answers, which data it sees, and what it is allowed to do."
           />
           <Reveal>
-            <div className="theme-dark panel-dark overflow-hidden">
-              <div aria-hidden="true" className="panel-glow" />
-              <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_60%_at_100%_0%,#000,transparent)]" />
-              <ul className="relative grid divide-line sm:grid-cols-2 sm:divide-x lg:grid-cols-4 max-sm:divide-y">
-                {safetyPoints.map((p, i) => {
-                  const Icon = p.icon;
-                  return (
-                    <li key={p.label} style={{ ["--si" as string]: i }} className={cn("stagger-item flex flex-col p-6 sm:p-8", i >= 2 && "sm:max-lg:border-t sm:max-lg:border-line", i === 2 && "sm:max-lg:border-l-0")}>
-                      <Icon className="size-5 text-primary" />
-                      <h3 className="mt-5 text-[1.1875rem] font-semibold tracking-[-0.02em]">{p.title}</h3>
-                      <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{p.text}</p>
-                      <div aria-hidden="true" className="mt-auto pt-6 max-sm:hidden">
-                        <SafetyFooter kind={p.footer} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="relative border-t border-line p-6 sm:p-8 lg:p-10">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h3 className="text-[1.5rem] font-semibold tracking-[-0.02em]">Everything I build belongs to you.</h3>
-                  <p className="text-[0.9375rem] text-muted-foreground">No platform lock-in, no per-seat licence.</p>
-                </div>
-                <ul className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">
-                  {ownership.map((o) => {
-                    const Icon = o.icon;
-                    return (
-                      <li key={o.label} className="stagger-item flex gap-4" style={{ ["--si" as string]: 4 + ownership.indexOf(o) }}>
-                        <Icon className="mt-0.5 size-5 flex-shrink-0 text-primary" />
-                        <div>
-                          <p className="text-[1.0625rem] font-semibold">{o.title}</p>
-                          <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{o.text}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
+            <SafetyPanel />
           </Reveal>
         </div>
       </section>
@@ -366,42 +303,5 @@ export default function HomePage() {
         </Reveal>
       </section>
     </>
-  );
-}
-
-/** decorative strip at the foot of each safety card */
-function SafetyFooter({ kind }: { kind: SafetyPoint["footer"] }) {
-  if (kind === "approval") {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="badge badge-warn">Pending</span>
-        <ArrowRight className="size-3.5 text-faint" />
-        <span className="badge badge-ok safety-approved">
-          <Check className="size-3" strokeWidth={3} /> Approved
-        </span>
-      </div>
-    );
-  }
-  if (kind === "accuracy") {
-    return (
-      <div>
-        <div className="flex items-center justify-between font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em] text-faint">
-          <span>Test set · your examples</span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <div className="bar-fill h-full rounded-full bg-gradient-to-r from-[var(--c-500)] to-[var(--blue)]" style={{ ["--w" as string]: 0.9 }} />
-        </div>
-      </div>
-    );
-  }
-  const chips = kind === "chips-data" ? ["EU region", "No training"] : ["Spend cap", "Alerts"];
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {chips.map((c) => (
-        <span key={c} className="chip">
-          {c}
-        </span>
-      ))}
-    </div>
   );
 }
