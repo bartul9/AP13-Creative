@@ -112,33 +112,37 @@ export default function HomePage() {
             title="What I build for you."
             description="Six kinds of systems. Each one plugs into the tools you already run."
           />
-          <Reveal group className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
+          <Reveal group className="svc-grid grid gap-5 md:grid-cols-2 lg:grid-cols-12">
             {aiServices.map((s, i) => {
               const wide = i === 5;
+              const Icon = s.icon;
               return (
                 <article
                   key={s.id}
                   id={s.id}
-                  className={cn("card card-hover group flex scroll-mt-28 flex-col p-3", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
+                  className={cn("card card-hover card-tilt svc-card group flex scroll-mt-28 flex-col p-2.5", spans[i], wide && "md:col-span-2 lg:flex-row lg:items-stretch")}
                 >
-                  <div className={cn(wide && "lg:w-[42%] lg:flex-shrink-0", i >= 2 && "max-md:hidden")}>
-                    <ServiceVignette id={s.id} />
+                  <div className={cn(wide && "lg:w-[44%] lg:flex-shrink-0", i >= 2 && "max-md:hidden")}>
+                    <ServiceVignette id={s.id} index={i} className={wide ? "lg:h-full lg:min-h-64" : undefined} />
                   </div>
-                  <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-9 lg:py-6")}>
-                    <h3 className="h-card">{s.title}</h3>
-                    <p className="copy mt-3">{s.plain}</p>
-                    <ul className="check-list mt-5 space-y-2.5 border-t border-line pt-5 text-[0.9375rem] max-md:hidden">
-                      {s.deliverables.slice(0, 3).map((d) => (
+                  <div className={cn("flex flex-1 flex-col px-4 pb-4 pt-6", wide && "lg:justify-center lg:px-10 lg:py-6")}>
+                    <div className="flex items-center gap-3.5">
+                      <span className="svc-icon">
+                        <Icon />
+                      </span>
+                      <h3 className="h-card">{s.title}</h3>
+                    </div>
+                    <p className="copy mt-4 text-muted-foreground">{s.plain}</p>
+                    <ul className={cn("svc-list mt-5 max-md:hidden", wide && "lg:grid-cols-2")}>
+                      {s.deliverables.slice(0, wide ? 4 : 3).map((d) => (
                         <li key={d}>
-                          <span className="check">
-                            <Check />
-                          </span>
+                          <Check strokeWidth={3} />
                           {d}
                         </li>
                       ))}
                     </ul>
                     {wide && (
-                      <a href="#pilot" className="link-arrow mt-auto pt-5">
+                      <a href="#pilot" className="link-arrow mt-auto pt-6">
                         Not sure where to start? Start with the audit <ArrowUpRight />
                       </a>
                     )}

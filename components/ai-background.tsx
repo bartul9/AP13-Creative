@@ -2,17 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
-type Node = { x: number; y: number; vx: number; vy: number; r: number; p: number };
-type Pulse = { a: number; b: number; t: number; speed: number };
-
-const LINK = 150; // px: nodes closer than this are linked
-const CURSOR = 190; // px: cursor reach
+type Signal = { row: number; u: number; speed: number; len: number };
+type Mote = { x: number; y: number; vy: number; r: number; p: number };
 
 /**
- * Site-wide background: a slow neural network. Nodes drift, close ones link up,
- * data pulses run along the links, and the network leans toward the cursor.
- * One fixed canvas behind everything; paused when the tab is hidden; a single
- * still frame under reduced motion.
+ * Site-wide background: the "signal field". A wide surface of light runs to a
+ * glowing horizon and breathes like a waveform; bright signals race along its
+ * contour lines, the field lifts under the cursor and flows as the page scrolls.
+ * Data motes rise above the horizon. One fixed canvas behind everything, paused
+ * when the tab is hidden, a single still frame under reduced motion.
  */
 export function AIBackground() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -26,14 +24,28 @@ export function AIBackground() {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
+    const Z_NEAR = 1;
+    const Z_FAR = 9;
+    const CAM = 0.95; // camera height above the surface
+
     let w = 0;
     let h = 0;
-    let nodes: Node[] = [];
-    let pulses: Pulse[] = [];
+    let rows = 0;
+    let cols = 0;
+    let horizon = 0;
+    let focal = 0;
+    let xs = new Float32Array(0);
+    let ys = new Float32Array(0);
+    let hs = new Float32Array(0);
+    let signals: Signal[] = [];
+    let motes: Mote[] = [];
     let raf = 0;
     let last = performance.now();
-    let spawn = 0;
-    const mouse = { x: -9999, y: -9999, on: false };
+    let t = 0;
+    let spawn = 600;
+    let scrollPhase = window.scrollY * 0.0016;
+    let scrollTarget = scrollPhase;
+    const mouse = { x: -9999, y: -9999, on: false, k: 0 };
 
     const seed = () => {
       w = window.innerWidth;
@@ -43,113 +55,192 @@ export function AIBackground() {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(26, Math.min(80, Math.round((w * h) / 21000)));
-      nodes = Array.from({ length: count }, () => ({
+      const small = w < 768;
+      rows = small ? 22 : 34;
+      cols = small ? 44 : Math.round(Math.min(96, Math.max(60, w / 18)));
+      horizon = h * (small ? 0.48 : 0.4);
+      focal = h * 0.5;
+      xs = new Float32Array(rows * cols);
+      ys = new Float32Array(rows * cols);
+      hs = new Float32Array(rows * cols);
+      signals = [];
+      const count = small ? 18 : 42;
+      motes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.16,
-        vy: (Math.random() - 0.5) * 0.16,
-        r: 1 + Math.random() * 1.4,
+        y: Math.random() * horizon,
+        vy: 0.004 + Math.random() * 0.01,
+        r: 0.6 + Math.random() * 1.2,
         p: Math.random() * Math.PI * 2,
       }));
-      pulses = [];
+    };
+
+    const height = (u: number, z: number, tt: number) =>
+      0.32 * Math.sin(u * 3.1 + tt * 0.55 + z * 0.62) +
+      0.2 * Math.sin(z * 1.05 - tt * 0.7 + u * 1.9) +
+      0.08 * Math.sin(u * 7.3 + z * 1.9 + tt * 1.25);
+
+    const project = (tt: number) => {
+      const sigma2 = 2 * 140 * 140;
+      for (let r = 0; r < rows; r++) {
+        const f = r / (rows - 1);
+        const z = Z_NEAR + (Z_FAR - Z_NEAR) * f;
+        const spread = w * (0.62 + 0.55 * (1 - f)); // rows widen as they come closer
+        const scale = focal / z;
+        for (let c = 0; c < cols; c++) {
+          const u = (c / (cols - 1)) * 2 - 1;
+          const i = r * cols + c;
+          let y = height(u, z, tt);
+          const sx = w / 2 + u * spread;
+          let sy = horizon + (CAM - y) * scale;
+          if (mouse.k > 0.001) {
+            const dx = sx - mouse.x;
+            const dy = sy - mouse.y;
+            const lift = Math.exp(-(dx * dx + dy * dy) / sigma2) * 0.55 * mouse.k;
+            y += lift;
+            sy -= lift * scale;
+          }
+          xs[i] = sx;
+          ys[i] = sy;
+          hs[i] = y;
+        }
+      }
+    };
+
+    const rowGradient = (alpha: number) => {
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, `rgba(6, 179, 204, ${alpha * 0.55})`);
+      g.addColorStop(0.35, `rgba(8, 145, 168, ${alpha})`);
+      g.addColorStop(0.68, `rgba(63, 123, 255, ${alpha * 0.85})`);
+      g.addColorStop(1, `rgba(139, 107, 255, ${alpha * 0.55})`);
+      return g;
     };
 
     const draw = (now: number) => {
       const dt = Math.min(48, now - last);
       last = now;
+      if (!reduced) {
+        t += dt * 0.001;
+        scrollPhase += (scrollTarget - scrollPhase) * Math.min(1, dt * 0.004);
+        mouse.k += ((mouse.on ? 1 : 0) - mouse.k) * Math.min(1, dt * 0.004);
+      }
+      const tt = t + scrollPhase;
       ctx.clearRect(0, 0, w, h);
 
-      // move
-      if (!reduced) {
-        for (const n of nodes) {
-          n.x += n.vx * dt * 0.06;
-          n.y += n.vy * dt * 0.06;
-          n.p += dt * 0.0015;
-          if (n.x < -20) n.x = w + 20;
-          if (n.x > w + 20) n.x = -20;
-          if (n.y < -20) n.y = h + 20;
-          if (n.y > h + 20) n.y = -20;
-          if (mouse.on) {
-            const dx = mouse.x - n.x;
-            const dy = mouse.y - n.y;
-            const d = Math.hypot(dx, dy);
-            if (d < CURSOR && d > 1) {
-              n.x += (dx / d) * 0.12 * (1 - d / CURSOR) * dt * 0.06;
-              n.y += (dy / d) * 0.12 * (1 - d / CURSOR) * dt * 0.06;
-            }
-          }
-        }
-      }
+      // horizon haze
+      const haze = ctx.createLinearGradient(0, horizon - 90, 0, horizon + 140);
+      haze.addColorStop(0, "rgba(34, 211, 234, 0)");
+      haze.addColorStop(0.45, "rgba(34, 211, 234, 0.10)");
+      haze.addColorStop(1, "rgba(34, 211, 234, 0)");
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, horizon - 90, w, 230);
 
-      // links
-      const links: [number, number][] = [];
-      ctx.lineWidth = 1;
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < LINK) {
-            links.push([i, j]);
-            ctx.strokeStyle = `rgba(8, 145, 168, ${(1 - d / LINK) * 0.26})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-      }
+      project(tt);
 
-      // cursor links
-      if (mouse.on) {
-        for (const n of nodes) {
-          const d = Math.hypot(mouse.x - n.x, mouse.y - n.y);
-          if (d < CURSOR) {
-            ctx.strokeStyle = `rgba(6, 179, 204, ${(1 - d / CURSOR) * 0.5})`;
-            ctx.beginPath();
-            ctx.moveTo(mouse.x, mouse.y);
-            ctx.lineTo(n.x, n.y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // nodes
-      for (const n of nodes) {
-        const near = mouse.on ? Math.max(0, 1 - Math.hypot(mouse.x - n.x, mouse.y - n.y) / CURSOR) : 0;
-        const glow = 0.5 + Math.sin(n.p) * 0.15 + near * 0.4;
-        ctx.fillStyle = `rgba(8, 145, 168, ${glow})`;
+      // contour lines, far to near
+      ctx.lineJoin = "round";
+      for (let r = rows - 1; r >= 0; r--) {
+        const f = r / (rows - 1);
+        const near = 1 - f;
+        const alpha = 0.07 + 0.4 * Math.pow(near, 1.1) * Math.min(1, f * 6 + 0.3);
+        ctx.strokeStyle = rowGradient(alpha);
+        ctx.lineWidth = 0.6 + near * 0.9;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + near * 1.2, 0, Math.PI * 2);
-        ctx.fill();
+        const base = r * cols;
+        ctx.moveTo(xs[base], ys[base]);
+        for (let c = 1; c < cols; c++) ctx.lineTo(xs[base + c], ys[base + c]);
+        ctx.stroke();
       }
 
-      // pulses: little packets of data running along links
+      // a sparse set of depth lines turns the contours into a wire terrain
+      for (let c = 0; c < cols; c += 4) {
+        const u = Math.abs((c / (cols - 1)) * 2 - 1);
+        const g = ctx.createLinearGradient(0, horizon, 0, h);
+        g.addColorStop(0, "rgba(8, 145, 168, 0)");
+        g.addColorStop(1, `rgba(8, 145, 168, ${0.16 * (1 - u * 0.6)})`);
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(xs[(rows - 1) * cols + c], ys[(rows - 1) * cols + c]);
+        for (let r = rows - 2; r >= 0; r--) ctx.lineTo(xs[r * cols + c], ys[r * cols + c]);
+        ctx.stroke();
+      }
+
+      // crest sparkle: vertices high on the wave catch the light
+      for (let r = 0; r < rows; r++) {
+        const near = 1 - r / (rows - 1);
+        const base = r * cols;
+        for (let c = 0; c < cols; c += 2) {
+          const i = base + c;
+          const crest = hs[i] - 0.24;
+          if (crest <= 0) continue;
+          const a = Math.min(1, crest * 3) * (0.3 + near * 0.6);
+          const s = 0.8 + near * 1.8;
+          ctx.fillStyle = `rgba(6, 179, 204, ${a})`;
+          ctx.fillRect(xs[i] - s / 2, ys[i] - s / 2, s, s);
+        }
+      }
+
+      // signals: comets racing along a contour line
       if (!reduced) {
         spawn -= dt;
-        if (spawn <= 0 && links.length) {
-          const [a, b] = links[(Math.random() * links.length) | 0];
-          pulses.push(Math.random() < 0.5 ? { a, b, t: 0, speed: 0.0009 + Math.random() * 0.0007 } : { a: b, b: a, t: 0, speed: 0.0009 + Math.random() * 0.0007 });
-          spawn = 260 + Math.random() * 380;
+        if (spawn <= 0) {
+          signals.push({
+            row: 2 + ((Math.random() * (rows - 6)) | 0),
+            u: -0.1,
+            speed: 0.00018 + Math.random() * 0.00022,
+            len: 6 + ((Math.random() * 8) | 0),
+          });
+          spawn = 700 + Math.random() * 1100;
         }
-        pulses = pulses.filter((p) => p.t < 1);
-        for (const p of pulses) {
-          p.t += p.speed * dt;
-          const a = nodes[p.a];
-          const b = nodes[p.b];
-          if (!a || !b) continue;
-          const x = a.x + (b.x - a.x) * p.t;
-          const y = a.y + (b.y - a.y) * p.t;
-          const fade = Math.sin(Math.PI * Math.min(1, p.t));
-          const g = ctx.createRadialGradient(x, y, 0, x, y, 9);
-          g.addColorStop(0, `rgba(6, 179, 204, ${0.95 * fade})`);
-          g.addColorStop(1, "rgba(6, 179, 204, 0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(x, y, 9, 0, Math.PI * 2);
-          ctx.fill();
+        signals = signals.filter((s) => s.u < 1.15);
+        ctx.lineCap = "round";
+        for (const s of signals) {
+          s.u += s.speed * dt;
+          const head = Math.round(s.u * (cols - 1));
+          const tail = head - s.len;
+          const near = 1 - s.row / (rows - 1);
+          const base = s.row * cols;
+          for (let c = Math.max(1, tail); c <= Math.min(cols - 1, head); c++) {
+            const k = (c - tail) / s.len;
+            ctx.strokeStyle = `rgba(34, 211, 234, ${k * (0.45 + near * 0.5)})`;
+            ctx.lineWidth = 1 + near * 1.6;
+            ctx.beginPath();
+            ctx.moveTo(xs[base + c - 1], ys[base + c - 1]);
+            ctx.lineTo(xs[base + c], ys[base + c]);
+            ctx.stroke();
+          }
+          if (head >= 0 && head < cols) {
+            const x = xs[base + head];
+            const y = ys[base + head];
+            const rad = 6 + near * 10;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+            g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+            g.addColorStop(0.25, "rgba(34, 211, 234, 0.75)");
+            g.addColorStop(1, "rgba(34, 211, 234, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
+      }
+
+      // data motes drifting up out of the field
+      for (const m of motes) {
+        if (!reduced) {
+          m.y -= m.vy * dt;
+          m.p += dt * 0.002;
+          if (m.y < -10) {
+            m.y = horizon + 10;
+            m.x = Math.random() * w;
+          }
+        }
+        const life = Math.max(0, Math.min(1, m.y / horizon));
+        const a = (0.18 + Math.sin(m.p) * 0.1) * Math.sin(Math.PI * life);
+        ctx.fillStyle = `rgba(8, 145, 168, ${a})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       if (!reduced) raf = requestAnimationFrame(draw);
@@ -172,6 +263,9 @@ export function AIBackground() {
         }
       }, 150);
     };
+    const onScroll = () => {
+      scrollTarget = window.scrollY * 0.0016;
+    };
     const onMove = (e: PointerEvent) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
@@ -191,6 +285,7 @@ export function AIBackground() {
 
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
+    if (!reduced) window.addEventListener("scroll", onScroll, { passive: true });
     if (finePointer && !reduced) {
       window.addEventListener("pointermove", onMove, { passive: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
@@ -199,6 +294,7 @@ export function AIBackground() {
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeId);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
@@ -208,6 +304,7 @@ export function AIBackground() {
   return (
     <div aria-hidden="true" className="ai-bg">
       <div className="ai-bg-glow" />
+      <div className="ai-bg-sun" />
       <canvas ref={ref} className="ai-bg-canvas" />
     </div>
   );
