@@ -400,6 +400,7 @@
   /* hero word: a cyan underline that draws in once */
   .mark-draw {
     position: relative;
+    z-index: 0;
     white-space: nowrap;
   }
   .mark-draw::after {
@@ -407,8 +408,9 @@
     position: absolute;
     left: 0.02em;
     right: 0.02em;
-    bottom: 0.01em;
-    height: 0.075em;
+    bottom: 0.13em;
+    z-index: -1;
+    height: 0.09em;
     border-radius: 0.06em;
     background: var(--signal);
     transform-origin: left;
