@@ -26,7 +26,7 @@ function Integrations() {
             </div>
           ))}
         </div>
-        <div className="relative flex w-16 items-center justify-center sm:w-48">
+        <div className="relative flex w-16 items-center justify-center sm:w-36">
           <svg viewBox="0 0 192 120" preserveAspectRatio="none" className="absolute inset-0 h-full w-full text-[var(--c-500)]" fill="none">
             {["M0 18 C50 18 50 60 76 60", "M0 60 H76", "M0 102 C50 102 50 60 76 60", "M116 60 C142 60 142 18 192 18", "M116 60 H192", "M116 60 C142 60 142 102 192 102"].map((d) => (
               <path key={d} d={d} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="dash-flow" opacity="0.7" />

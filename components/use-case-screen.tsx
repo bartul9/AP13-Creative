@@ -89,8 +89,8 @@ export function UseCaseScreen({ title }: { title: string }) {
   const Icon = s.icon;
   const approve = !!s.secondary;
   return (
-    <div className="log-line overflow-hidden rounded-[var(--card-r-in)] border border-line bg-card shadow-e3">
-      <div className="flex items-center justify-between border-b border-line bg-[var(--n-25)] px-4 py-2.5 font-mono text-[0.6875rem] text-faint">
+    <div className="uc-screen glass overflow-hidden rounded-2xl">
+      <div className="flex items-center justify-between border-b border-line bg-white/[0.03] px-4 py-2.5 font-mono text-[0.6875rem] text-faint">
         <span>
           {s.queue.split("/")[0]}/<span className="text-primary">{s.queue.split("/")[1]}</span>
         </span>
@@ -98,7 +98,7 @@ export function UseCaseScreen({ title }: { title: string }) {
       </div>
       <div className="p-4">
         <div className="flex items-start gap-3">
-          <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg bg-secondary">
+          <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-primary">
             <Icon className="size-4" />
           </span>
           <div className="min-w-0">
@@ -114,12 +114,12 @@ export function UseCaseScreen({ title }: { title: string }) {
             </div>
           ))}
         </dl>
-        <p className="mt-4 rounded-xl border border-[var(--c-200)] bg-accent px-3 py-2.5 text-[0.8125rem] leading-relaxed">{s.draft}</p>
+        <p className="mt-4 rounded-xl border border-[rgba(79,225,243,0.28)] bg-[rgba(79,225,243,0.08)] px-3 py-2.5 text-[0.8125rem] leading-relaxed">{s.draft}</p>
         <div className="mt-4 flex items-center justify-end gap-2">
           {approve ? (
             <>
               <span className="inline-flex h-8 items-center rounded-full px-3 text-[0.8125rem] font-medium text-muted-foreground ring-1 ring-line">{s.secondary}</span>
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[0.8125rem] font-semibold text-background">
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full v-solid px-3.5 text-[0.8125rem] font-semibold">
                 <Check className="size-3.5" strokeWidth={2.5} /> {s.action}
               </span>
             </>

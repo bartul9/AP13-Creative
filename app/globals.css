@@ -1725,13 +1725,6 @@
   }
 }
 
-/* use cases: the highlight glides between tabs */
-.uc-pill {
-  transition:
-    top 520ms cubic-bezier(0.2, 0.9, 0.2, 1),
-    height 520ms cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-
 /* a light that runs along the top edge of a section now and then */
 .section-beam {
   overflow-x: clip;
@@ -1784,71 +1777,7 @@
   }
 }
 
-/* ============================================================
-   Service cards: dark glass panels on the light page.
-   A lit stage on top (glow + faint grid) where the little UI
-   floats in dark glass, a glowing top edge, a gradient hairline.
-   Hover only lifts the card and turns the light up a little.
-   ============================================================ */
-.svc-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 1.75rem;
-  color: var(--foreground);
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgb(var(--sa) / 0.14), transparent 62%),
-    radial-gradient(80% 50% at 100% 100%, rgb(var(--sb) / 0.08), transparent 70%),
-    linear-gradient(180deg, #0f1e2c 0%, #09131c 100%);
-  box-shadow:
-    0 2px 6px rgba(8, 30, 45, 0.1),
-    0 30px 60px -34px rgba(8, 30, 45, 0.6);
-  transition:
-    opacity 700ms var(--ease-out) var(--rv-d, 0ms),
-    transform 900ms var(--ease-out) var(--rv-d, 0ms),
-    filter 700ms var(--ease-out) var(--rv-d, 0ms),
-    translate 600ms var(--ease-out),
-    box-shadow 600ms var(--ease-out);
-}
-/* gradient hairline edge */
-.svc-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.2) 0%, rgb(var(--sa) / 0.3) 25%, rgba(255, 255, 255, 0.04) 55%, rgb(var(--sb) / 0.22) 100%);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  transition: opacity 600ms var(--ease-out);
-  opacity: 0.8;
-}
-/* a line of light along the top edge */
-.svc-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 12%;
-  right: 12%;
-  z-index: 3;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgb(var(--sa) / 0.9), transparent);
-  opacity: 0.7;
-  transition: opacity 600ms var(--ease-out);
-}
-.svc-num {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--faint);
-}
+/* service visuals: a lit stage behind each little UI */
 .svc-visual {
   position: relative;
   isolation: isolate;
@@ -1898,27 +1827,6 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 8px 24px -8px rgba(34, 211, 234, 0.65);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .svc-card:hover {
-    translate: 0 -4px;
-    box-shadow:
-      0 2px 6px rgba(8, 30, 45, 0.12),
-      0 40px 70px -34px rgb(var(--sa) / 0.45);
-  }
-  .svc-card:hover::before,
-  .svc-card:hover::after,
-  .svc-card:hover .svc-visual::before {
-    opacity: 1;
-  }
-  .svc-card:hover .svc-visual > * {
-    translate: 0 -3px;
-  }
-}
-.svc-card:focus-within {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
 }
 
 /* ============================================================
@@ -2307,6 +2215,345 @@
   .hc-orb,
   .hc-beam::after,
   .hc-approve {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Services hub: six modules wired into an agent core.
+   ============================================================ */
+.hub-mod {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  transition:
+    border-color 500ms var(--ease-out),
+    box-shadow 500ms var(--ease-out),
+    background 500ms var(--ease-out),
+    translate 500ms var(--ease-out);
+}
+.hub-mod:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.hub-mod.is-on {
+  border-color: rgb(var(--sa) / 0.55);
+  background: linear-gradient(180deg, rgb(var(--sa) / 0.14), rgba(255, 255, 255, 0.03));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgb(var(--sa) / 0.2),
+    0 14px 34px -14px rgb(var(--sa) / 0.55);
+}
+.hub-mod:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.hub-ico {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  color: rgb(var(--sa));
+  background: rgb(var(--sa) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--sa) / 0.22);
+  transition:
+    background 500ms ease,
+    color 500ms ease;
+}
+.hub-mod.is-on .hub-ico {
+  color: #04222a;
+  background: linear-gradient(180deg, #7aeefb, #22cfe6);
+}
+.hub-ico svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+/* the wire from a module to the core's screen */
+.hub-wire {
+  position: absolute;
+  top: 50%;
+  width: 2.5rem;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 500ms ease;
+}
+.hub-mod-l .hub-wire {
+  left: 100%;
+}
+.hub-mod-r .hub-wire {
+  right: 100%;
+}
+.hub-mod.is-on .hub-wire {
+  background: rgb(var(--sa) / 0.5);
+}
+.hub-mod.is-on .hub-wire::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, #b5f6fd, transparent);
+  animation: hub-pulse 1.6s var(--ease-in-out) infinite;
+}
+.hub-mod-r.is-on .hub-wire::after {
+  animation-direction: reverse;
+}
+@keyframes hub-pulse {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 200% 0;
+  }
+}
+@media (max-width: 1023px) {
+  .hub-wire {
+    display: none;
+  }
+}
+/* the core's screen */
+.hub-screen {
+  position: relative;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgb(var(--sa) / 0.16), transparent 70%),
+    rgba(255, 255, 255, 0.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  transition: background 600ms ease;
+}
+.hub-core {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  translate: -50% -50%;
+}
+.hub-core .hc-ring-2 {
+  inset: 0.75rem;
+}
+.hub-orb {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.hub-orb svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.hub-visual {
+  padding-top: 2.5rem;
+}
+.hub-swap {
+  animation: hub-swap 650ms var(--ease-out) both;
+}
+@keyframes hub-swap {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.hub-swap .v-tick {
+  animation: v-tick 420ms var(--ease-spring) both;
+  animation-delay: calc(250ms + var(--k, 0) * 160ms);
+}
+.hub-swap .v-pop {
+  animation: v-arrive 600ms var(--ease-out) both;
+  animation-delay: 650ms;
+}
+@media (max-width: 1023px) {
+  .hub-screen {
+    margin-top: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-swap,
+  .hub-swap .v-tick,
+  .hub-swap .v-pop,
+  .hub-mod.is-on .hub-wire::after {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Use cases: a case player in dark glass.
+   ============================================================ */
+.uc-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(13rem, 1fr);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.uc-tabs::-webkit-scrollbar {
+  display: none;
+}
+.uc-tab {
+  position: relative;
+  padding: 1.125rem 1.375rem 1.25rem;
+  text-align: left;
+  color: var(--muted-foreground);
+  transition:
+    color 400ms ease,
+    background 400ms ease;
+}
+.uc-tab + .uc-tab {
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+.uc-tab:hover {
+  color: var(--foreground);
+  background: rgba(255, 255, 255, 0.02);
+}
+.uc-tab.is-on {
+  color: var(--foreground);
+  background: linear-gradient(180deg, rgba(79, 225, 243, 0.1), transparent);
+}
+.uc-tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+/* the line under the open tab: full when chosen, filling while it plays */
+.uc-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #22cfe6, #7aeefb);
+  box-shadow: 0 0 12px rgba(34, 211, 234, 0.7);
+  transform-origin: left;
+}
+.uc-progress.is-playing {
+  animation: uc-fill var(--cycle) linear both;
+}
+@keyframes uc-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.uc-body {
+  animation: hub-swap 650ms var(--ease-out) both;
+}
+.uc-title {
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.uc-ba {
+  padding: 1.125rem 1.25rem 1.25rem;
+  border-radius: 1rem;
+  font-size: 0.9688rem;
+  line-height: 1.55;
+}
+.uc-before {
+  color: var(--muted-foreground);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.uc-after {
+  color: var(--foreground);
+  background: linear-gradient(180deg, rgba(79, 225, 243, 0.12), rgba(79, 225, 243, 0.03));
+  box-shadow:
+    inset 0 0 0 1px rgba(79, 225, 243, 0.3),
+    0 16px 40px -20px rgba(34, 211, 234, 0.5);
+}
+.uc-ba-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.uc-after .uc-ba-label {
+  color: var(--primary);
+}
+/* three build steps joined by a line */
+.uc-steps {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 640px) {
+  .uc-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .uc-steps::before {
+    content: "";
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    top: 1.625rem;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(79, 225, 243, 0.5), rgba(79, 225, 243, 0.15));
+  }
+}
+.uc-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem 1rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--foreground);
+  animation: hc-step 500ms var(--ease-out) both;
+  animation-delay: calc(200ms + var(--i) * 140ms);
+}
+.uc-step-num {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #04222a;
+  background: linear-gradient(180deg, #7aeefb, #22cfe6);
+  box-shadow: 0 0 0 4px #0c1924, 0 0 18px rgba(34, 211, 234, 0.55);
+}
+@media (max-width: 639px) {
+  .uc-steps li {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0;
+  }
+}
+.uc-screen-glow {
+  position: absolute;
+  inset: 15% -10% -5%;
+  z-index: -1;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(34, 211, 234, 0.22), transparent 70%);
+  filter: blur(20px);
+}
+.uc-screen {
+  animation: hub-swap 700ms var(--ease-out) 120ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uc-body,
+  .uc-steps li,
+  .uc-screen,
+  .uc-progress.is-playing {
     animation: none;
   }
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { prefillContact } from "@/lib/contact";
-import { ArrowUpRight, ChevronDown, UserCheck } from "lucide-react";
+import { ArrowUpRight, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UseCaseScreen } from "@/components/use-case-screen";
 
@@ -15,123 +15,130 @@ export type UseCase = {
   stack: string[];
 };
 
-function Detail({ item, approver }: { item: UseCase; approver?: string }) {
-  return (
-    <div className="log-line">
-      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-        <div>
-          <p className="label">The problem</p>
-          <p className="copy mt-2">{item.problem}</p>
-        </div>
-        <div>
-          <p className="label">What I build</p>
-          <ul className="check-list mt-2 space-y-2 text-[0.9375rem] text-muted-foreground">
-            {item.build.map((b) => (
-              <li key={b}>
-                <span className="mt-[0.6rem] size-1.5 flex-shrink-0 rounded-full bg-[var(--c-500)]" />
-                {b}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="card-inset mt-6 p-4 sm:p-5">
-        <p className="label">What changes</p>
-        <p className="mt-2 text-[1.0625rem] font-medium leading-relaxed">{item.outcome}</p>
-      </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {approver && (
-            <span className="badge h-7">
-              <UserCheck className="size-3.5" /> Approves: {approver}
-            </span>
-          )}
-          {item.stack.map((s) => (
-            <span key={s} className="chip">
-              {s}
-            </span>
-          ))}
-        </div>
-        <a href="#contact" onClick={() => prefillContact(item.title)} className="link-arrow">
-          Discuss this use case
-          <ArrowUpRight />
-        </a>
-      </div>
-    </div>
-  );
-}
+const CYCLE = 9000; // ms per case while nobody is choosing
 
-/** Master–detail on desktop; an accordion on small screens. */
+/**
+ * A case player: tabs across the top (with a progress line while it plays on
+ * its own), then today vs. with AI, the three things I build, who signs off,
+ * and the screen the team would see. Stops auto-playing once someone picks a
+ * case; paused off screen; still under reduced motion.
+ */
 export function UseCases({ items, approvers = {} }: { items: UseCase[]; approvers?: Record<string, string> }) {
   const [active, setActive] = useState(0);
-  const item = items[active];
-  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+  const [auto, setAuto] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-  // the highlight glides to the chosen tab (desktop list)
-  useLayoutEffect(() => {
-    const place = () => {
-      const el = rowRefs.current[active];
-      if (el && el.offsetParent) setPill({ top: el.offsetTop, height: el.offsetHeight });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let id = 0;
+    let visible = false;
+    const run = () => {
+      window.clearInterval(id);
+      const on = visible && !document.hidden;
+      setPlaying(on);
+      if (on) id = window.setInterval(() => setActive((a) => (a + 1) % items.length), CYCLE);
     };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [active]);
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      run();
+    }, { threshold: 0.35 });
+    io.observe(el);
+    document.addEventListener("visibilitychange", run);
+    return () => {
+      window.clearInterval(id);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", run);
+    };
+  }, [auto, items.length]);
+
+  const pick = (i: number) => {
+    setAuto(false);
+    setPlaying(false);
+    setActive(i);
+  };
+  const item = items[active];
+  const approver = approvers[item.title];
 
   return (
-    <div className="card grid overflow-hidden lg:grid-cols-[22rem_1fr]">
-      <div className="relative divide-y divide-line lg:divide-y-0 lg:space-y-1 lg:border-r lg:border-line lg:bg-well lg:p-3">
-        {pill && (
-          <span
-            aria-hidden="true"
-            className="uc-pill pointer-events-none absolute inset-x-3 hidden rounded-xl bg-card shadow-e2 ring-1 ring-[var(--card-ring)] lg:block"
-            style={{ top: pill.top, height: pill.height }}
-          />
-        )}
+    <div ref={ref} className="theme-dark hero-console uc">
+      <div role="tablist" aria-label="Use cases" className="uc-tabs">
         {items.map((u, i) => {
           const on = i === active;
           return (
-            <div key={u.title}>
-              <button
-                ref={(el) => {
-                  rowRefs.current[i] = el;
-                }}
-                type="button"
-                aria-expanded={on}
-                aria-controls="use-case-panel"
-                onClick={() => setActive(i)}
-                className={cn(
-                  "ctl-row flex w-full items-center gap-4 px-5 py-4 text-left transition-[background,box-shadow] duration-200 lg:rounded-xl lg:px-4 lg:py-3.5",
-                  "relative", !on && "lg:hover:bg-card/50",
-                )}
-              >
-                <span className={cn("ctl-num font-mono text-xs tabular-nums transition-colors duration-200", on ? "text-primary" : "text-faint")}>0{i + 1}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="label block !text-[0.6875rem]">{u.area}</span>
-                  <span className="mt-1 block font-display text-[1.0625rem] font-semibold leading-snug tracking-tight">{u.title}</span>
-                </span>
-                <ChevronDown className={cn("ctl-chevron-x size-4 flex-shrink-0 text-faint transition-transform duration-200 lg:-rotate-90", on && "rotate-180 text-primary lg:-rotate-90")} />
-              </button>
-              {on && (
-                <div className="px-5 pb-6 pt-1 lg:hidden">
-                  <Detail item={u} approver={approvers[u.title]} />
-                </div>
-              )}
-            </div>
+            <button
+              key={u.title}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls="uc-panel"
+              onClick={() => pick(i)}
+              className={cn("uc-tab", on && "is-on")}
+            >
+              <span className="font-mono text-[0.625rem] uppercase tracking-[0.1em] text-faint">
+                {String(i + 1).padStart(2, "0")} · {u.area}
+              </span>
+              <span className="mt-1 block text-[0.9375rem] font-semibold leading-snug tracking-[-0.01em]">{u.title}</span>
+              {on && <span key={`${active}-${playing}`} aria-hidden="true" className={cn("uc-progress", playing && auto && "is-playing")} style={{ ["--cycle" as string]: `${CYCLE}ms` }} />}
+            </button>
           );
         })}
       </div>
 
-      <div id="use-case-panel" className="hidden p-8 lg:block lg:min-h-[30rem] xl:p-10">
-        <p className="kicker">{item.area}</p>
-        <h3 className="mb-7 mt-4 text-[1.75rem]">{item.title}</h3>
-        <div className="grid gap-8 xl:grid-cols-[1fr_19rem] xl:gap-10">
-          <Detail key={item.title} item={item} approver={approvers[item.title]} />
-          <div className="hidden xl:block">
-            <p className="label mb-3">What you see</p>
-            <UseCaseScreen key={item.title} title={item.title} />
+      <div id="uc-panel" role="tabpanel" key={item.title} className="uc-body grid gap-10 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:p-10 xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-14">
+        <div className="min-w-0">
+          <h3 className="uc-title">{item.title}</h3>
+
+          <div className="mt-7 grid gap-3 sm:grid-cols-2">
+            <div className="uc-ba uc-before">
+              <p className="uc-ba-label">
+                <span className="size-1.5 rounded-full bg-[var(--warn)]" /> Today
+              </p>
+              <p className="mt-2.5">{item.problem}</p>
+            </div>
+            <div className="uc-ba uc-after">
+              <p className="uc-ba-label">
+                <span className="size-1.5 rounded-full bg-primary" /> With AI
+              </p>
+              <p className="mt-2.5">{item.outcome}</p>
+            </div>
           </div>
+
+          <p className="hc-label mt-8">What I build</p>
+          <ol className="uc-steps">
+            {item.build.map((b, i) => (
+              <li key={b} style={{ ["--i" as string]: i }}>
+                <span className="uc-step-num">{i + 1}</span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {approver && (
+                <span className="badge h-7">
+                  <UserCheck className="size-3.5" /> Signs off: {approver}
+                </span>
+              )}
+              {item.stack.map((s) => (
+                <span key={s} className="chip">
+                  {s}
+                </span>
+              ))}
+            </div>
+            <a href="#contact" onClick={() => prefillContact(item.title)} className="link-arrow">
+              Discuss this use case
+              <ArrowUpRight />
+            </a>
+          </div>
+        </div>
+
+        <div className="relative max-lg:hidden">
+          <div aria-hidden="true" className="uc-screen-glow" />
+          <p className="hc-label">What your team sees</p>
+          <UseCaseScreen title={item.title} />
         </div>
       </div>
     </div>
