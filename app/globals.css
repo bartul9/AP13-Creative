@@ -953,6 +953,20 @@
     background: rgba(255, 255, 255, 0.86);
     box-shadow: var(--elev-3);
   }
+  /* at the very top the bar sits flat on the hero; the glass pill appears on scroll */
+  .nav-main {
+    transition:
+      background-color var(--t-base) var(--ease-out),
+      border-color var(--t-base) var(--ease-out),
+      box-shadow var(--t-base) var(--ease-out),
+      backdrop-filter var(--t-base) var(--ease-out);
+  }
+  .site-header:not([data-scrolled]) .nav-main {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
   .nav-progress {
     transform-origin: left;
     transform: scaleX(0);
@@ -1113,16 +1127,16 @@
     --rv-d: var(--rv-delay, 0ms);
   }
   .js .rv-group > * {
-    --rv-d: calc(var(--rv-delay, 0ms) + var(--si, 0) * 70ms);
+    --rv-d: calc(var(--rv-delay, 0ms) + var(--si, 0) * 60ms);
   }
   /* reveal owns opacity/transform; card motion (translate/scale/border) rides along with no delay */
   .js .rv,
   .js .rv-group > * {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 14px, 0);
     transition:
       opacity var(--t-slow) var(--ease-out) var(--rv-d),
-      transform 800ms var(--ease-out) var(--rv-d),
+      transform 700ms var(--ease-out) var(--rv-d),
       translate var(--t-card) var(--ease-out),
       scale var(--t-card) var(--ease-out),
       border-color var(--t-card) var(--ease-out);
@@ -1320,4 +1334,47 @@
   to {
     transform: scaleX(var(--w, 1));
   }
+}
+
+/* hero tool logos: quiet ink, full ink on hover */
+.logo-row li {
+  color: var(--n-400);
+  transition: color var(--t-base) var(--ease-out);
+}
+.logo-row li:hover {
+  color: var(--foreground);
+}
+
+/* hero demo: typing caret and the approving cursor */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--primary);
+  animation: caret 900ms steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.demo-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(15, 26, 38, 0.3));
+  transform: translate(var(--x), var(--y));
+  transition:
+    transform 1100ms cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 300ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.demo-cursor.is-press {
+  scale: 0.86;
 }

@@ -24,6 +24,19 @@ export function Navigation() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState("");
+  const [scrolled, setScrolled] = useState(false);
+
+  // glass bar appears once the page moves; no section is "active" above the first one
+  useEffect(() => {
+    const first = document.getElementById(navItems[0].href.split("#")[1]);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      if (first && window.scrollY < first.offsetTop - window.innerHeight * 0.5) setSection("");
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   // scroll-spy: highlight the nav item of the section in view
   useEffect(() => {
@@ -55,14 +68,14 @@ export function Navigation() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header data-scrolled={scrolled || open ? "" : undefined} className="site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-6 focus:top-6 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-e3"
       >
         Skip to content
       </a>
-      <div className="nav-bar relative mx-auto backdrop-blur-xl backdrop-saturate-150 flex h-[3.75rem] max-w-[1300px] items-center justify-between overflow-hidden rounded-2xl pl-3 pr-2.5 sm:pl-4">
+      <div className="nav-bar nav-main relative mx-auto backdrop-blur-xl backdrop-saturate-150 flex h-[3.75rem] max-w-[1300px] items-center justify-between overflow-hidden rounded-2xl pl-3 pr-2.5 sm:pl-4">
         <Link href="/" className="flex items-center gap-3 rounded-lg" aria-label="AP13 home">
           <Image
             src="/ap13-mark.png"
