@@ -49,12 +49,6 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
     if (errors[key as keyof Errors]) setErrors((er) => ({ ...er, [key]: undefined }));
   };
 
-  const mailtoFallback = () => {
-    const subject = encodeURIComponent(`Project inquiry from ${data.name}`);
-    const body = encodeURIComponent(`Name: ${data.name}\nEmail: ${data.email}\n\n${data.message}`);
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
-  };
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const found = validate(data);
@@ -72,11 +66,6 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
         body: JSON.stringify(data),
       });
       if (res.ok) return setState("sent");
-      if (res.status === 503) {
-        // lead email not configured on this deployment: hand over to the mail client
-        setState("idle");
-        return mailtoFallback();
-      }
       setState("error");
     } catch {
       setState("error");

@@ -4,12 +4,6 @@ import { Button } from "@/components/ui/button";
 import { HeroDemo } from "@/components/hero-demo";
 import { AVAILABILITY, BOOKING_EXTERNAL, BOOKING_URL } from "@/lib/site";
 
-const facts = [
-  { value: "6+ years", label: "shipping production software" },
-  { value: "2 weeks", label: "to a working prototype on your data" },
-  { value: "100% yours", label: "code, prompts and accounts" },
-  { value: "Split, EU", label: "working with EU & US teams" },
-];
 
 const connected = ["Inbox", "CRM", "Billing", "Calendar", "Docs", "Slack"];
 
@@ -56,7 +50,7 @@ export function Hero() {
             </p>
           </div>
 
-          <div className="intro-pop relative mx-auto w-full max-w-[32rem] lg:mx-0 lg:justify-self-end">
+          <div className="intro-pop relative mx-auto w-full max-w-[34rem] lg:mx-0 lg:justify-self-end">
             <div aria-hidden="true" className="absolute -inset-x-8 -bottom-10 top-8 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(34,211,234,0.28),transparent)] blur-2xl" />
             <HeroDemo />
             <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 lg:justify-start">
@@ -71,16 +65,7 @@ export function Hero() {
           </div>
         </div>
 
-        <dl className="intro mt-16 grid grid-cols-2 gap-y-8 border-t border-line pt-8 md:mt-20 md:grid-cols-4" style={{ ["--d" as string]: 5 }}>
-          {facts.map((f) => (
-            <div key={f.value} className="pr-6 md:border-l md:border-line md:pl-6 md:first:border-l-0 md:first:pl-0">
-              <dt className="font-display text-2xl font-semibold tracking-tight md:text-[1.75rem]">{f.value}</dt>
-              <dd className="mt-1.5 text-[0.9375rem] leading-snug text-muted-foreground">{f.label}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="intro mt-10 flex flex-wrap items-center gap-x-2 gap-y-2.5" style={{ ["--d" as string]: 6 }}>
+        <div className="intro mt-16 flex flex-wrap items-center gap-x-2 gap-y-2.5 border-t border-line pt-8 md:mt-20" style={{ ["--d" as string]: 5 }}>
           <span className="label mr-2">I build with</span>
           {tools.map((t) => (
             <span key={t} className="chip">
