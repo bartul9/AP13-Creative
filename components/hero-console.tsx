@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, FileText, Inbox, LifeBuoy, MousePointerClick, Sparkles, BookOpen, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowUp, Check, FileText, Inbox, LifeBuoy, MousePointerClick, Sparkles, BookOpen, UserRound, type LucideIcon } from "lucide-react";
+import { AgentCore } from "@/components/agent-core";
 import { cn } from "@/lib/utils";
 
 type Task = {
@@ -76,27 +77,57 @@ const tasks: Task[] = [
 const STEP = 5000; // ms per task
 const ROW = 76; // px per queue slot
 const ITEM = 64; // px item height
-const at = (k: number) => tasks[((k % tasks.length) + tasks.length) % tasks.length];
+
+/** a visitor's own task: picks the closest kind of work from a few words */
+const kinds: { re: RegExp; work: [string, string, string]; result: string }[] = [
+  { re: /refund|invoice|charge|bill|pay/i, work: ["Reading your request", "Checking billing", "Drafting the reply"], result: "Reply drafted · ready to send" },
+  { re: /order|pdf|po\b|purchase|stock/i, work: ["Reading the document", "Matching items in the ERP", "Building the order"], result: "Order ready · 12 lines" },
+  { re: /lead|sales|prospect|client|customer/i, work: ["Researching the company", "Scoring the fit", "Drafting an intro"], result: "Lead scored 84 · intro drafted" },
+  { re: /meet|call|schedul|calendar|book/i, work: ["Checking calendars", "Finding free slots", "Drafting the invite"], result: "Invite drafted · 2 slots" },
+  { re: /report|summar|numbers|kpi|week/i, work: ["Pulling the data", "Comparing with last week", "Writing the summary"], result: "Summary ready · 3 insights" },
+  { re: /ticket|support|email|reply|question|answer/i, work: ["Reading the message", "Finding the answer", "Drafting the reply"], result: "Answer drafted with source" },
+];
+const SUGGEST = ["Reply to a refund request", "Turn this PDF into an order", "Qualify a new lead"];
+
+function makeTask(text: string): Task {
+  const t = text.trim().replace(/\s+/g, " ").slice(0, 70);
+  const k = kinds.find((x) => x.re.test(t));
+  return {
+    icon: UserRound,
+    src: "You",
+    from: "just now",
+    text: t.charAt(0).toUpperCase() + t.slice(1),
+    work: k ? k.work : ["Understanding the task", "Using your tools", "Preparing the result"],
+    result: k ? k.result : "Draft ready for your OK",
+    saved: 10,
+  };
+}
 
 type Wires = { w: number; h: number; inp: string[]; out: string[] };
 
 /**
  * The hero's live agent, straight on the page: work comes in on the left,
- * a signal carries it into the agent, the agent works through it, and a
- * second signal carries the result to the right, where it waits for a
- * person to approve. Items slide between fixed slots (keyed, so they move
- * instead of jumping). Pauses off screen and in hidden tabs; one still
+ * a signal carries it into the agent's core, the agent works through it,
+ * and a second signal carries the result to the right, where it waits for
+ * a person to approve. Visitors can hand it a task of their own and
+ * approve the result. Pauses off screen and in hidden tabs; one still
  * frame under reduced motion.
  */
 export function HeroConsole() {
   const [n, setN] = useState(3);
   const [still, setStill] = useState(false);
+  const [custom, setCustom] = useState<Record<number, Task>>({});
+  const [approved, setApproved] = useState<Record<number, boolean>>({});
+  const [hold, setHold] = useState<number | null>(null); // a visitor's result waiting for their click
+  const [draft, setDraft] = useState("");
   const [wires, setWires] = useState<Wires>({ w: 0, h: 0, inp: [], out: [] });
   const ref = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const inLane = useRef<HTMLDivElement>(null);
   const outLane = useRef<HTMLDivElement>(null);
   const orb = useRef<HTMLSpanElement>(null);
+
+  const at = (k: number) => custom[k] ?? tasks[((k % tasks.length) + tasks.length) % tasks.length];
 
   const measure = useCallback(() => {
     const g = grid.current?.getBoundingClientRect();
@@ -105,6 +136,7 @@ export function HeroConsole() {
     const o = orb.current?.getBoundingClientRect();
     if (!g || !a || !b || !o) return;
     const cy = o.top + o.height / 2 - g.top;
+    const edge = o.width * 0.12; // the sphere fills ~76% of its box
     const curve = (x1: number, y1: number, x2: number, y2: number) => {
       const dx = (x2 - x1) * 0.55;
       return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
@@ -113,8 +145,8 @@ export function HeroConsole() {
     setWires({
       w: g.width,
       h: g.height,
-      inp: slots.map((y) => curve(a.right - g.left, a.top - g.top + y, o.left - g.left - 6, cy)),
-      out: slots.map((y) => curve(o.right - g.left + 6, cy, b.left - g.left, b.top - g.top + y)),
+      inp: slots.map((y) => curve(a.right - g.left, a.top - g.top + y, o.left - g.left + edge, cy)),
+      out: slots.map((y) => curve(o.right - g.left - edge, cy, b.left - g.left, b.top - g.top + y)),
     });
   }, []);
 
@@ -136,7 +168,7 @@ export function HeroConsole() {
     let visible = true;
     const run = () => {
       window.clearInterval(id);
-      if (visible && !document.hidden) id = window.setInterval(() => setN((v) => v + 1), STEP);
+      if (visible && !document.hidden && hold === null) id = window.setInterval(() => setN((v) => v + 1), STEP);
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -149,9 +181,30 @@ export function HeroConsole() {
       io.disconnect();
       document.removeEventListener("visibilitychange", run);
     };
-  }, []);
+  }, [hold]);
 
-  const current = at(n);
+  // a visitor's task goes straight into the agent
+  const submit = (text: string, e?: FormEvent) => {
+    e?.preventDefault();
+    if (!text.trim() || hold !== null) return;
+    const k = n;
+    setCustom((c) => ({ ...c, [k]: makeTask(text) }));
+    setDraft("");
+    setN(k + 1);
+    setHold(k);
+  };
+  // if nobody clicks, carry on after a while
+  useEffect(() => {
+    if (hold === null) return;
+    const t = window.setTimeout(() => setHold(null), 14000);
+    return () => window.clearTimeout(t);
+  }, [hold]);
+  const approve = (k: number) => {
+    setApproved((a) => ({ ...a, [k]: true }));
+    window.setTimeout(() => setHold(null), 1400);
+  };
+
+  const current = at(n - 1);
   const handled = 118 + n;
   let minutes = 1240;
   for (let k = 0; k < n; k++) minutes += at(k).saved;
@@ -161,10 +214,10 @@ export function HeroConsole() {
   const incoming = [n - 1, n, n + 1, n + 2, n + 3];
   // done: k = n-1 is the newest (waits for approval), older ones are approved
   const done = [n - 1, n - 2, n - 3, n - 4];
-  const CurIcon = at(n - 1).icon;
+  const mine = hold !== null;
 
   return (
-    <div ref={ref} aria-label="Sample of an AI agent handling incoming work, each result waiting for a person to approve" role="img" className="hf">
+    <div ref={ref} aria-label="A sample AI agent handling incoming work; each result waits for a person to approve" role="region" className="hf">
       <div ref={grid} className="hf-grid">
         <svg aria-hidden className="hf-wires" width={wires.w} height={wires.h}>
           <defs>
@@ -181,14 +234,18 @@ export function HeroConsole() {
           ))}
           {!still && wires.inp[0] ? (
             <g key={n}>
-              <circle r="4.5" className="hf-dot" opacity="0">
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="0.9s" fill="freeze" />
-                <animateMotion dur="0.9s" fill="freeze" path={wires.inp[0]} calcMode="spline" keyTimes="0;1" keySplines="0.5 0 0.3 1" />
-              </circle>
-              <circle r="4.5" className="hf-dot" opacity="0">
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="0.9s" begin="2.3s" fill="freeze" />
-                <animateMotion dur="0.9s" begin="2.3s" fill="freeze" path={wires.out[0]} calcMode="spline" keyTimes="0;1" keySplines="0.5 0 0.3 1" />
-              </circle>
+              {[0, 0.12, 0.24].map((b) => (
+                <circle key={`a${b}`} r={b ? 3 : 4.5} className="hf-dot" opacity="0">
+                  <animate attributeName="opacity" values={`0;${b ? 0.6 : 1};${b ? 0.6 : 1};0`} keyTimes="0;0.15;0.85;1" dur="0.9s" begin={`${b}s`} fill="freeze" />
+                  <animateMotion dur="0.9s" begin={`${b}s`} fill="freeze" path={wires.inp[0]} calcMode="spline" keyTimes="0;1" keySplines="0.5 0 0.3 1" />
+                </circle>
+              ))}
+              {[0, 0.12, 0.24].map((b) => (
+                <circle key={`b${b}`} r={b ? 3 : 4.5} className="hf-dot" opacity="0">
+                  <animate attributeName="opacity" values={`0;${b ? 0.6 : 1};${b ? 0.6 : 1};0`} keyTimes="0;0.15;0.85;1" dur="0.9s" begin={`${2.3 + b}s`} fill="freeze" />
+                  <animateMotion dur="0.9s" begin={`${2.3 + b}s`} fill="freeze" path={wires.out[0]} calcMode="spline" keyTimes="0;1" keySplines="0.5 0 0.3 1" />
+                </circle>
+              ))}
             </g>
           ) : null}
         </svg>
@@ -204,7 +261,7 @@ export function HeroConsole() {
               return (
                 <div
                   key={k}
-                  className={cn("hf-item", slot < 0 && "is-leaving", slot > 2 && "is-arriving", slot === 0 && "is-next", slot === 2 && "slot-2")}
+                  className={cn("hf-item", slot < 0 && "is-leaving", slot > 2 && "is-arriving", slot === 0 && "is-next", slot === 2 && "slot-2", custom[k] && "is-mine")}
                   style={{ translate: slot < 0 ? "40px 0" : `0 ${Math.min(3, slot) * ROW}px` }}
                 >
                   <span className="hf-icon">
@@ -230,14 +287,13 @@ export function HeroConsole() {
             <span className="hf-orbit hf-orbit-2" />
             <span key={`p${n}`} className="hf-ping" />
             <span key={`q${n}`} className="hf-ping hf-ping-2" />
-            <span className="hf-think" />
             <span ref={orb} className="hf-orb">
-              <Sparkles className="hf-orb-spark" />
-              <span key={`c${n}`} className="hf-orb-task">
-                <CurIcon />
-              </span>
+              <AgentCore pulse={n} busy={!still} />
             </span>
           </div>
+          <p key={`s${n}`} className="hf-status">
+            <span className="hf-status-dot" /> {custom[n - 1] ? "Working on your task" : "Working"}
+          </p>
           <ul key={n} className="hf-work">
             {current.work.map((w, i) => (
               <li key={w} style={{ ["--i" as string]: i }}>
@@ -257,17 +313,23 @@ export function HeroConsole() {
             {done.map((k) => {
               const t = at(k);
               const slot = n - 1 - k;
+              const yours = !!custom[k];
+              const ok = approved[k];
               return (
                 <div
                   key={k}
-                  className={cn("hf-item hf-done", slot === 0 && "is-new", slot > 2 && "is-leaving", slot === 2 && "slot-2")}
+                  className={cn("hf-item hf-done", slot === 0 && "is-new", slot > 2 && "is-leaving", slot === 2 && "slot-2", yours && "is-mine", ok && "is-ok")}
                   style={{ translate: `0 ${Math.min(3, slot) * ROW}px` }}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.6875rem] text-faint">{t.src}</span>
+                    <span className="block truncate text-[0.6875rem] text-faint">{yours ? "Your task" : t.src}</span>
                     <span className="block truncate text-[0.875rem] font-medium">{t.result}</span>
                   </span>
-                  {slot === 0 ? (
+                  {slot === 0 && yours && !ok ? (
+                    <button type="button" onClick={() => approve(k)} className="hf-approve hf-approve-live">
+                      Approve
+                    </button>
+                  ) : slot === 0 && !ok ? (
                     <span className="hf-approve">Approve</span>
                   ) : (
                     <span className="hf-sent">
@@ -279,6 +341,33 @@ export function HeroConsole() {
             })}
           </div>
         </div>
+      </div>
+
+      {/* hand it a task */}
+      <form onSubmit={(e) => submit(draft, e)} className={cn("hf-ask", mine && "is-busy")}>
+        <Sparkles className="hf-ask-ico" />
+        <label htmlFor="hf-task" className="sr-only">
+          Give the agent a task
+        </label>
+        <input
+          id="hf-task"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          maxLength={70}
+          autoComplete="off"
+          placeholder={mine ? (approved[hold!] ? "Approved. That's the whole loop." : "Your result is on the right. Approve it.") : "Give the agent a task, e.g. reply to a refund request"}
+          disabled={mine}
+        />
+        <button type="submit" aria-label="Send task" disabled={mine || !draft.trim()} className="hf-ask-send">
+          <ArrowUp className="size-4" />
+        </button>
+      </form>
+      <div className="hf-suggest">
+        {SUGGEST.map((s) => (
+          <button key={s} type="button" disabled={mine} onClick={() => submit(s)} className="hf-chip">
+            {s}
+          </button>
+        ))}
       </div>
 
       <dl className="hf-stats">
