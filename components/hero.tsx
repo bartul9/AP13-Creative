@@ -52,6 +52,8 @@ export function Hero() {
           <p className="intro mt-5 text-sm text-faint" style={{ ["--d" as string]: 4 }}>
             No pitch deck. I tell you honestly whether AI is a fit.
           </p>
+          {/* the live agent's input sits here at the top, then docks at the bottom as soon as you scroll */}
+          <div className="agent-slot w-full" data-agent-slot aria-hidden="true" />
         </div>
 
         <div className="intro-pop relative mx-auto mt-12 max-w-6xl md:mt-14">

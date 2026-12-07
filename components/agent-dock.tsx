@@ -116,7 +116,8 @@ export function AgentDock() {
   });
   const busy = status === "submitted" || status === "streaming";
 
-  // where the bar sits: in the hero's slot while it is on screen, docked at the bottom otherwise
+  // where the bar sits: in the hero while the page is at the top, docked at the bottom
+  // as soon as the visitor starts scrolling (with a little hysteresis so it never flickers)
   const place = useCallback((animate: boolean) => {
     const el = wrap.current;
     if (!el) return;
@@ -125,31 +126,37 @@ export function AgentDock() {
     const vh = window.innerHeight;
     const h = el.querySelector<HTMLElement>(".adock-bar")?.offsetHeight ?? 60;
     const r = slot?.getBoundingClientRect();
-    const inHero = !!r && r.width > 0 && r.top < vh - h - MARGIN && r.top > 100;
-    // the conversation opens below the bar when there is room, above it otherwise
-    el.classList.toggle("is-up", !inHero || vh - (r!.top + h) < 320);
+    const y = window.scrollY;
+    const slotVisible = !!r && r.width > 0 && r.top > 80 && r.bottom < vh - MARGIN;
+    const inHero = slotVisible && (modeRef.current === "hero" ? y < 40 : y < 8);
     const next = inHero ? "hero" : "dock";
     const width = inHero ? r!.width : Math.min(640, vw - 24);
     const left = inHero ? r!.left : (vw - width) / 2;
     const top = inHero ? r!.top : vh - h - MARGIN;
+    el.classList.toggle("is-up", !inHero || vh - (r!.top + h) < 320);
 
-    if (animate && next !== modeRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const from = el.getBoundingClientRect();
-      el.animate(
-        [
-          { top: `${from.top}px`, left: `${from.left}px`, width: `${from.width}px` },
-          { top: `${top}px`, left: `${left}px`, width: `${width}px` },
-        ],
-        { duration: 700, easing: SPRING },
-      );
-    }
+    const from = el.getBoundingClientRect();
     el.style.top = `${top}px`;
     el.style.left = `${left}px`;
     el.style.width = `${width}px`;
-    if (next !== modeRef.current) {
-      modeRef.current = next;
-      setMode(next);
-    }
+    if (next === modeRef.current) return;
+    modeRef.current = next;
+    setMode(next);
+    if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // glide from where it was: position by transform (smooth on the GPU), width alongside
+    el.getAnimations().forEach((a) => a.cancel());
+    el.animate(
+      [
+        { transform: `translate(${from.left - left}px, ${from.top - top}px)`, width: `${from.width}px` },
+        { transform: `translate(${(from.left - left) * 0.04}px, ${(from.top - top) * 0.04}px)`, width: `${width}px`, offset: 0.7 },
+        { transform: "translate(0, 0)", width: `${width}px` },
+      ],
+      { duration: 820, easing: SPRING },
+    );
+    el.querySelector(".adock-bar")?.animate(
+      [{ boxShadow: "0 0 0 0 rgba(34,211,234,0)" }, { boxShadow: "0 0 0 10px rgba(34,211,234,0.14), 0 30px 60px -20px rgba(10,127,153,0.6)", offset: 0.45 }, { boxShadow: "0 0 0 0 rgba(34,211,234,0)" }],
+      { duration: 900, easing: "ease-out" },
+    );
   }, []);
 
   useLayoutEffect(() => {

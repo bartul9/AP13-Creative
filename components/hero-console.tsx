@@ -398,9 +398,6 @@ export function HeroConsole() {
         </div>
       </div>
 
-      {/* the site's agent bar sits here while the hero is on screen, then docks at the bottom */}
-      <div className="agent-slot" data-agent-slot aria-hidden="true" />
-
       {shownDraft?.draft ? (
         <div className="hf-draft" role="status">
           <div className="hf-draft-head">
