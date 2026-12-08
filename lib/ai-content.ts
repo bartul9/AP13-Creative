@@ -269,7 +269,7 @@ export const homeFaqs = [
   },
   {
     q: "Do you only build AI?",
-    a: "No. We also build custom software, platforms, websites and mobile apps, with or without AI inside. See the software development page for what that covers.",
+    a: "No. We also build custom software, platforms, websites and mobile apps, with or without AI inside. See the software development section above for what that covers.",
   },
   {
     q: "Which models and tools do you use?",

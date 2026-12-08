@@ -13,6 +13,7 @@ const nextConfig = {
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/projects", destination: "/#work", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
+      { source: "/software", destination: "/#software", permanent: true },
     ];
   },
 }

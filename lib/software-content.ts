@@ -1,13 +1,10 @@
 import {
   Blocks,
   Globe2,
-  GraduationCap,
   Layers,
   LayoutDashboard,
   Plug,
   Smartphone,
-  Sparkles,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -53,28 +50,6 @@ export const solutions: Solution[] = [
     title: "Integrations & APIs",
     line: "Your CRM, ERP, payments and data connected, so systems talk to each other.",
   },
-];
-
-/** The three cards the home page shows; each links to /software. */
-export const softwareTeaser: { id: MiniKind; title: string; line: string }[] = [
-  { id: "platform", title: "Custom software & platforms", line: "Internal tools, SaaS products and admin systems." },
-  { id: "website", title: "Websites & web apps", line: "Company sites, portals and dashboards." },
-  { id: "mobile", title: "Mobile apps", line: "iOS and Android, through to the App Store." },
-];
-
-/** How Luka and AP13 are described (his rule): no years of experience. */
-export const experienceFacts: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Globe2, title: "Europe and the US", text: "Multiple projects for clients on both sides" },
-  { icon: GraduationCap, title: "Master of Technology", text: "Formal engineering behind every build" },
-  { icon: Sparkles, title: "AI from the early days", text: "So AI fits in when it is worth it" },
-  { icon: Users, title: "A small team", text: "Specialists, with a direct line to Luka" },
-];
-
-/** Platforms already shipped (client work under NDA: no names or numbers). */
-export const builtPlatforms = [
-  { tag: "Austria · Real estate", title: "Property platform", line: "Listing search, lead qualification and handoff to agents." },
-  { tag: "Own product", title: "AI agent platform", line: "Build, run and monitor agents, with approval steps." },
-  { tag: "USA · Veterinary", title: "Clinic platform", line: "Workflows across a platform clinics use every day." },
 ];
 
 export const buildSteps = [
