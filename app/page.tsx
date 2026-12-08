@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Hero } from "@/components/hero";
@@ -15,6 +15,8 @@ import { CostCalculator } from "@/components/cost-calculator";
 import { LeadForm } from "@/components/lead-form";
 import { LocalTime } from "@/components/local-time";
 import { Words } from "@/components/words";
+import { SoftwareMini } from "@/components/software-mini";
+import { softwareTeaser } from "@/lib/software-content";
 import { BOOKING_EXTERNAL, BOOKING_URL, PILOT_PRICE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import {
@@ -125,11 +127,49 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ============================ SOFTWARE ============================ */}
+      <section id="software" className="section section-beam relative border-t border-line">
+        <div className="shell">
+          <SectionHeader
+            index="05"
+            kicker="Software development"
+            title="We build the whole product, not just the AI."
+            description="Websites, platforms and apps, by the same team."
+            aside={
+              <Button asChild variant="outline" size="lg">
+                <Link href="/software">
+                  See software development
+                  <ArrowRight />
+                </Link>
+              </Button>
+            }
+          />
+          <Reveal group className="grid gap-5 md:grid-cols-3">
+            {softwareTeaser.map((t, i) => (
+              <Link key={t.id} href="/software" className="sw-card sw-card-link" style={{ ["--wi" as string]: i }}>
+                <div className="sw-cover">
+                  <SoftwareMini kind={t.id} i={i} />
+                </div>
+                <div className="flex items-end justify-between gap-4 px-6 pb-6 pt-5">
+                  <span>
+                    <span className="block text-[1.1875rem] font-semibold leading-tight tracking-[-0.02em]">{t.title}</span>
+                    <span className="mt-1.5 block text-[0.9375rem] text-muted-foreground">{t.line}</span>
+                  </span>
+                  <span className="sw-go">
+                    <ArrowUpRight />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
       {/* ============================ SAFETY ============================ */}
       <section id="safety" className="section">
         <div className="shell">
           <SectionHeader
-            index="05"
+            index="06"
             kicker="Safety & control"
             title="Built so nothing is a black box."
             description="You know which model answers, which data it sees, and what it is allowed to do."
@@ -145,7 +185,7 @@ export default function HomePage() {
         <Reveal className="shell ab">
           <div className="ab-copy">
             <p className="eyebrow">
-              <span className="eyebrow-num">06</span>
+              <span className="eyebrow-num">07</span>
               Who builds it
             </p>
             <blockquote className="ab-quote">
@@ -213,7 +253,7 @@ export default function HomePage() {
       <section id="pricing" className="section section-beam relative border-t border-line">
         <div className="shell">
           <SectionHeader
-            index="07"
+            index="08"
             kicker="Packages"
             title="Pick the size that fits."
             description="Every project starts with the pilot. You only commit to more once it has proven itself on your data."
@@ -258,7 +298,7 @@ export default function HomePage() {
         <div className="shell grid gap-x-16 gap-y-4 lg:grid-cols-[0.8fr_1.2fr]">
           <SectionHeader
             className="lg:sticky lg:top-28 lg:self-start"
-            index="08"
+            index="09"
             kicker="FAQ"
             title="Questions I hear every week."
             description="Something else? Ask it on the call."
@@ -302,6 +342,10 @@ export default function HomePage() {
                   <ArrowRight />
                 </Link>
               </Button>
+              <Link href="/software" className="link-arrow mt-6 flex w-fit">
+                Need a website, app or platform? See software development
+                <ArrowUpRight />
+              </Link>
               <LocalTime className="mt-10" />
             </div>
             <div className="relative border-t border-line bg-black/20 p-7 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">

@@ -14,6 +14,7 @@ const navItems = [
   { href: "/#pilot", label: "How it works" },
   { href: "/#use-cases", label: "Use cases" },
   { href: "/#work", label: "Work" },
+  { href: "/software", label: "Software" },
   { href: "/#about", label: "About" },
   { href: "/#pricing", label: "Packages" },
 ];
@@ -29,6 +30,7 @@ export function Navigation() {
   // glass bar appears once the page moves; scroll-spy marks the section under the middle of the screen
   useEffect(() => {
     const els = navItems
+      .filter((n) => n.href.includes("#"))
       .map((n) => document.getElementById(n.href.split("#")[1]))
       .filter((el): el is HTMLElement => !!el);
     const onScroll = () => {
@@ -85,7 +87,7 @@ export function Navigation() {
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => {
-            const active = item.href === `/#${section}`;
+            const active = item.href === `/#${section}` || item.href === pathname;
             return (
               <Link
                 key={item.href}
@@ -144,7 +146,7 @@ export function Navigation() {
               onClick={() => setOpen(false)}
               className={cn(
                 "flex min-h-12 items-center justify-between rounded-xl px-4 text-[1.0625rem] font-medium",
-                item.href === `/#${section}` ? "bg-secondary text-foreground" : "text-foreground/90 active:bg-secondary",
+                item.href === `/#${section}` || item.href === pathname ? "bg-secondary text-foreground" : "text-foreground/90 active:bg-secondary",
               )}
             >
               {item.label}
