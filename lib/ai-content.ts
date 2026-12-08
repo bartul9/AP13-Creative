@@ -215,27 +215,52 @@ export const aboutFacts = [
   { icon: Users, title: "A small team", text: "Specialists, with a direct line to me" },
 ];
 
-/** Portfolio, kept brief: most client work is under NDA. */
+/**
+ * Selected work. Client work is under NDA: `short` shows at rest, `how` and
+ * `parts` open on hover/tap. Everything here restates `text`; no client names,
+ * numbers or results.
+ */
 export const portfolio = [
   {
+    icon: "house",
     tags: ["Austria", "Real estate"],
     title: "Property search you can talk to",
+    short: "Buyers search in their own words. Agents do the legwork.",
     text: "Buyers describe the home they want in their own words. Agents search the listings, qualify the lead and hand a summary to the human agent.",
+    how: [
+      "Buyers describe the home they want in their own words",
+      "AI agents search the listings and qualify the lead",
+      "A summary is handed to the human agent",
+    ],
     parts: ["Search", "AI agents", "Handoff"],
   },
   {
+    icon: "bot",
     tags: ["Product", "AI agents"],
     title: "A custom AI platform for AI agents",
+    short: "One place to build, run and watch AI agents.",
     text: "One place to build, run and watch AI agents, with the tools they can use and the steps a person approves.",
+    how: [
+      "Build agents and choose the tools they can use",
+      "Run them, with the steps a person approves",
+      "Watch every agent and run in one place",
+    ],
     parts: ["Build", "Run agents", "Monitor"],
   },
   {
+    icon: "paw",
     tags: ["USA", "Veterinary"],
     title: "AI systems inside a veterinary platform",
+    short: "AI across the platform clinics use every day.",
     text: "AI integrated across the platform, overhauling whole workflows and how clinics use it every day.",
+    how: [
+      "AI integrated across the platform, not a single add-on",
+      "Whole workflows overhauled around it",
+      "Part of how clinics work every day",
+    ],
     parts: ["Workflows", "Platform AI", "Clinics"],
   },
-];
+] as const;
 
 export const homeFaqs = [
   {
