@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, Bot, House, Lock, PawPrint, Plus, Sparkles, type LucideIcon } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowUpRight, Bot, House, Lock, PawPrint, Sparkles, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
 import { prefillContact } from "@/lib/contact";
@@ -13,17 +13,13 @@ const icons: Record<string, LucideIcon> = { house: House, bot: Bot, paw: PawPrin
 type Project = (typeof portfolio)[number];
 
 /**
- * One project. At rest: a blueprint cover with the system's three parts and
- * a signal running through the AI step, then the title and one line.
- * On hover/focus (fine pointers) or a tap on "How it works", a sheet rises
- * with how it works and what we built.
+ * One project: a blueprint cover with the system's three parts and a signal
+ * running through the AI step, then the title, one line and an ask link.
  */
 function WorkCard({ p, i }: { p: Project; i: number }) {
-  const [open, setOpen] = useState(false);
   const Icon = icons[p.icon] ?? Sparkles;
-  const id = `work-more-${i}`;
   return (
-    <article className="wk" data-open={open ? "" : undefined} style={{ "--wi": i } as CSSProperties}>
+    <article className="wk" style={{ "--wi": i } as CSSProperties}>
       <div aria-hidden="true" className="wk-cover">
         <span className="wk-idx">0{i + 1}</span>
         <span className="wk-ico">
@@ -51,49 +47,19 @@ function WorkCard({ p, i }: { p: Project; i: number }) {
         <p className="mt-2 text-[0.96875rem] leading-relaxed text-muted-foreground">{p.short}</p>
       </div>
 
-      <div id={id} className="wk-more">
-        <p className="wk-more-title">{p.title}</p>
-        <p className="label mt-4">How it works</p>
-        <ol className="wk-steps">
-          {p.how.map((s, k) => (
-            <li key={s} style={{ "--k": k } as CSSProperties}>
-              <span className="wk-step-n">0{k + 1}</span>
-              <span>{s}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="label mt-5">What we built</p>
-        <div className="wk-built">
-          {p.parts.map((part, k) => (
-            <span key={part} className={cn("wk-chip", k === 1 && "is-ai")}>
-              {part}
-            </span>
-          ))}
-        </div>
-        <a href="#contact" onClick={() => prefillContact(p.title)} className="wk-ask">
-          Ask about this project <ArrowUpRight />
-        </a>
-      </div>
-
       <div className="wk-foot">
         <span className="wk-nda">
           <Lock /> Under NDA
         </span>
-        <button
-          type="button"
-          className="wk-toggle"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen((v) => !v)}
-        >
-          How it works <Plus />
-        </button>
+        <a href="#contact" onClick={() => prefillContact(p.title)} className="wk-ask">
+          Ask about this project <ArrowUpRight />
+        </a>
       </div>
     </article>
   );
 }
 
-/** Selected work, in brief: one card per project, detail on hover or tap. */
+/** Selected work, in brief: one card per project. */
 export function CaseFile() {
   return (
     <>
