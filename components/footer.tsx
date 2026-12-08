@@ -25,6 +25,7 @@ const linkGroups = [
       { href: "/#assistants", label: "Chat & voice assistants" },
       { href: "/#products", label: "AI-native apps" },
       { href: "/#strategy", label: "AI strategy & audit" },
+      { href: "/#software", label: "Software development" },
     ],
   },
 ];

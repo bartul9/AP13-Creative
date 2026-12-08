@@ -268,6 +268,10 @@ export const homeFaqs = [
     a: "Yes. The usual three fixes are a security review (prompt injection, data leakage, access control, unsafe tool use), cost and speed tuning (caching, model routing, prompt tuning), and the data groundwork underneath: clean APIs, databases and pipelines.",
   },
   {
+    q: "Do you only build AI?",
+    a: "No. We also build custom software, platforms, websites and mobile apps, with or without AI inside. See the software development section above for what that covers.",
+  },
+  {
     q: "Which models and tools do you use?",
     a: "Whatever fits the job and your compliance needs: OpenAI, Anthropic Claude or Google Gemini through business tiers that don't train on your data, or self-hosted models when data must stay in the EU.",
   },

@@ -21,9 +21,24 @@ const validate = (d: Data): Errors => {
   return e;
 };
 
-export function LeadForm({ compact = false, className }: { compact?: boolean; className?: string }) {
+type LeadFormProps = {
+  compact?: boolean;
+  className?: string;
+  /** sent with the lead, e.g. "Software development" */
+  topic?: string;
+  question?: string;
+  placeholder?: string;
+};
+
+export function LeadForm({
+  compact = false,
+  className,
+  topic = "",
+  question = "Which task eats your team\u2019s week?",
+  placeholder = "e.g. We copy order details from emails into our ERP, about 10 hours a week.",
+}: LeadFormProps) {
   const uid = useId();
-  const [data, setData] = useState<Data>({ name: "", email: "", message: "", topic: "", company: "" });
+  const [data, setData] = useState<Data>({ name: "", email: "", message: "", topic, company: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const formRef = useRef<HTMLFormElement>(null);
@@ -128,12 +143,12 @@ export function LeadForm({ compact = false, className }: { compact?: boolean; cl
       </div>
       <div>
         <label htmlFor={`${uid}-message`} className="mb-2 block text-sm font-medium">
-          Which task eats your team&apos;s week?
+          {question}
         </label>
         <textarea
           {...fieldProps("message")}
           rows={compact ? 4 : 6}
-          placeholder="e.g. We copy order details from emails into our ERP, about 10 hours a week."
+          placeholder={placeholder}
         />
         {error("message")}
       </div>
