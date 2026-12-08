@@ -8,6 +8,7 @@ import {
   Mail,
   MessageSquare,
   MousePointer2,
+  Plus,
   Sparkles,
   TrendingUp,
   TriangleAlert,
@@ -24,9 +25,19 @@ import { cn } from "@/lib/utils";
 
 const STEP_MS = 1150;
 const HOLD = 3;
+/** first beat lands this soon after the tile enters view, so it is already moving while you scroll */
+const KICK_MS = 220;
 
-/** Steps forward while the tile is visible; loops after a short hold. */
-function useLoop(steps: number) {
+/**
+ * Plays the tile's loop while any part of it is on screen.
+ *
+ * It used to wait for 35 % of the tile to be visible and then a full step
+ * (1.15 s) before the first beat, so a tile you were scrolling past stayed
+ * blank and only came alive once you stopped on it. Now it starts the moment
+ * the tile edges into view and the first beat lands after KICK_MS; it only
+ * pauses once the tile has fully left the screen.
+ */
+function useLoop(steps: number, index: number, paused = false) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [p, setP] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -39,18 +50,32 @@ function useLoop(steps: number) {
       setStill(true);
       return;
     }
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
+      threshold: 0,
+      rootMargin: "0px 0px -6% 0px",
+    });
     io.observe(node);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!visible || still) return;
-    const id = window.setInterval(() => setP((v) => (v + 1) % (steps + HOLD + 1)), STEP_MS);
-    return () => window.clearInterval(id);
-  }, [visible, still, steps]);
+    if (!visible || still || paused) return;
+    let id = 0;
+    // resume straight into the next beat (or the first one), then keep the rhythm
+    const kick = window.setTimeout(
+      () => {
+        setP((v) => (v === 0 ? 1 : v));
+        id = window.setInterval(() => setP((v) => (v + 1) % (steps + HOLD + 1)), STEP_MS);
+      },
+      KICK_MS + index * 90,
+    );
+    return () => {
+      window.clearTimeout(kick);
+      window.clearInterval(id);
+    };
+  }, [visible, still, paused, steps, index]);
 
-  return { ref, phase: still ? steps : Math.min(p, steps), resetting: !still && p === 0 };
+  return { ref, phase: still ? steps : Math.min(p, steps), resetting: !still && p === 0 && visible };
 }
 
 type Tile = {
@@ -61,6 +86,8 @@ type Tile = {
   text: string;
   metric: string;
   steps: number;
+  /** shown on "How it runs": what it plugs into, what the AI does, what stays with a person */
+  how: [string, string, string];
   size: "lg" | "md" | "sm";
   scene: (phase: number) => ReactNode;
 };
@@ -75,6 +102,7 @@ const tiles: Tile[] = [
     title: "Every email answered, you just approve",
     text: "It reads the email, finds the order and drafts the reply.",
     metric: "4 min saved per email",
+    how: ["Your inbox and order system", "Finds the order and drafts the reply in your tone", "Approve, edit or send it back"],
     steps: 6,
     size: "lg",
     scene: (p) => (
@@ -129,6 +157,7 @@ const tiles: Tile[] = [
     title: "Invoices into your ERP, no retyping",
     text: "Fields are read and checked. Only unsure ones wait for you.",
     metric: "6 min saved per document",
+    how: ["Your inbox and your ERP", "Reads every field and checks totals and VAT", "Only the fields it is unsure about"],
     steps: 5,
     size: "md",
     scene: (p) => (
@@ -182,6 +211,7 @@ const tiles: Tile[] = [
     title: "Hot leads first",
     text: "Researched, scored and a meeting proposed.",
     metric: "25 min saved per lead",
+    how: ["Your CRM and web forms", "Researches the company and scores the fit", "Which leads get a meeting"],
     steps: 4,
     size: "sm",
     scene: (p) => (
@@ -224,6 +254,7 @@ const tiles: Tile[] = [
     title: "Answers with the source",
     text: "Your team asks in Slack, it answers from your documents.",
     metric: "Nobody has to ask around",
+    how: ["Slack and your documents", "Answers and links the page it came from", "What it is allowed to read"],
     steps: 4,
     size: "sm",
     scene: (p) => (
@@ -259,6 +290,7 @@ const tiles: Tile[] = [
     title: "Monday report, already written",
     text: "Five sources pulled together, with the one thing to watch.",
     metric: "2 h saved per week",
+    how: ["Your CRM, billing and analytics", "Pulls the numbers and writes the summary", "What goes out on Monday"],
     steps: 4,
     size: "sm",
     scene: (p) => (
@@ -282,11 +314,20 @@ const tiles: Tile[] = [
   },
 ];
 
+const howLabels = ["Connects to", "AI does", "You decide"];
+
 function UseCaseTile({ t, i }: { t: Tile; i: number }) {
-  const { ref, phase, resetting } = useLoop(t.steps);
+  const [open, setOpen] = useState(false);
+  const { ref, phase, resetting } = useLoop(t.steps, i, open);
   const Icon = t.icon;
+  const id = `ub-how-${t.key}`;
   return (
-    <article ref={ref} className={cn("ub-tile theme-dark", `ub-${t.size}`)} style={{ ["--ti" as string]: i }}>
+    <article
+      ref={ref}
+      className={cn("ub-tile theme-dark", `ub-${t.size}`)}
+      data-open={open ? "" : undefined}
+      style={{ ["--ti" as string]: i }}
+    >
       <div aria-hidden="true" className="ub-glow" />
       <header className="ub-head">
         <span className="ub-kicker">
@@ -294,15 +335,41 @@ function UseCaseTile({ t, i }: { t: Tile; i: number }) {
         </span>
         <span className="ub-metric">{t.metric}</span>
       </header>
-      <div aria-hidden="true" className={cn("ub-stage", resetting && "is-resetting")}>
-        {t.scene(phase)}
+      <div className="ub-stagewrap">
+        <div aria-hidden="true" className={cn("ub-stage", resetting && "is-resetting")}>
+          {t.scene(phase)}
+        </div>
+        <div id={id} className="ub-how" role="region" aria-label={`How it runs: ${t.title}`}>
+          <ol>
+            {t.how.map((h, k) => (
+              <li key={howLabels[k]} style={{ ["--k" as string]: k }}>
+                <span className="ub-how-n">0{k + 1}</span>
+                <span className="min-w-0">
+                  <span className="ub-how-k">{howLabels[k]}</span>
+                  <span className="ub-how-v">{h}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
       <div className="ub-copy">
         <h3 className="text-[1.1875rem] font-semibold leading-snug tracking-[-0.02em]">{t.title}</h3>
         <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{t.text}</p>
-        <a href="#contact" onClick={() => prefillContact(t.title)} className="ub-cta">
-          Start with this <ArrowRight className="size-3.5" />
-        </a>
+        <div className="ub-foot">
+          <a href="#contact" onClick={() => prefillContact(t.title)} className="ub-cta">
+            Start with this <ArrowRight className="size-3.5" />
+          </a>
+          <button
+            type="button"
+            className="ub-how-btn"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? "Back to demo" : "How it runs"} <Plus />
+          </button>
+        </div>
       </div>
     </article>
   );

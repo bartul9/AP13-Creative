@@ -215,27 +215,36 @@ export const aboutFacts = [
   { icon: Users, title: "A small team", text: "Specialists, with a direct line to me" },
 ];
 
-/** Portfolio, kept brief: most client work is under NDA. */
+/**
+ * Selected work. Client work is under NDA: cards show `short`; `text` is the
+ * longer version. No client names, numbers or results.
+ */
 export const portfolio = [
   {
+    icon: "house",
     tags: ["Austria", "Real estate"],
     title: "Property search you can talk to",
+    short: "Buyers search in their own words. Agents do the legwork.",
     text: "Buyers describe the home they want in their own words. Agents search the listings, qualify the lead and hand a summary to the human agent.",
     parts: ["Search", "AI agents", "Handoff"],
   },
   {
+    icon: "bot",
     tags: ["Product", "AI agents"],
     title: "A custom AI platform for AI agents",
+    short: "One place to build, run and watch AI agents.",
     text: "One place to build, run and watch AI agents, with the tools they can use and the steps a person approves.",
     parts: ["Build", "Run agents", "Monitor"],
   },
   {
+    icon: "paw",
     tags: ["USA", "Veterinary"],
     title: "AI systems inside a veterinary platform",
+    short: "AI across the platform clinics use every day.",
     text: "AI integrated across the platform, overhauling whole workflows and how clinics use it every day.",
     parts: ["Workflows", "Platform AI", "Clinics"],
   },
-];
+] as const;
 
 export const homeFaqs = [
   {
